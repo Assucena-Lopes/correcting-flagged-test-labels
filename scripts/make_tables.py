@@ -341,6 +341,73 @@ def main():
                                     value=rms_then_mean(g[g.procedure == proc], "rmse_pp").iloc[0]))
         out.append(tq.write())
 
+    c10n = OUTPUTS / "cifar10n" / "summary_by_model.csv"
+    if c10n.exists():
+        sm = pd.read_csv(c10n).set_index("model")
+        pn = pd.read_csv(OUTPUTS / "cifar10n" / "panel.csv")
+        sr = pd.read_csv(OUTPUTS / "cifar10n" / "selective_minus_random.csv")
+        ef = pd.read_csv(OUTPUTS / "cifar10n" / "errors_in_favor_observed_minus_reference.csv")
+        nets = ["resnet18_epoch12", "resnet18_epoch50", "resnet18_gce", "cnn4"]
+        tc = Table("section53_cifar10n")
+
+        def mm(row, values):
+            tc.rows.append(dict(table=tc.name, row=row, column="min", value=float(np.min(values))))
+            tc.rows.append(dict(table=tc.name, row=row, column="max", value=float(np.max(values))))
+        mm("label errors in the test set (%)", 100 * pn.groupby("split").label_error_rate.first())
+        mm("accuracy of the networks trained from scratch (%)", sm.loc[nets, "accuracy_reference"])
+        tc.add("accuracy against the reference (%)", sm.loc[["clip_logistic", "clip_knn"], "accuracy_reference"])
+        mm("selective review minus random review (points)", sr.difference)
+        tc.rows.append(dict(table=tc.name, row="combinations with the interval above zero", column="count", value=float((sr.low > 0).sum())))
+        mm("deviation after 5% of selective review", sm.deviation_selective_5)
+        for k in ("deviation_selective_20", "deviation_selective_20_low", "deviation_selective_20_high"):
+            tc.rows.append(dict(table=tc.name, row=k, column="resnet18_epoch50", value=float(sm.loc["resnet18_epoch50", k])))
+        tc.rows.append(dict(table=tc.name, row="networks with positive deviation after 20%", column="count", value=float((sm.loc[nets, "deviation_selective_20"] > 0).sum())))
+        mm("RMSE of the guided draw at 5%", sm.rmse_guided_draw_5)
+        mm("RMSE of the uniform draw at 5%", sm.rmse_uniform_draw_5)
+        mm("RMSE of selective review at 5%", sm.rmse_selective_review_resnet18_5)
+        mm("RMSE of the posterior without review", sm.rmse_posterior_without_review)
+        tc.rows.append(dict(table=tc.name, row="models in which the image sample errs less than the uniform draw", column="count",
+                            value=float((sm.rmse_image_sample_5 < sm.rmse_uniform_draw_5).sum())))
+        tc.rows.append(dict(table=tc.name, row="sum of the error probabilities", column="mean", value=float(sm.expected_errors.iloc[0])))
+        tc.rows.append(dict(table=tc.name, row="label errors", column="mean", value=float(sm.label_errors.iloc[0])))
+        mm("predicted / observed variance factor - 1", sm.predicted_factor / sm.observed_factor - 1)
+        e0 = ef[(ef.order == "self_confidence_resnet18") & (ef.budget == 0)].iloc[0]
+        for k in ("difference", "low", "high"):
+            tc.rows.append(dict(table=tc.name, row=f"errors in favor, network on observed minus on reference, {k}", column="count", value=float(e0[k])))
+        out.append(tc.write())
+
+    c10 = OUTPUTS / "public_test_sets" / "cifar10_summary.csv"
+    if c10.exists():
+        cs = pd.read_csv(c10).set_index("consensus")
+        cp = pd.read_csv(OUTPUTS / "public_test_sets" / "cifar10_procedures_mean.csv").iloc[0]
+        tf = Table("section53_cifar10")
+        for col in cs.columns:
+            tf.add(col, cs[col])
+        for col in ("selective_review", "uniform_draw", "draw_guided_by_public_score", "expected_label_errors_in_sample"):
+            tf.rows.append(dict(table=tf.name, row=col, column="plurality", value=float(cp[col])))
+        out.append(tf.write())
+
+    inet = OUTPUTS / "public_test_sets" / "imagenet_summary.csv"
+    if inet.exists():
+        isu = pd.read_csv(inet).set_index("reference")
+        ti = Table("section53_imagenet")
+        for col in isu.columns:
+            ti.add(col, isu[col])
+        ti.add("review raises the measured accuracy (points)", isu.deviation_after - isu.deviation_before)
+        grp = pd.read_csv(OUTPUTS / "public_test_sets" / "imagenet_missed_errors_by_real.csv").set_index("group")
+        for col in grp.columns:
+            ti.add(f"missed ReImageNet errors: {col}", grp[col])
+        ti.rows.append(dict(table=ti.name, row="images rated by ReaL", column="ReaL",
+                            value=float(pd.read_csv(OUTPUTS / "public_test_sets" / "imagenet_real_raters.csv").images_rated_by_real.iloc[0])))
+        out.append(ti.write())
+        pr = pd.read_csv(OUTPUTS / "public_test_sets" / "imagenet_procedures.csv")
+        tp = Table("tableD17_imagenet_procedures")
+        for proc, g in pr.groupby("procedure"):
+            tp.add(proc, g.groupby("reference").rmse.mean())
+            tp.add(f"{proc}, mean error", g.groupby("reference").mean_error.mean())
+        tp.add("review of the candidates", isu.loc[["ReImageNet", "agreement images"], "error_candidates_review"])
+        out.append(tp.write())
+
     coverage_file = OUTPUTS / "coverage.csv"
     if coverage_file.exists():
         cov = pd.read_csv(coverage_file)

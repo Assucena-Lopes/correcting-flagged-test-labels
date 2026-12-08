@@ -7,3 +7,5 @@ data/test_sets_rebuilt/
 data/pilot_posteriors/
 data/*.tar.gz
 outputs/
+data/cifar10n/
+data/public_test_sets/

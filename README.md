@@ -1,6 +1,6 @@
 # Correcting only flagged test labels can overstate classifier accuracy
 
-Code and data to reproduce the experiments of the paper *Correcting only flagged test labels can overstate classifier accuracy* (Assucena Lopes, Humberto Brandão, Elaine R. Faria and Ricardo Cerri), submitted to *Data Mining and Knowledge Discovery* in the Journal Track of ECML PKDD 2027. The tag `v1.0-dami-submission` identifies the version that accompanies the submission.
+Code and data to reproduce the experiments of the paper *Correcting only flagged test labels can overstate classifier accuracy* (Assucena Lopes, Humberto Brandão, Elaine R. Faria and Ricardo Cerri), submitted to *Data Mining and Knowledge Discovery* in the Journal Track of ECML PKDD 2027. The tag `v1.1-dami-submission` identifies the version that accompanies the submission; it adds Section 5.3 to `v1.0-dami-submission`.
 
 The paper asks two questions. (Q1) How much does selective review of the flagged test labels change the measured accuracy of a fixed model, and its distance to the accuracy against the reference? (Q2) With the same review budget, how precisely does an audit by random draw estimate that accuracy, and when does it pay off to review a pilot sample of the training set to calibrate the detector that guides the draw?
 
@@ -19,7 +19,7 @@ python scripts/check_goemotions.py
 
 The last command prints the result that opens the paper: in GoEmotions, at the decision threshold 0.5 and with the same predictions, the mean deviation of the measured accuracy from the reference accuracy goes from -1.40 percentage points without review to +1.74 points after the 5% most suspicious pairs by self-confidence are reviewed.
 
-`./reproduce.sh` regenerates every table and figure of the main text and most appendix tables from the saved predictions, and compares them with the values printed in the manuscript. It took about 10 minutes on an 8-core laptop, most of it in the coverage simulation.
+`./reproduce.sh` regenerates every table and figure of the main text and most appendix tables from the saved predictions, and compares them with the values printed in the manuscript. It took about 13 minutes on an 8-core laptop, most of it in the coverage simulation.
 
 ## Three levels of reproduction
 
@@ -40,7 +40,10 @@ Level A uses the predictions that produced the reported results. Level B rebuild
 | `test_sets` | per configuration and split: observed and reference labels of the test pairs, probabilities of the nine models, self-confidence, posterior of the calibrated detector, training prevalence, seed key | release asset of this repository |
 | `pilot_posteriors` | posterior of the calibrated detector refitted on nested subsamples of the pilot (200, 500, 825 and 1000 instances) | release asset of this repository |
 | `embeddings` | frozen sentence embeddings of GoEmotions and MHS and CLIP image embeddings of the 20000 COCO images | release asset of this repository |
+| `public_test_sets` | Section 5.3: test-set probabilities of the seven CIFAR-10N models per annotator draw, with the calibrated posterior; predictions of the 33 CIFAR-10 models and of the 30 ImageNet models | release asset of this repository |
 | `raw` | GoEmotions, Measuring Hate Speech, COCO 2017 annotations, the COCO caption synonym list and DICES | official sources, checked by SHA-256 |
+| `raw_public` | Section 5.3: original labels, candidates and out-of-sample probabilities of Northcutt et al. (2021) for CIFAR-10 and ImageNet, CIFAR-10H counts, ReaL labels and ReaL rater answers | official sources, checked by SHA-256 |
+| `reimagenet` | Section 5.3: ReImageNet re-annotation, revision `b276020` of `vrg-prague/ReImageNet` | Hugging Face; requires `huggingface-cli login` with an account that accepted the dataset terms |
 
 Every download is checked against the SHA-256 recorded in `scripts/fetch_data.py`. The raw files delivered by the official sources were byte-identical to those used in the experiments when this release was prepared.
 
@@ -98,8 +101,25 @@ All commands run from the repository root. Level A inputs are `data/test_sets` (
 | Table D13 (cost) | `python scripts/exact_audit.py` | `outputs/exact_risk.csv.gz` | `tableD13_cost` | TS |
 | Table D14 (pilot size) | `python scripts/pilot_size.py` | `outputs/pilot_size.csv.gz` | `tableD14_pilot_size` | TS, PP |
 | Table D15 (draw by instance) | `python scripts/audit_designs.py` | `outputs/design_risk.csv.gz` | `tableD15_instance_designs` | TS |
+| Section 5.3 and Appendix D, networks trained from scratch on CIFAR-10N | `python scripts/cifar10n_networks.py` | `outputs/cifar10n/` | `section53_cifar10n` | `public_test_sets` |
+| Section 5.3 and Appendix D, CIFAR-10 public test set | `python scripts/cifar10_public_test_set.py` | `outputs/public_test_sets/cifar10_*.csv` | `section53_cifar10` | `public_test_sets`, `raw_public` |
+| Section 5.3, Table D16 and Table D17, ImageNet | `python scripts/imagenet_public_test_set.py` | `outputs/public_test_sets/imagenet_*.csv` | `section53_imagenet`, `tableD17_imagenet_procedures` | `public_test_sets`, `raw_public`, `reimagenet` |
 
 Table and figure numbers follow the submitted PDF. `python scripts/check_against_paper.py` compares every table file with the values printed in the manuscript (`paper_values.csv`, transcribed from the final manuscript) at the printed precision and writes `outputs/check_against_paper.csv`.
+
+### Section 5.3: networks trained from scratch and two public test sets
+
+```bash
+python scripts/fetch_data.py public_test_sets raw_public
+python scripts/cifar10n_networks.py
+python scripts/cifar10_public_test_set.py
+huggingface-cli login
+python scripts/fetch_data.py reimagenet
+python scripts/imagenet_public_test_set.py
+python scripts/make_tables.py && python scripts/check_against_paper.py
+```
+
+The CIFAR-10N analysis starts from the test-set probabilities of the seven models of each annotator draw (ResNet-18 at epochs 12 and 50, ResNet-18 with the generalized cross-entropy, a four-layer network, a ResNet-18 trained on the clean labels, and a logistic regression and a nearest-neighbour classifier on CLIP) and from the posterior calibrated on 2000 reviewed training images. The CIFAR-10 and ImageNet analyses start from the predictions of the 33 and 30 models and from the published candidates and probabilities of Northcutt et al. (2021); no image is read. ReImageNet requires a Hugging Face account that accepted the dataset terms.
 
 ### Rebuilding the saved predictions (level B)
 
@@ -122,7 +142,7 @@ python scripts/annotate_with_llm.py --model qwen3:8b --output data/annotations/r
 
 ## Verification status
 
-The release was validated in a clean clone with the commands above. Of the 779 values printed in the manuscript that the scripts cover, 775 are reproduced at the printed precision. The four differences are explained in the next section.
+The release was validated in a clean clone with the commands above. Of the 893 values printed in the manuscript that the scripts cover, 888 are reproduced at the printed precision. The five differences are explained in the next section.
 
 | Item | Status |
 |---|---|
@@ -133,6 +153,8 @@ The release was validated in a clean clone with the commands above. Of the 779 v
 | Sentence embeddings (GoEmotions, MHS) | recomputed on the first 64 items: maximum absolute difference 1.2e-7 |
 | CLIP ViT-L/14 image embeddings | recomputed on the first 64 images: identical |
 | CLIP ViT-B/32 image embeddings | recomputed on the first 64 images: minimum cosine similarity 0.99994 with the released ones, probably from a change in the image processor of `transformers`; exact downstream reproduction needs the released embeddings |
+| Section 5.3: CIFAR-10N (evaluation with the seven models), CIFAR-10 and ImageNet, Tables D16 and D17 | regenerated from the saved predictions of the networks (level A); identical to the outputs of the original run, up to 1e-14, except a float32 sum of 3.6e-6 errors in one bootstrap count whose interval is unchanged. Training the CIFAR-10N networks and running the pretrained CIFAR-10 and ImageNet models are not part of this release |
+| Third-party label files of Section 5.3 (Northcutt et al., CIFAR-10H, ReaL, ReImageNet) | downloaded from the official sources; byte-identical to those used |
 | Language-model annotations | re-annotated the first 3 texts with Ollama 0.34.2 and `qwen3:8b` (digest `500a1f067a9f`, Q4_K_M): the labels of 2 texts were reproduced, and one label of the third changed; the logits differ. The released annotations are those used in the paper |
 
 ### Differences from the manuscript and their origin
@@ -140,6 +162,7 @@ The release was validated in a clean clone with the commands above. Of the 779 v
 1. **Inverted pairs of models in MHS all without review (Table 2 and Table D8): 42, printed as 43.** In split 1, models M5 and M8 have exactly the same measured accuracy (32353 correct pairs each) and different reference accuracies. By the definition in the paper, a tie is not an inversion. The original count added accuracy and deviation in floating point, and the residual of -1.1e-16 counted the tie as an inversion. The total over the six configurations is 168, not 169.
 2. **Table C3, asymmetric noise, simulated bias after reviewing the disagreements: +0.0317, printed as +0.0318.** The simulated value is 0.031745. The original log printed it with five decimals (+0.03175), and the manuscript rounded that again.
 3. **Table D14, MHS all, pilot of 500 instances: the pilot costs 8.4 times the budget of 5%, printed as 8.5.** The pilot has 500 x 29 = 14500 pairs and the budget is 0.05 x 34336 = 1716.8 pairs; the ratio is 8.446.
+4. **Table D17 and Appendix D, random review with the simple accuracy on the ImageNet agreement images: 1.574, printed as 1.575.** The value is 1.574471; it was rounded to 1.5745 and then again.
 
 No parameter was changed to make values agree, and no number was copied from the manuscript into the outputs. `paper_values.csv` is used only by the comparison script.
 
@@ -149,9 +172,7 @@ These analyses are in the paper but their code is not yet part of this release. 
 
 | Paper item | Missing input or resource |
 |---|---|
-| Section 5.3 and Appendix D, networks trained from scratch on CIFAR-10N (seven models, AUM and small-loss detectors) | CIFAR-10 images and CIFAR-10N labels; GPU training of ResNet-18 (about 14 hours on one GPU); analysis code not yet ported |
-| Section 5.3 and Appendix D, CIFAR-10 public test set (CIFAR-10H reference, 33 models) | candidates and probabilities of Northcutt et al. (2021) from `cleanlab/label-errors`, CIFAR-10H counts, CIFAR-10 test images; analysis code not yet ported |
-| Section 5.3 and Tables D16 and D17, ImageNet with ReImageNet and ReaL | ImageNet validation images (access restricted by the ImageNet terms), ReaL and ReImageNet labels, 27 pretrained networks; analysis code not yet ported |
+| Appendix D, network-based detectors on CIFAR-10N (per-image AUC of self-confidence, AUM and small-loss, AUC in the reversal zone) | CIFAR-10N training logits of the networks; analysis code not yet ported |
 | Tables D18 and D19, blind judgment of ImageNet images | the answers and the blinding key are a record of a human judgment session by one of the authors and are not distributed |
 | Table C4 (reversal zone under real noise), Table C2 (ratio per annotator), Table D10 (labels of another annotator) | DICES and CIFAR-10N embeddings; analysis code not yet ported |
 | Section 5.1 and Appendix D, what the detector reads (GoEmotions texts with five annotators) | sentence embeddings of the five-annotator subset; analysis code not yet ported |
@@ -180,6 +201,7 @@ The code in this repository is released under the MIT License (`LICENSE`). The d
 - **COCO caption synonyms** from the repository of Rohrbach et al. (2018), "Object Hallucination in Image Captioning" (`LisaAnne/Hallucination`); the file is downloaded from its source and is not redistributed here.
 - **DICES** (Aroyo et al., 2023), from `google-research-datasets/dices-dataset`, CC BY 4.0.
 - **Qwen3-8B** (Qwen Team, 2025), Apache License 2.0, run as `qwen3:8b` in Ollama. **Llama 3.1 8B** (Meta), Llama 3.1 Community License, run as `llama3.1:8b` in Ollama; built with Llama.
+- **Section 5.3**: CIFAR-10N labels (Wei et al., 2022), CC BY-NC 4.0, included in the test-set probabilities of `public_test_sets`; CIFAR-10H (Peterson et al., 2019), CC BY-NC-SA 4.0, and the label-error files of Northcutt et al. (2021), Apache License 2.0, both downloaded from their sources; ReaL (Beyer et al., 2020), Apache License 2.0, downloaded from its source; ReImageNet (Volkov et al., 2026), CC BY 4.0, downloaded from Hugging Face after accepting its terms. The ImageNet and CIFAR-10 images are not used by the scripts and are not distributed; the predictions of the pretrained models are.
 - **Encoders**: `sentence-transformers/paraphrase-multilingual-mpnet-base-v2` (Reimers and Gurevych, 2020, Apache License 2.0), `laion/CLIP-ViT-B-32-laion2B-s34B-b79K` (MIT) and `openai/clip-vit-large-patch14` (MIT).
 
 ## Citation

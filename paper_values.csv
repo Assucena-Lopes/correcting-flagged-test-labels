@@ -778,3 +778,117 @@ tableD14_pilot_size,pilot 2500: guided draw,llm_half,0.181
 tableD14_pilot_size,"pilot 2500: uniform draw, same total cost",llm_half,0.040
 tableD14_pilot_size,pilot 825: guided draw,mhs_all,0.17
 tableD14_pilot_size,pilot 825: uniform draw,mhs_all,0.53
+section53_cifar10n,label errors in the test set (%),min,17.4
+section53_cifar10n,label errors in the test set (%),max,18.1
+section53_cifar10n,accuracy of the networks trained from scratch (%),min,74.7
+section53_cifar10n,accuracy of the networks trained from scratch (%),max,89.5
+section53_cifar10n,accuracy against the reference (%),clip_logistic,96.2
+section53_cifar10n,accuracy against the reference (%),clip_knn,96.0
+section53_cifar10n,selective review minus random review (points),min,0.57
+section53_cifar10n,selective review minus random review (points),max,9.95
+section53_cifar10n,combinations with the interval above zero,count,30
+section53_cifar10n,deviation after 5% of selective review,min,-11.22
+section53_cifar10n,deviation after 5% of selective review,max,-6.22
+section53_cifar10n,deviation_selective_20,resnet18_epoch50,0.35
+section53_cifar10n,deviation_selective_20_low,resnet18_epoch50,0.14
+section53_cifar10n,deviation_selective_20_high,resnet18_epoch50,0.57
+section53_cifar10n,networks with positive deviation after 20%,count,1
+section53_cifar10n,RMSE of the guided draw at 5%,min,0.66
+section53_cifar10n,RMSE of the guided draw at 5%,max,0.76
+section53_cifar10n,RMSE of the uniform draw at 5%,min,1.62
+section53_cifar10n,RMSE of the uniform draw at 5%,max,1.83
+section53_cifar10n,RMSE of selective review at 5%,min,6.24
+section53_cifar10n,RMSE of selective review at 5%,max,11.22
+section53_cifar10n,RMSE of the posterior without review,min,5.15
+section53_cifar10n,RMSE of the posterior without review,max,9.31
+section53_cifar10n,models in which the image sample errs less than the uniform draw,count,6
+section53_cifar10n,sum of the error probabilities,mean,986
+section53_cifar10n,label errors,mean,1765
+section53_cifar10n,predicted / observed variance factor - 1,min,0.20
+section53_cifar10n,predicted / observed variance factor - 1,max,0.24
+section53_cifar10n,"errors in favor, network on observed minus on reference, difference",count,84
+section53_cifar10n,"errors in favor, network on observed minus on reference, low",count,66
+section53_cifar10n,"errors in favor, network on observed minus on reference, high",count,101
+section53_cifar10,label_errors,plurality,77
+section53_cifar10,candidates,plurality,275
+section53_cifar10,errors_caught,plurality,14
+section53_cifar10,errors_missed,plurality,63
+section53_cifar10,validated_by_original_review,plurality,54
+section53_cifar10,corrected_in_published,plurality,18
+section53_cifar10,excluded_in_published,plurality,36
+section53_cifar10,mean_deviation_no_review,plurality,0.00178
+section53_cifar10,mean_deviation_candidates_reviewed,plurality,0.00228
+section53_cifar10,models_deviation_increased,plurality,30
+section53_cifar10,models_deviation_decreased,plurality,0
+section53_cifar10,mean_excess,plurality,0.00065
+section53_cifar10,p_value,plurality,0.001
+section53_cifar10,mean_deviation_published,plurality,0.00368
+section53_cifar10,published_low,plurality,0.00236
+section53_cifar10,published_high,plurality,0.00508
+section53_cifar10,models_published_positive,plurality,33
+section53_cifar10,agrees_observed_missed,plurality,0.62
+section53_cifar10,agrees_observed_caught,plurality,0.27
+section53_cifar10,label_errors,two_thirds,20
+section53_cifar10,mean_excess,two_thirds,0.00008
+section53_cifar10,p_value,two_thirds,0.19
+section53_cifar10,selective_review,plurality,0.228
+section53_cifar10,uniform_draw,plurality,0.484
+section53_cifar10,draw_guided_by_public_score,plurality,0.422
+section53_cifar10,expected_label_errors_in_sample,plurality,2
+section53_imagenet,images,ReImageNet,31724
+section53_imagenet,label_errors,ReImageNet,2674
+section53_imagenet,candidates,ReImageNet,3066
+section53_imagenet,errors_outside_candidates,ReImageNet,1624
+section53_imagenet,deviation_before,ReImageNet,0.063
+section53_imagenet,deviation_after,ReImageNet,1.622
+section53_imagenet,networks_positive_after,ReImageNet,27
+section53_imagenet,images,ReaL,39701
+section53_imagenet,label_errors,ReaL,3594
+section53_imagenet,candidates,ReaL,3128
+section53_imagenet,errors_outside_candidates,ReaL,2256
+section53_imagenet,deviation_before,ReaL,0.242
+section53_imagenet,deviation_after,ReaL,1.470
+section53_imagenet,networks_positive_after,ReaL,27
+section53_imagenet,images,agreement images,25542
+section53_imagenet,label_errors,agreement images,840
+section53_imagenet,candidates,agreement images,1644
+section53_imagenet,errors_outside_candidates,agreement images,335
+section53_imagenet,deviation_before,agreement images,-1.665
+section53_imagenet,deviation_after,agreement images,-0.270
+section53_imagenet,networks_positive_after,agreement images,0
+section53_imagenet,images,"single class in both, ReImageNet",27545
+section53_imagenet,deviation_after,"single class in both, ReImageNet",1.478
+section53_imagenet,deviation_after,"single class in both, ReaL",1.339
+section53_imagenet,networks_positive_after,"single class in both, ReImageNet",27
+section53_imagenet,networks_positive_after,"single class in both, ReaL",27
+section53_imagenet,review raises the measured accuracy (points),"min:ReImageNet,ReaL,agreement images",1.2
+section53_imagenet,review raises the measured accuracy (points),"max:ReImageNet,ReaL,agreement images",1.6
+section53_imagenet,change_min,ReImageNet,1.33
+section53_imagenet,change_max,ReImageNet,1.83
+section53_imagenet,clip_before,ReImageNet,-0.897
+section53_imagenet,clip_after,ReImageNet,0.583
+section53_imagenet,clip_before,ReaL,-0.661
+section53_imagenet,clip_after,ReaL,0.488
+section53_imagenet,clip_before,agreement images,-1.823
+section53_imagenet,clip_after,agreement images,-0.470
+section53_imagenet,max_network_accuracy,ReImageNet,88.3
+section53_imagenet,inverted_pairs_before,ReImageNet,3
+section53_imagenet,inverted_pairs_after,ReImageNet,2
+section53_imagenet,network_pairs,ReImageNet,351
+section53_imagenet,missed ReImageNet errors: images,original,660
+section53_imagenet,missed ReImageNet errors: contribution_networks,original,1.52
+section53_imagenet,missed ReImageNet errors: kept_without_human_review,original,330
+section53_imagenet,missed ReImageNet errors: rejected,original,207
+section53_imagenet,images rated by ReaL,ReaL,24889
+tableD17_imagenet_procedures,review of the candidates,ReImageNet,1.518
+tableD17_imagenet_procedures,review of the candidates,agreement images,0.290
+tableD17_imagenet_procedures,selective_review_by_public_score,ReImageNet,1.006
+tableD17_imagenet_procedures,selective_review_by_public_score,agreement images,0.740
+tableD17_imagenet_procedures,random_review_simple_accuracy,ReImageNet,0.292
+tableD17_imagenet_procedures,random_review_simple_accuracy,agreement images,1.575
+tableD17_imagenet_procedures,uniform_draw,ReImageNet,0.439
+tableD17_imagenet_procedures,uniform_draw,agreement images,0.410
+tableD17_imagenet_procedures,draw_guided_by_public_score,ReImageNet,0.402
+tableD17_imagenet_procedures,draw_guided_by_public_score,agreement images,0.313
+tableD17_imagenet_procedures,"draw_guided_by_public_score, mean error",ReImageNet,0.004
+tableD17_imagenet_procedures,"draw_guided_by_public_score, mean error",agreement images,0.005
