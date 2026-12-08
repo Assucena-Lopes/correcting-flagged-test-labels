@@ -19,7 +19,7 @@ python scripts/check_goemotions.py
 
 The last command prints the result that opens the paper: in GoEmotions, at the decision threshold 0.5 and with the same predictions, the mean deviation of the measured accuracy from the reference accuracy goes from -1.40 percentage points without review to +1.74 points after the 5% most suspicious pairs by self-confidence are reviewed.
 
-`./reproduce.sh` regenerates every table and figure of the main text and most appendix tables from the saved predictions, and compares them with the values printed in the manuscript. It takes about 15 minutes on an 8-core laptop, most of it in the coverage simulation.
+`./reproduce.sh` regenerates every table and figure of the main text and most appendix tables from the saved predictions, and compares them with the values printed in the manuscript. It took about 10 minutes on an 8-core laptop, most of it in the coverage simulation.
 
 ## Three levels of reproduction
 
