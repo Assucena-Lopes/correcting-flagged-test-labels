@@ -62,6 +62,9 @@ def main():
                 for member in ("annotations/instances_train2017.json", "annotations/captions_train2017.json"):
                     z.extract(member, DATA / "raw" / "coco")
             continue
+        if (DATA / name).is_dir() and any((DATA / name).iterdir()):
+            print(f"{name} already in {DATA / name}", flush=True)
+            continue
         archive = DATA / f"{name}.tar.gz"
         download(f"{RELEASE}/{name}.tar.gz", archive, ASSETS[f"{name}.tar.gz"])
         with tarfile.open(archive) as t:
