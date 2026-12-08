@@ -1,0 +1,415 @@
+import sys
+from itertools import combinations
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from flagged_review.core import CONFIG_NAMES, DISPLAY, OUTPUTS, pilot_instances, pilot_instances_distinct
+
+TABLES = OUTPUTS / "tables"
+T05, ALL = "threshold_0.5", "all"
+
+
+def rms_then_mean(frame, value):
+    inner = frame.groupby(["config", "split"])[value].apply(lambda s: float(np.sqrt(np.mean(np.square(s)))))
+    return inner.groupby("config").mean()
+
+
+def mean_by_config(frame, value):
+    return frame.groupby("config")[value].mean()
+
+
+class Table:
+    def __init__(self, name):
+        self.name, self.rows = name, []
+
+    def add(self, row, series_or_dict, scale=1.0):
+        for config, v in dict(series_or_dict).items():
+            self.rows.append(dict(table=self.name, row=row, column=config, value=float(v) * scale))
+
+    def frame(self):
+        return pd.DataFrame(self.rows)
+
+    def write(self):
+        f = self.frame()
+        f.to_csv(TABLES / f"{self.name}.csv", index=False)
+        wide = f.pivot_table(index="row", columns="column", values="value", sort=False)
+        cols = [c for c in CONFIG_NAMES if c in wide.columns] + [c for c in wide.columns if c not in CONFIG_NAMES]
+        wide = wide[cols].rename(columns=DISPLAY)
+        lines = ["| | " + " | ".join(wide.columns) + " |", "|---" * (len(wide.columns) + 1) + "|"]
+        for r, vals in wide.iterrows():
+            lines.append(f"| {r} | " + " | ".join("" if pd.isna(v) else f"{v:.4g}" if abs(v) < 1000 else f"{v:.0f}" for v in vals) + " |")
+        (TABLES / f"{self.name}.md").write_text("\n".join(lines) + "\n")
+        return f
+
+
+def inverted_pairs(dev, panel, budget):
+    out = {}
+    for config in CONFIG_NAMES:
+        total = compared = 0
+        for split, d in dev[(dev.config == config) & (dev.budget == budget)].groupby("split"):
+            p = panel[(panel.config == config) & (panel.split == split)].set_index("model").accuracy_reference
+            measured = d.set_index("model").deviation + p
+            for a, b in combinations(sorted(p.index), 2):
+                if p[a] == p[b]:
+                    continue
+                compared += 1
+                if (measured[a] - measured[b]) * (p[a] - p[b]) < 0:
+                    total += 1
+        out[config] = (total, compared)
+    return out
+
+
+def main():
+    TABLES.mkdir(parents=True, exist_ok=True)
+    sel = pd.read_csv(OUTPUTS / "selective_review.csv.gz")
+    risk = pd.read_csv(OUTPUTS / "exact_risk.csv.gz")
+    designs = pd.read_csv(OUTPUTS / "design_risk.csv.gz")
+    panel = pd.read_csv(OUTPUTS / "model_panel.csv")
+    sizes = pd.read_csv(OUTPUTS / "test_set_sizes.csv")
+    kinds = pd.read_csv(OUTPUTS / "selective_review_error_kinds.csv")
+    reach = pd.read_csv(OUTPUTS / "selective_review_instances.csv")
+    sizes_all = sizes[sizes.population == ALL]
+
+    def review(rule=T05, population=ALL, detector="self_confidence", budget=0.05):
+        s = sel[(sel.rule == rule) & (sel.population == population) & (sel.detector == detector)]
+        return s if budget is None else s[np.isclose(s.budget, budget)]
+
+    def exact(procedure, budget=0.05, population=ALL):
+        r = risk[(risk.procedure == procedure) & (risk.population == population)]
+        return r if budget is None else r[np.isclose(r.budget, budget)]
+
+    out = []
+
+    t1 = Table("table1_configurations")
+    t1.add("instances", mean_by_config(sizes_all, "n_instances"))
+    t1.add("labels", mean_by_config(sizes_all, "n_labels"))
+    t1.add("errors_percent", mean_by_config(sizes_all.assign(r=sizes_all.label_errors / sizes_all.n_pairs), "r"), 100)
+    out.append(t1.write())
+
+    t2 = Table("table2_selective_review")
+    dev = review(budget=None)
+    t2.add("deviation, no review", mean_by_config(review(budget=0.0), "deviation"), 100)
+    t2.add("deviation, selective review", mean_by_config(review(), "deviation"), 100)
+    t2.add("RMSE, no review", rms_then_mean(review(budget=0.0), "deviation"), 100)
+    t2.add("RMSE, selective review", rms_then_mean(review(), "deviation"), 100)
+    p05 = panel[panel.rule == T05]
+    inv0, inv5 = inverted_pairs(dev, p05, 0.0), inverted_pairs(dev, p05, 0.05)
+    t2.add("inverted pairs, no review", {c: v[0] for c, v in inv0.items()})
+    t2.add("inverted pairs, selective review", {c: v[0] for c, v in inv5.items()})
+    t2.add("pairs of models compared", {c: v[1] for c, v in inv0.items()})
+    t2.add("mean sensitivity, threshold 0.5", mean_by_config(p05, "sensitivity"))
+    t2.add("mean sensitivity, per-label threshold", mean_by_config(panel[panel.rule == "per_label"], "sensitivity"))
+    t2.add("per-label threshold: deviation, no review", mean_by_config(review("per_label", budget=0.0), "deviation"), 100)
+    t2.add("per-label threshold: deviation, selective review", mean_by_config(review("per_label"), "deviation"), 100)
+    t2.add("per-label threshold: RMSE, no review", rms_then_mean(review("per_label", budget=0.0), "deviation"), 100)
+    t2.add("per-label threshold: RMSE, selective review", rms_then_mean(review("per_label"), "deviation"), 100)
+    out.append(t2.write())
+
+    t3 = Table("table3_audit")
+    t3.add("selective review, self-confidence", rms_then_mean(review(), "deviation"), 100)
+    t3.add("uniform draw", rms_then_mean(exact("uniform_draw"), "rmse_pp"))
+    t3.add("uniform draw, simple mean", rms_then_mean(exact("simple_mean_approximate"), "rmse_pp"))
+    t3.add("instance sample", rms_then_mean(exact("instance_sample"), "rmse_pp"))
+    t3.add("guided draw", rms_then_mean(exact("guided_draw"), "rmse_pp"))
+    ney = designs[(designs.procedure == "stratified_neyman") & (designs.population == ALL) & np.isclose(designs.budget, 0.05)]
+    t3.add("Neyman stratification", rms_then_mean(ney, "rmse_pp"))
+    t3.add("uniform draw with the pilot and the 5% spent on the test set", rms_then_mean(exact("uniform_draw_same_cost"), "rmse_pp"))
+    t3.add("same, LLM with the distinct texts of the pilot", rms_then_mean(exact("uniform_draw_same_cost_distinct"), "rmse_pp"))
+    out.append(t3.write())
+
+    t4 = Table("table4_budget")
+    for b in (0.01, 0.02, 0.05, 0.10, 0.20):
+        t4.add(f"selective review, self-confidence, {b:.0%}", rms_then_mean(review(budget=b), "deviation"), 100)
+    for b in (0.01, 0.02, 0.05, 0.10, 0.20):
+        t4.add(f"uniform draw, {b:.0%}", rms_then_mean(exact("uniform_draw", b), "rmse_pp"))
+    kept = exact("kept_corrections", None)
+    for b in (0.02, 0.10, 0.20):
+        k = kept[np.isclose(kept.budget, b) & np.isclose(kept.first_stage, b / 2)]
+        t4.add(f"corrections kept, {b:.0%}", rms_then_mean(k, "rmse_pp"))
+    out.append(t4.write())
+
+    te = Table("tableD6_evaluation")
+    te.add("deviation, no review", mean_by_config(review(budget=0.0), "deviation"), 100)
+    te.add("deviation, selective review, self-confidence", mean_by_config(review(), "deviation"), 100)
+    te.add("deviation, selective review, calibrated detector", mean_by_config(review(detector="calibrated_detector"), "deviation"), 100)
+    te.add("RMSE, no review", rms_then_mean(review(budget=0.0), "deviation"), 100)
+    te.add("RMSE, selective review, self-confidence", rms_then_mean(review(), "deviation"), 100)
+    te.add("RMSE, selective review, calibrated detector", rms_then_mean(review(detector="calibrated_detector"), "deviation"), 100)
+    for label, proc in (("random review, simple accuracy", "random_review"), ("uniform draw", "uniform_draw"),
+                        ("instance sample", "instance_sample"), ("uniform draw with the posterior", "uniform_draw_posterior"),
+                        ("guided draw", "guided_draw")):
+        te.add(f"RMSE, {label}", rms_then_mean(exact(proc), "rmse_pp"))
+    te.add("RMSE, posterior of the detector, without review", rms_then_mean(exact("posterior_without_review", 0.0), "rmse_pp"))
+    out.append(te.write())
+
+    tp = Table("tableD7_panel")
+    tp.add("prevalence observed (%)", mean_by_config(p05.drop_duplicates(["config", "split"]), "prevalence_observed"), 100)
+    tp.add("prevalence reference (%)", mean_by_config(p05.drop_duplicates(["config", "split"]), "prevalence_reference"), 100)
+    never = p05.drop_duplicates(["config", "split"]).assign(v=lambda d: d.prevalence_reference - d.prevalence_observed)
+    tp.add("never positive (pp)", mean_by_config(never, "v"), 100)
+    g = p05.groupby("config")
+    for col, label, scale in (("predicted_positive_fraction", "predicted positives (%)", 100),
+                              ("accuracy_reference", "accuracy against the reference (%)", 100),
+                              ("sensitivity", "sensitivity against the reference", 1)):
+        tp.add(f"{label}, min", g[col].min(), scale)
+        tp.add(f"{label}, max", g[col].max(), scale)
+    out.append(tp.write())
+
+    tm = Table("tableD8_by_model")
+    d0 = review(budget=0.0).set_index(["config", "split", "model"]).deviation
+    d5 = review().set_index(["config", "split", "model"]).deviation
+    j = pd.DataFrame(dict(before=d0, after=d5)).reset_index()
+    tm.add("cases", j.groupby("config").size())
+    tm.add("measured accuracy rose", j.assign(v=j.after > j.before).groupby("config").v.sum())
+    tm.add("more distant from the reference", j.assign(v=j.after.abs() > j.before.abs()).groupby("config").v.sum())
+    tm.add("above the reference", j.assign(v=j.after > 0).groupby("config").v.sum())
+    tm.add("inverted pairs, no review", {c: v[0] for c, v in inv0.items()})
+    tm.add("inverted pairs, after review", {c: v[0] for c, v in inv5.items()})
+    tm.add("pairs compared", {c: v[1] for c, v in inv0.items()})
+    out.append(tm.write())
+
+    tl = Table("tableD12_uniform_share")
+    for lam in ("0", "0.1", "0.2", "0.4", "1"):
+        x = designs[(designs.procedure == f"guided_draw_lambda_{lam}") & (designs.population == ALL) & np.isclose(designs.budget, 0.05)]
+        tl.add(f"lambda {lam}", rms_then_mean(x, "rmse_pp"))
+        if lam == "0":
+            per_split = x.groupby(["config", "split"]).rmse_pp.apply(lambda s: float(np.sqrt(np.mean(np.square(s)))))
+            for (c, s), v in per_split.items():
+                tl.rows.append(dict(table=tl.name, row=f"lambda 0, split {s}", column=c, value=v))
+    tl.add("uniform draw", rms_then_mean(exact("uniform_draw"), "rmse_pp"))
+    out.append(tl.write())
+
+    ti = Table("tableD15_instance_designs")
+    for label, proc in (("guided, instances", "guided_instances"), ("uniform, with the posterior", "uniform_instances_posterior"),
+                        ("uniform, with the observed label", "uniform_instances_observed"), ("instance sample", "instance_sample")):
+        x = designs[(designs.procedure == proc) & (designs.population == ALL) & np.isclose(designs.budget, 0.05)]
+        ti.add(label, rms_then_mean(x, "rmse_pp"))
+    ti.add("guided by pair", rms_then_mean(exact("guided_draw"), "rmse_pp"))
+    out.append(ti.write())
+
+    tc = Table("tableD13_cost")
+    pairs = mean_by_config(sizes_all, "n_pairs")
+    labels = mean_by_config(sizes_all, "n_labels")
+    inst = mean_by_config(sizes_all, "n_instances")
+    pilot = pd.Series({c: pilot_instances(c) for c in CONFIG_NAMES})
+    distinct = pd.Series({c: pilot_instances_distinct(c) for c in CONFIG_NAMES})
+    touched = mean_by_config(exact("guided_draw_instances_touched"), "instances")
+    tc.add("reviewed pairs, whole test set", pairs)
+    tc.add("reviewed pairs, budget of 5%", 0.05 * pairs)
+    tc.add("reviewed pairs, pilot", pilot * labels)
+    tc.add("pilot / budget of 5%", pilot * labels / (0.05 * pairs))
+    tc.add("pilot / budget of 5%, distinct", distinct * labels / (0.05 * pairs))
+    tc.add("RMSE of the uniform draw with the pilot and the 5%", rms_then_mean(exact("uniform_draw_same_cost"), "rmse_pp"))
+    tc.add("RMSE of the uniform draw with the pilot and the 5%, distinct", rms_then_mean(exact("uniform_draw_same_cost_distinct"), "rmse_pp"))
+    tc.add("instances read, whole test set", inst)
+    tc.add("instances read, guided draw", touched)
+    tc.add("instances read, pilot", pilot)
+    tc.add("(pilot + guided draw) / test set", (pilot + touched) / inst)
+    tc.add("(pilot + guided draw) / test set, distinct", (distinct + touched) / inst)
+    llm_fold_ratio = (pilot_instances("llm_half") / 5 + touched["llm_half"] / 5) / (inst["llm_half"] / 5)
+    tc.rows.append(dict(table=tc.name, row="LLM, one fold: (pilot + guided draw) / test set", column="llm_half", value=llm_fold_ratio))
+    out.append(tc.write())
+
+    tn = Table("text_numbers")
+    d1p = review(budget=0.01)
+    first = d0.to_frame("x")
+    a0 = review(budget=0.0).set_index(["config", "split", "model"])
+    a1 = d1p.set_index(["config", "split", "model"])
+    tn.add("errors against fixed in the first 1%", (a0.errors_against - a1.errors_against).groupby("config").mean())
+    tn.add("errors in favor fixed in the first 1%", (a0.errors_in_favor - a1.errors_in_favor).groupby("config").mean())
+    for b in (0.01, 0.02, 0.05, 0.10, 0.20):
+        m = mean_by_config(review(budget=b), "deviation")
+        tn.add(f"mean deviation positive at {b:.0%}", (m > 0).astype(int))
+    per_split = review().groupby(["config", "split"]).deviation.mean()
+    tn.add("splits with positive mean deviation at 5%", (per_split > 0).groupby("config").sum())
+    fixed = review().drop_duplicates(["config", "split"]).assign(r=lambda d: d.errors_fixed / d.label_errors)
+    tn.add("fraction of label errors corrected at 5%", mean_by_config(fixed, "r"))
+    fixed20 = review(budget=0.2).drop_duplicates(["config", "split"]).assign(r=lambda d: d.errors_fixed / d.label_errors)
+    tn.add("fraction of label errors corrected at 20%", mean_by_config(fixed20, "r"))
+    for kind in ("observed_positive_denied", "reference_positive_omitted"):
+        for b in (0.0, 0.05):
+            k = kinds[(kinds.kind == kind) & np.isclose(kinds.budget, b)]
+            tn.add(f"{kind}, budget {b:.0%}, errors", mean_by_config(k, "remaining_errors"))
+            tn.add(f"{kind}, budget {b:.0%}, in favor", mean_by_config(k, "in_favor"))
+            tn.add(f"{kind}, budget {b:.0%}, against", mean_by_config(k, "against"))
+    r5 = reach[np.isclose(reach.budget, 0.05)]
+    tn.add("fraction of instances reached by selective review at 5%", mean_by_config(r5, "fraction_reached"))
+    tn.add("fraction of instances read by the guided draw at 5%", touched / inst)
+    h1 = rms_then_mean(exact("uniform_draw"), "rmse_pp")
+    h3 = rms_then_mean(exact("uniform_draw_posterior"), "rmse_pp")
+    h4 = rms_then_mean(exact("guided_draw"), "rmse_pp")
+    sc = rms_then_mean(review(), "deviation") * 100
+    tn.add("selective review / uniform draw", sc / h1)
+    tn.add("selective review / instance sample", sc / rms_then_mean(exact("instance_sample"), "rmse_pp"))
+    tn.add("uniform draw / guided draw", h1 / h4)
+    tn.add("selective review / guided draw", sc / h4)
+    tn.add("uniform draw with the posterior / guided draw", h3 / h4)
+    tn.add("uniform draw with the posterior / uniform draw - 1", h3 / h1 - 1)
+    tn.add("Neyman / guided draw", rms_then_mean(ney, "rmse_pp") / h4)
+    tn.add("guided draw / uniform draw same cost", h4 / rms_then_mean(exact("uniform_draw_same_cost"), "rmse_pp"))
+    for lam in ("0.1", "0.4"):
+        x = designs[(designs.procedure == f"guided_draw_lambda_{lam}") & (designs.population == ALL) & np.isclose(designs.budget, 0.05)]
+        tn.add(f"lambda {lam} / lambda 0.2 - 1", rms_then_mean(x, "rmse_pp") / h4 - 1)
+    zero = designs[(designs.procedure == "guided_draw_lambda_0") & (designs.population == ALL) & np.isclose(designs.budget, 0.05)]
+    tn.add("lambda 0: maximum fraction of pairs with zero probability", zero.groupby("config").fraction_pi_zero.max())
+    out.append(tn.write())
+
+
+    tx = Table("text_numbers_appendix")
+    rare_file = OUTPUTS / "mhs_all_rare_labels.csv"
+    if rare_file.exists():
+        rl = pd.read_csv(rare_file)
+        tx.rows += [dict(table=tx.name, row="share of the guided-draw risk from rare labels", column=c, value=v)
+                    for c, v in (("min", rl.share_rare.min()), ("max", rl.share_rare.max()))]
+        s1 = rl[rl.split == 1].iloc[0]
+        for k in ("share_top_label", "top_label_wrong_pairs", "top_label_errors"):
+            tx.rows.append(dict(table=tx.name, row=f"split 1, {k}", column="mhs_all", value=float(s1[k])))
+        tx.rows.append(dict(table=tx.name, row="without rare labels, guided / uniform with the posterior", column="mhs_all",
+                            value=rl.guided_over_uniform_posterior_without_rare.mean()))
+        tx.rows.append(dict(table=tx.name, row="without rare labels, guided / uniform", column="mhs_all",
+                            value=rl.guided_over_uniform_without_rare.mean()))
+    for label, proc in (("guided draw", "guided_draw"), ("uniform draw with the posterior", "uniform_draw_posterior"),
+                        ("uniform draw", "uniform_draw"), ("instance sample", "instance_sample")):
+        tx.add(f"mask, {label}", rms_then_mean(exact(proc, population="mask"), "rmse_pp"))
+    tx.add("mask, posterior without review", rms_then_mean(exact("posterior_without_review", 0.0, "mask"), "rmse_pp"))
+    m5 = review(population="mask")
+    tx.add("mask, model trained on the reference after review", mean_by_config(m5[m5.model == "M7"], "deviation"), 100)
+    tx.add("mask, other models after review", mean_by_config(m5[m5.model != "M7"], "deviation"), 100)
+    a5 = review()
+    tx.add("model trained on the reference after review", mean_by_config(a5[a5.model == "M7"], "deviation"), 100)
+    m9 = a5[a5.model == "M9"]
+    if len(m9):
+        tx.add("COCO, M9 after review", mean_by_config(m9, "deviation"), 100)
+        tx.add("COCO, models M1-M6 and M8 after review", mean_by_config(a5[a5.config.str.startswith("coco") & ~a5.model.isin(["M7", "M9"])], "deviation"), 100)
+    below = a5[(a5.config == "mhs_all") & (a5.model.isin(["M1", "M2", "M3", "M4"])) & (a5.deviation < 0)]
+    tx.rows.append(dict(table=tx.name, row="MHS all, linear models below the reference after review: cases", column="mhs_all", value=len(below)))
+    tx.rows.append(dict(table=tx.name, row="MHS all, linear models below the reference after review: models", column="mhs_all", value=below.model.nunique()))
+    sm = sizes[sizes.population == "mask"]
+    tx.add("mask, predicted variance factor", mean_by_config(sm, "predicted_variance_factor"))
+    tx.add("mask, observed variance factor", mean_by_config(sm, "observed_variance_factor"))
+    f = mean_by_config(sm, "predicted_variance_factor") / mean_by_config(sm, "observed_variance_factor") - 1
+    tx.add("mask, predicted / observed variance factor - 1", f)
+    from scipy.stats import kendalltau
+    for rule in (T05, "per_label"):
+        taus = panel[panel.rule == rule].groupby(["config", "split"]).apply(
+            lambda d: kendalltau(d.accuracy_observed, d.accuracy_reference)[0], include_groups=False).groupby("config").mean()
+        tx.rows += [dict(table=tx.name, row=f"Kendall tau without review, {rule}", column=k, value=v)
+                    for k, v in (("min", taus.min()), ("max", taus.max()))]
+        tx.rows.append(dict(table=tx.name, row=f"Kendall tau without review, {rule}", column="llm_half", value=taus.loc["llm_half"]))
+    out.append(tx.write())
+
+    co_file = OUTPUTS / "cooccurrence_ratio.csv"
+    if co_file.exists():
+        co = pd.read_csv(co_file).set_index("dataset")
+        tr = Table("tableC1_cooccurrence")
+        for k in ("ratio", "ci_low", "ci_high"):
+            tr.add(k, co[k])
+        out.append(tr.write())
+    sim_file = OUTPUTS / "closed_forms_simulation.csv"
+    if sim_file.exists():
+        sm = pd.read_csv(sim_file)
+        sm = sm[sm.model == "bayes"].set_index("scenario")
+        ts = Table("tableC3_closed_forms")
+        for k in ("bias_no_review_predicted", "bias_no_review_simulated", "bias_disagreements_predicted", "bias_disagreements_simulated", "sensitivity"):
+            ts.add(k, sm[k])
+        path = pd.read_csv(OUTPUTS / "closed_forms_review_path.csv").set_index("scenario")
+        for k in ("crosses_zero_at", "peak", "peak_at", "disagreement_rate", "errors_agreeing_with_bayes", "bayes_error"):
+            ts.add(k, path[k])
+        out.append(ts.write())
+
+    strict_file = OUTPUTS / "stricter_references.csv"
+    if strict_file.exists():
+        st = pd.read_csv(strict_file)
+        tt = Table("appendixD_stricter_references")
+        tt.add("deviation after 5%", st[np.isclose(st.budget, .05)].groupby("reference").deviation.mean(), 100)
+        tt.add("errors in favor before review", st[st.budget == 0].groupby("reference").errors_in_favor.mean())
+        out.append(tt.write())
+
+    pilot_file = OUTPUTS / "pilot_size.csv.gz"
+    if pilot_file.exists():
+        ps = pd.read_csv(pilot_file)
+        ps = ps[np.isclose(ps.budget, .05)]
+        tq = Table("tableD14_pilot_size")
+        for (config, pilot), g in ps.groupby(["config", "pilot"]):
+            budget_pairs = 0.05 * float(sizes_all[sizes_all.config == config].n_pairs.mean())
+            tq.rows.append(dict(table=tq.name, row=f"pilot {pilot}: pilot / budget", column=config, value=g.pilot_pairs.iloc[0] / budget_pairs))
+            for proc, label in (("guided_draw", "guided draw"), ("uniform_draw_same_cost", "uniform draw, same total cost"), ("uniform_draw", "uniform draw")):
+                tq.rows.append(dict(table=tq.name, row=f"pilot {pilot}: {label}", column=config,
+                                    value=rms_then_mean(g[g.procedure == proc], "rmse_pp").iloc[0]))
+        out.append(tq.write())
+
+    coverage_file = OUTPUTS / "coverage.csv"
+    if coverage_file.exists():
+        cov = pd.read_csv(coverage_file)
+        cov = cov[(cov.procedure != "instance_sample") | (cov["quantile"] == "t")]
+        th = Table("tableD9_half_width")
+        for proc in ("uniform_draw", "instance_sample", "uniform_draw_posterior", "guided_draw"):
+            x = cov[(cov.procedure == proc) & np.isclose(cov.budget, 0.05)]
+            th.add(proc, mean_by_config(x, "half_width_pp"))
+        out.append(th.write())
+        tv = Table("tableD11_coverage")
+        for proc in ("uniform_draw", "instance_sample", "uniform_draw_posterior", "guided_draw"):
+            for b in (0.01, 0.02, 0.05, 0.10, 0.20):
+                m = mean_by_config(cov[(cov.procedure == proc) & np.isclose(cov.budget, b)], "coverage") * 100
+                tv.rows.append(dict(table=tv.name, row=f"{proc}, {b:.0%}", column="min", value=m.min()))
+                tv.rows.append(dict(table=tv.name, row=f"{proc}, {b:.0%}", column="max", value=m.max()))
+        five = cov[cov.budget >= 0.05 - 1e-9]
+        m = five.groupby(["config", "procedure", "budget"]).coverage.mean() * 100
+        tv.rows.append(dict(table=tv.name, row="5% or more, all procedures", column="min", value=m.min()))
+        tv.rows.append(dict(table=tv.name, row="5% or more, all procedures", column="max", value=m.max()))
+        c5 = cov[np.isclose(cov.budget, 0.05)]
+        tv.rows.append(dict(table=tv.name, row="5%, minimum over models and splits, instance sample", column="mhs_all",
+                            value=100 * c5[(c5.procedure == "instance_sample") & (c5.config == "mhs_all")].coverage.min()))
+        tv.rows.append(dict(table=tv.name, row="5%, minimum over models and splits, uniform draw", column="min",
+                            value=100 * c5[c5.procedure == "uniform_draw"].coverage.min()))
+        g12 = cov[(cov.procedure == "guided_draw") & (cov.config == "mhs_all") & cov.budget.isin([0.01, 0.02])]
+        per_split = g12.groupby(["budget", "split"]).coverage.mean() * 100
+        tv.rows.append(dict(table=tv.name, row="guided draw, 1% and 2%, MHS all, per split", column="min", value=per_split.min()))
+        tv.rows.append(dict(table=tv.name, row="guided draw, 1% and 2%, MHS all, per split", column="max", value=per_split.max()))
+        out.append(tv.write())
+        dif = pd.read_csv(OUTPUTS / "coverage_differences.csv")
+        dif = dif[(dif.procedure != "instance_sample") | (dif["quantile"] == "t")]
+        td = Table("appendixD_coverage_differences")
+        d5 = dif[np.isclose(dif.budget, 0.05)].groupby(["config", "procedure"]).agg(cov=("coverage", "mean"), wrong=("excludes_zero_wrong_sign", "mean")) * 100
+        out_ge = d5.drop("goemotions_half", level=0)
+        for label, frame in (("outside GoEmotions", out_ge), ("GoEmotions", d5.loc[["goemotions_half"]])):
+            td.rows.append(dict(table=td.name, row=f"coverage at 5%, {label}", column="min", value=frame["cov"].min()))
+            td.rows.append(dict(table=td.name, row=f"coverage at 5%, {label}", column="max", value=frame["cov"].max()))
+        td.rows.append(dict(table=td.name, row="excludes zero with the wrong sign at 5%", column="max", value=d5.wrong.max()))
+        big = dif[dif.budget >= 0.1 - 1e-9].groupby(["config", "procedure", "budget"]).coverage.mean() * 100
+        rest = big.drop("goemotions_half", level=0)
+        rest = rest[~((rest.index.get_level_values(1) == "guided_draw") & rest.index.get_level_values(0).str.startswith("coco"))]
+        td.rows.append(dict(table=td.name, row="coverage at 10% and 20%, outside GoEmotions and the guided draw of COCO", column="min", value=rest.min()))
+        td.rows.append(dict(table=td.name, row="coverage at 10% and 20%, outside GoEmotions and the guided draw of COCO", column="max", value=rest.max()))
+        for (c, b), v in big.xs("guided_draw", level=1).items():
+            if c.startswith("coco"):
+                td.rows.append(dict(table=td.name, row=f"guided draw, {b:.0%}", column=c, value=v))
+        g20 = big.loc["goemotions_half"].xs(0.2, level=1)
+        td.rows.append(dict(table=td.name, row="GoEmotions, 20%", column="min", value=g20.min()))
+        td.rows.append(dict(table=td.name, row="GoEmotions, 20%", column="max", value=g20.max()))
+        out.append(td.write())
+        r20 = pd.read_csv(OUTPUTS / "coverage_rule20.csv")
+        r20 = r20[(r20.procedure != "instance_sample") | (r20["quantile"] == "t")]
+        tr = Table("appendixD_rule_of_20_errors")
+        u1 = r20[(r20.procedure == "uniform_draw") & np.isclose(r20.budget, 0.01)]
+        tr.add("fraction discarded at 1%, uniform draw", mean_by_config(u1, "fraction_discarded"))
+        kept = r20[r20.procedure.isin(["uniform_draw", "uniform_draw_posterior"]) & np.isclose(r20.budget, 0.01)]
+        kc = kept.groupby(["config", "procedure"]).coverage_kept.mean() * 100
+        tr.rows.append(dict(table=tr.name, row="coverage of the repetitions kept at 1%", column="min", value=kc.min()))
+        tr.rows.append(dict(table=tr.name, row="coverage of the repetitions kept at 1%", column="max", value=kc.max()))
+        out.append(tr.write())
+        pr = pd.read_csv(OUTPUTS / "coverage_paired.csv")
+        tq = Table("appendixD_paired_squared_error")
+        p5 = pr[np.isclose(pr.budget, 0.05)]
+        tq.add("model and split combinations with the interval entirely in favor of the guided draw",
+               p5.assign(v=p5.ci_high < 0).groupby("config").v.mean())
+        out.append(tq.write())
+
+    pd.concat(out).to_csv(TABLES / "all_tables.csv", index=False)
+
+
+if __name__ == "__main__":
+    main()

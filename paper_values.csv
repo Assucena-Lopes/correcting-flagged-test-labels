@@ -1,0 +1,780 @@
+table,row,column,printed
+table1_configurations,instances,goemotions_half,3861
+table1_configurations,instances,mhs_any,1184
+table1_configurations,instances,mhs_all,1184
+table1_configurations,instances,coco_captions,4000
+table1_configurations,instances,coco_instances,4000
+table1_configurations,instances,llm_half,3000
+table1_configurations,labels,goemotions_half,28
+table1_configurations,labels,mhs_any,29
+table1_configurations,labels,mhs_all,29
+table1_configurations,labels,coco_captions,80
+table1_configurations,labels,coco_instances,80
+table1_configurations,labels,llm_half,28
+table1_configurations,errors_percent,goemotions_half,5.5
+table1_configurations,errors_percent,mhs_any,7.3
+table1_configurations,errors_percent,mhs_all,5.0
+table1_configurations,errors_percent,coco_captions,1.0
+table1_configurations,errors_percent,coco_instances,2.2
+table1_configurations,errors_percent,llm_half,10.3
+table2_selective_review,"deviation, no review",goemotions_half,-1.398
+table2_selective_review,"deviation, no review",mhs_any,2.989
+table2_selective_review,"deviation, no review",mhs_all,-2.313
+table2_selective_review,"deviation, no review",coco_captions,0.511
+table2_selective_review,"deviation, no review",coco_instances,1.583
+table2_selective_review,"deviation, no review",llm_half,-2.343
+table2_selective_review,"deviation, selective review",goemotions_half,1.739
+table2_selective_review,"deviation, selective review",mhs_any,4.543
+table2_selective_review,"deviation, selective review",mhs_all,0.605
+table2_selective_review,"deviation, selective review",coco_captions,0.210
+table2_selective_review,"deviation, selective review",coco_instances,1.082
+table2_selective_review,"deviation, selective review",llm_half,1.603
+table2_selective_review,"RMSE, no review",goemotions_half,1.398
+table2_selective_review,"RMSE, no review",mhs_any,3.140
+table2_selective_review,"RMSE, no review",mhs_all,2.452
+table2_selective_review,"RMSE, no review",coco_captions,0.531
+table2_selective_review,"RMSE, no review",coco_instances,1.633
+table2_selective_review,"RMSE, no review",llm_half,3.446
+table2_selective_review,"RMSE, selective review",goemotions_half,1.740
+table2_selective_review,"RMSE, selective review",mhs_any,4.598
+table2_selective_review,"RMSE, selective review",mhs_all,1.030
+table2_selective_review,"RMSE, selective review",coco_captions,0.210
+table2_selective_review,"RMSE, selective review",coco_instances,1.089
+table2_selective_review,"RMSE, selective review",llm_half,2.983
+table2_selective_review,"inverted pairs, no review",goemotions_half,28
+table2_selective_review,"inverted pairs, no review",mhs_any,18
+table2_selective_review,"inverted pairs, no review",mhs_all,43
+table2_selective_review,"inverted pairs, no review",coco_captions,22
+table2_selective_review,"inverted pairs, no review",coco_instances,31
+table2_selective_review,"inverted pairs, no review",llm_half,27
+table2_selective_review,"inverted pairs, selective review",goemotions_half,2
+table2_selective_review,"inverted pairs, selective review",mhs_any,19
+table2_selective_review,"inverted pairs, selective review",mhs_all,32
+table2_selective_review,"inverted pairs, selective review",coco_captions,0
+table2_selective_review,"inverted pairs, selective review",coco_instances,0
+table2_selective_review,"inverted pairs, selective review",llm_half,24
+table2_selective_review,pairs of models compared,goemotions_half,83
+table2_selective_review,pairs of models compared,mhs_any,84
+table2_selective_review,pairs of models compared,mhs_all,83
+table2_selective_review,pairs of models compared,coco_captions,108
+table2_selective_review,pairs of models compared,coco_instances,108
+table2_selective_review,pairs of models compared,llm_half,28
+table2_selective_review,"mean sensitivity, threshold 0.5",goemotions_half,0.040
+table2_selective_review,"mean sensitivity, threshold 0.5",mhs_any,0.383
+table2_selective_review,"mean sensitivity, threshold 0.5",mhs_all,0.617
+table2_selective_review,"mean sensitivity, threshold 0.5",coco_captions,0.429
+table2_selective_review,"mean sensitivity, threshold 0.5",coco_instances,0.306
+table2_selective_review,"mean sensitivity, threshold 0.5",llm_half,0.312
+table2_selective_review,"mean sensitivity, per-label threshold",goemotions_half,0.344
+table2_selective_review,"mean sensitivity, per-label threshold",mhs_any,0.552
+table2_selective_review,"mean sensitivity, per-label threshold",mhs_all,0.847
+table2_selective_review,"mean sensitivity, per-label threshold",coco_captions,0.604
+table2_selective_review,"mean sensitivity, per-label threshold",coco_instances,0.419
+table2_selective_review,"mean sensitivity, per-label threshold",llm_half,0.522
+table2_selective_review,"per-label threshold: deviation, no review",goemotions_half,-1.361
+table2_selective_review,"per-label threshold: deviation, no review",mhs_any,1.617
+table2_selective_review,"per-label threshold: deviation, no review",mhs_all,-0.724
+table2_selective_review,"per-label threshold: deviation, no review",coco_captions,0.263
+table2_selective_review,"per-label threshold: deviation, no review",coco_instances,1.361
+table2_selective_review,"per-label threshold: deviation, no review",llm_half,1.532
+table2_selective_review,"per-label threshold: deviation, selective review",goemotions_half,1.020
+table2_selective_review,"per-label threshold: deviation, selective review",mhs_any,3.323
+table2_selective_review,"per-label threshold: deviation, selective review",mhs_all,1.271
+table2_selective_review,"per-label threshold: deviation, selective review",coco_captions,0.205
+table2_selective_review,"per-label threshold: deviation, selective review",coco_instances,1.105
+table2_selective_review,"per-label threshold: deviation, selective review",llm_half,4.171
+table2_selective_review,"per-label threshold: RMSE, no review",goemotions_half,1.362
+table2_selective_review,"per-label threshold: RMSE, no review",mhs_any,1.618
+table2_selective_review,"per-label threshold: RMSE, no review",mhs_all,0.732
+table2_selective_review,"per-label threshold: RMSE, no review",coco_captions,0.264
+table2_selective_review,"per-label threshold: RMSE, no review",coco_instances,1.363
+table2_selective_review,"per-label threshold: RMSE, no review",llm_half,1.698
+table2_selective_review,"per-label threshold: RMSE, selective review",goemotions_half,1.022
+table2_selective_review,"per-label threshold: RMSE, selective review",mhs_any,3.324
+table2_selective_review,"per-label threshold: RMSE, selective review",mhs_all,1.276
+table2_selective_review,"per-label threshold: RMSE, selective review",coco_captions,0.205
+table2_selective_review,"per-label threshold: RMSE, selective review",coco_instances,1.105
+table2_selective_review,"per-label threshold: RMSE, selective review",llm_half,4.247
+table3_audit,"selective review, self-confidence",goemotions_half,1.740
+table3_audit,"selective review, self-confidence",mhs_any,4.598
+table3_audit,"selective review, self-confidence",mhs_all,1.030
+table3_audit,"selective review, self-confidence",coco_captions,0.210
+table3_audit,"selective review, self-confidence",coco_instances,1.089
+table3_audit,"selective review, self-confidence",llm_half,2.983
+table3_audit,uniform draw,goemotions_half,0.311
+table3_audit,uniform draw,mhs_any,0.636
+table3_audit,uniform draw,mhs_all,0.527
+table3_audit,uniform draw,coco_captions,0.077
+table3_audit,uniform draw,coco_instances,0.113
+table3_audit,uniform draw,llm_half,0.483
+table3_audit,"uniform draw, simple mean",goemotions_half,0.221
+table3_audit,"uniform draw, simple mean",mhs_any,0.674
+table3_audit,"uniform draw, simple mean",mhs_all,0.449
+table3_audit,"uniform draw, simple mean",coco_captions,0.093
+table3_audit,"uniform draw, simple mean",coco_instances,0.123
+table3_audit,"uniform draw, simple mean",llm_half,0.353
+table3_audit,instance sample,goemotions_half,0.165
+table3_audit,instance sample,mhs_any,1.004
+table3_audit,instance sample,mhs_all,0.481
+table3_audit,instance sample,coco_captions,0.085
+table3_audit,instance sample,coco_instances,0.161
+table3_audit,instance sample,llm_half,0.294
+table3_audit,guided draw,goemotions_half,0.141
+table3_audit,guided draw,mhs_any,0.426
+table3_audit,guided draw,mhs_all,1.146
+table3_audit,guided draw,coco_captions,0.033
+table3_audit,guided draw,coco_instances,0.052
+table3_audit,guided draw,llm_half,0.181
+table3_audit,Neyman stratification,goemotions_half,0.146
+table3_audit,Neyman stratification,mhs_any,0.431
+table3_audit,Neyman stratification,mhs_all,0.279
+table3_audit,Neyman stratification,coco_captions,0.037
+table3_audit,Neyman stratification,coco_instances,0.056
+table3_audit,Neyman stratification,llm_half,0.183
+table3_audit,uniform draw with the pilot and the 5% spent on the test set,goemotions_half,0.062
+table3_audit,uniform draw with the pilot and the 5% spent on the test set,mhs_any,0.084
+table3_audit,uniform draw with the pilot and the 5% spent on the test set,mhs_all,0.070
+table3_audit,uniform draw with the pilot and the 5% spent on the test set,coco_captions,0.016
+table3_audit,uniform draw with the pilot and the 5% spent on the test set,coco_instances,0.024
+table3_audit,uniform draw with the pilot and the 5% spent on the test set,llm_half,0.040
+table3_audit,"same, LLM with the distinct texts of the pilot",llm_half,0.080
+table4_budget,"selective review, self-confidence, 1%",goemotions_half,0.456
+table4_budget,"selective review, self-confidence, 1%",mhs_any,3.721
+table4_budget,"selective review, self-confidence, 1%",mhs_all,1.626
+table4_budget,"selective review, self-confidence, 1%",coco_captions,0.672
+table4_budget,"selective review, self-confidence, 1%",coco_instances,1.766
+table4_budget,"selective review, self-confidence, 1%",llm_half,2.934
+table4_budget,"selective review, self-confidence, 2%",goemotions_half,0.445
+table4_budget,"selective review, self-confidence, 2%",mhs_any,4.087
+table4_budget,"selective review, self-confidence, 2%",mhs_all,1.058
+table4_budget,"selective review, self-confidence, 2%",coco_captions,0.470
+table4_budget,"selective review, self-confidence, 2%",coco_instances,1.525
+table4_budget,"selective review, self-confidence, 2%",llm_half,2.610
+table4_budget,"selective review, self-confidence, 5%",goemotions_half,1.740
+table4_budget,"selective review, self-confidence, 5%",mhs_any,4.598
+table4_budget,"selective review, self-confidence, 5%",mhs_all,1.030
+table4_budget,"selective review, self-confidence, 5%",coco_captions,0.210
+table4_budget,"selective review, self-confidence, 5%",coco_instances,1.089
+table4_budget,"selective review, self-confidence, 5%",llm_half,2.983
+table4_budget,"selective review, self-confidence, 10%",goemotions_half,0.975
+table4_budget,"selective review, self-confidence, 10%",mhs_any,3.789
+table4_budget,"selective review, self-confidence, 10%",mhs_all,0.499
+table4_budget,"selective review, self-confidence, 10%",coco_captions,0.104
+table4_budget,"selective review, self-confidence, 10%",coco_instances,0.778
+table4_budget,"selective review, self-confidence, 10%",llm_half,3.060
+table4_budget,"selective review, self-confidence, 20%",goemotions_half,0.437
+table4_budget,"selective review, self-confidence, 20%",mhs_any,2.108
+table4_budget,"selective review, self-confidence, 20%",mhs_all,0.092
+table4_budget,"selective review, self-confidence, 20%",coco_captions,0.046
+table4_budget,"selective review, self-confidence, 20%",coco_instances,0.479
+table4_budget,"selective review, self-confidence, 20%",llm_half,1.704
+table4_budget,"uniform draw, 1%",goemotions_half,0.709
+table4_budget,"uniform draw, 1%",mhs_any,1.451
+table4_budget,"uniform draw, 1%",mhs_all,1.203
+table4_budget,"uniform draw, 1%",coco_captions,0.176
+table4_budget,"uniform draw, 1%",coco_instances,0.259
+table4_budget,"uniform draw, 1%",llm_half,1.102
+table4_budget,"uniform draw, 2%",goemotions_half,0.499
+table4_budget,"uniform draw, 2%",mhs_any,1.021
+table4_budget,"uniform draw, 2%",mhs_all,0.846
+table4_budget,"uniform draw, 2%",coco_captions,0.124
+table4_budget,"uniform draw, 2%",coco_instances,0.182
+table4_budget,"uniform draw, 2%",llm_half,0.775
+table4_budget,"uniform draw, 5%",goemotions_half,0.311
+table4_budget,"uniform draw, 5%",mhs_any,0.636
+table4_budget,"uniform draw, 5%",mhs_all,0.527
+table4_budget,"uniform draw, 5%",coco_captions,0.077
+table4_budget,"uniform draw, 5%",coco_instances,0.113
+table4_budget,"uniform draw, 5%",llm_half,0.483
+table4_budget,"uniform draw, 10%",goemotions_half,0.214
+table4_budget,"uniform draw, 10%",mhs_any,0.438
+table4_budget,"uniform draw, 10%",mhs_all,0.363
+table4_budget,"uniform draw, 10%",coco_captions,0.053
+table4_budget,"uniform draw, 10%",coco_instances,0.078
+table4_budget,"uniform draw, 10%",llm_half,0.332
+table4_budget,"uniform draw, 20%",goemotions_half,0.143
+table4_budget,"uniform draw, 20%",mhs_any,0.292
+table4_budget,"uniform draw, 20%",mhs_all,0.242
+table4_budget,"uniform draw, 20%",coco_captions,0.035
+table4_budget,"uniform draw, 20%",coco_instances,0.052
+table4_budget,"uniform draw, 20%",llm_half,0.221
+table4_budget,"corrections kept, 2%",goemotions_half,0.642
+table4_budget,"corrections kept, 2%",mhs_any,1.382
+table4_budget,"corrections kept, 2%",mhs_all,1.082
+table4_budget,"corrections kept, 2%",coco_captions,0.149
+table4_budget,"corrections kept, 2%",coco_instances,0.241
+table4_budget,"corrections kept, 2%",llm_half,1.049
+table4_budget,"corrections kept, 10%",goemotions_half,0.171
+table4_budget,"corrections kept, 10%",mhs_any,0.526
+table4_budget,"corrections kept, 10%",mhs_all,0.299
+table4_budget,"corrections kept, 10%",coco_captions,0.034
+table4_budget,"corrections kept, 10%",coco_instances,0.079
+table4_budget,"corrections kept, 10%",llm_half,0.366
+table4_budget,"corrections kept, 20%",goemotions_half,0.085
+table4_budget,"corrections kept, 20%",mhs_any,0.300
+table4_budget,"corrections kept, 20%",mhs_all,0.115
+table4_budget,"corrections kept, 20%",coco_captions,0.016
+table4_budget,"corrections kept, 20%",coco_instances,0.045
+table4_budget,"corrections kept, 20%",llm_half,0.187
+tableD6_evaluation,"deviation, no review",goemotions_half,-1.398
+tableD6_evaluation,"deviation, no review",mhs_any,2.989
+tableD6_evaluation,"deviation, no review",mhs_all,-2.313
+tableD6_evaluation,"deviation, no review",coco_captions,0.511
+tableD6_evaluation,"deviation, no review",coco_instances,1.583
+tableD6_evaluation,"deviation, no review",llm_half,-2.343
+tableD6_evaluation,"deviation, selective review, self-confidence",goemotions_half,1.739
+tableD6_evaluation,"deviation, selective review, self-confidence",mhs_any,4.543
+tableD6_evaluation,"deviation, selective review, self-confidence",mhs_all,0.605
+tableD6_evaluation,"deviation, selective review, self-confidence",coco_captions,0.210
+tableD6_evaluation,"deviation, selective review, self-confidence",coco_instances,1.082
+tableD6_evaluation,"deviation, selective review, self-confidence",llm_half,1.603
+tableD6_evaluation,"deviation, selective review, calibrated detector",goemotions_half,1.724
+tableD6_evaluation,"deviation, selective review, calibrated detector",mhs_any,3.203
+tableD6_evaluation,"deviation, selective review, calibrated detector",mhs_all,-1.378
+tableD6_evaluation,"deviation, selective review, calibrated detector",coco_captions,0.147
+tableD6_evaluation,"deviation, selective review, calibrated detector",coco_instances,0.529
+tableD6_evaluation,"deviation, selective review, calibrated detector",llm_half,1.012
+tableD6_evaluation,"RMSE, no review",goemotions_half,1.398
+tableD6_evaluation,"RMSE, no review",mhs_any,3.140
+tableD6_evaluation,"RMSE, no review",mhs_all,2.452
+tableD6_evaluation,"RMSE, no review",coco_captions,0.531
+tableD6_evaluation,"RMSE, no review",coco_instances,1.633
+tableD6_evaluation,"RMSE, no review",llm_half,3.446
+tableD6_evaluation,"RMSE, selective review, self-confidence",goemotions_half,1.740
+tableD6_evaluation,"RMSE, selective review, self-confidence",mhs_any,4.598
+tableD6_evaluation,"RMSE, selective review, self-confidence",mhs_all,1.030
+tableD6_evaluation,"RMSE, selective review, self-confidence",coco_captions,0.210
+tableD6_evaluation,"RMSE, selective review, self-confidence",coco_instances,1.089
+tableD6_evaluation,"RMSE, selective review, self-confidence",llm_half,2.983
+tableD6_evaluation,"RMSE, selective review, calibrated detector",goemotions_half,1.725
+tableD6_evaluation,"RMSE, selective review, calibrated detector",mhs_any,3.204
+tableD6_evaluation,"RMSE, selective review, calibrated detector",mhs_all,1.631
+tableD6_evaluation,"RMSE, selective review, calibrated detector",coco_captions,0.147
+tableD6_evaluation,"RMSE, selective review, calibrated detector",coco_instances,0.529
+tableD6_evaluation,"RMSE, selective review, calibrated detector",llm_half,2.060
+tableD6_evaluation,"RMSE, random review, simple accuracy",goemotions_half,1.328
+tableD6_evaluation,"RMSE, random review, simple accuracy",mhs_any,2.983
+tableD6_evaluation,"RMSE, random review, simple accuracy",mhs_all,2.329
+tableD6_evaluation,"RMSE, random review, simple accuracy",coco_captions,0.504
+tableD6_evaluation,"RMSE, random review, simple accuracy",coco_instances,1.552
+tableD6_evaluation,"RMSE, random review, simple accuracy",llm_half,3.274
+tableD6_evaluation,"RMSE, uniform draw",goemotions_half,0.311
+tableD6_evaluation,"RMSE, uniform draw",mhs_any,0.636
+tableD6_evaluation,"RMSE, uniform draw",mhs_all,0.527
+tableD6_evaluation,"RMSE, uniform draw",coco_captions,0.077
+tableD6_evaluation,"RMSE, uniform draw",coco_instances,0.113
+tableD6_evaluation,"RMSE, uniform draw",llm_half,0.483
+tableD6_evaluation,"RMSE, instance sample",goemotions_half,0.165
+tableD6_evaluation,"RMSE, instance sample",mhs_any,1.004
+tableD6_evaluation,"RMSE, instance sample",mhs_all,0.481
+tableD6_evaluation,"RMSE, instance sample",coco_captions,0.085
+tableD6_evaluation,"RMSE, instance sample",coco_instances,0.161
+tableD6_evaluation,"RMSE, instance sample",llm_half,0.294
+tableD6_evaluation,"RMSE, uniform draw with the posterior",goemotions_half,0.201
+tableD6_evaluation,"RMSE, uniform draw with the posterior",mhs_any,0.522
+tableD6_evaluation,"RMSE, uniform draw with the posterior",mhs_all,0.600
+tableD6_evaluation,"RMSE, uniform draw with the posterior",coco_captions,0.063
+tableD6_evaluation,"RMSE, uniform draw with the posterior",coco_instances,0.091
+tableD6_evaluation,"RMSE, uniform draw with the posterior",llm_half,0.236
+tableD6_evaluation,"RMSE, guided draw",goemotions_half,0.141
+tableD6_evaluation,"RMSE, guided draw",mhs_any,0.426
+tableD6_evaluation,"RMSE, guided draw",mhs_all,1.146
+tableD6_evaluation,"RMSE, guided draw",coco_captions,0.033
+tableD6_evaluation,"RMSE, guided draw",coco_instances,0.052
+tableD6_evaluation,"RMSE, guided draw",llm_half,0.181
+tableD6_evaluation,"RMSE, posterior of the detector, without review",goemotions_half,0.045
+tableD6_evaluation,"RMSE, posterior of the detector, without review",mhs_any,0.194
+tableD6_evaluation,"RMSE, posterior of the detector, without review",mhs_all,4.731
+tableD6_evaluation,"RMSE, posterior of the detector, without review",coco_captions,0.034
+tableD6_evaluation,"RMSE, posterior of the detector, without review",coco_instances,0.141
+tableD6_evaluation,"RMSE, posterior of the detector, without review",llm_half,0.128
+tableD7_panel,prevalence observed (%),goemotions_half,4.2
+tableD7_panel,prevalence observed (%),mhs_any,9.3
+tableD7_panel,prevalence observed (%),mhs_all,9.3
+tableD7_panel,prevalence observed (%),coco_captions,1.7
+tableD7_panel,prevalence observed (%),coco_instances,1.7
+tableD7_panel,prevalence observed (%),llm_half,10.7
+tableD7_panel,prevalence reference (%),goemotions_half,2.8
+tableD7_panel,prevalence reference (%),mhs_any,13.8
+tableD7_panel,prevalence reference (%),mhs_all,5.5
+tableD7_panel,prevalence reference (%),coco_captions,2.5
+tableD7_panel,prevalence reference (%),coco_instances,3.7
+tableD7_panel,prevalence reference (%),llm_half,2.8
+tableD7_panel,never positive (pp),goemotions_half,-1.37
+tableD7_panel,never positive (pp),mhs_any,4.58
+tableD7_panel,never positive (pp),mhs_all,-3.78
+tableD7_panel,never positive (pp),coco_captions,0.77
+tableD7_panel,never positive (pp),coco_instances,1.92
+tableD7_panel,never positive (pp),llm_half,-7.87
+tableD7_panel,"predicted positives (%), min",goemotions_half,0.0
+tableD7_panel,"predicted positives (%), min",mhs_any,0.0
+tableD7_panel,"predicted positives (%), min",mhs_all,0.0
+tableD7_panel,"predicted positives (%), min",coco_captions,0.4
+tableD7_panel,"predicted positives (%), min",coco_instances,0.4
+tableD7_panel,"predicted positives (%), min",llm_half,0.1
+tableD7_panel,"predicted positives (%), max",goemotions_half,1.3
+tableD7_panel,"predicted positives (%), max",mhs_any,10.1
+tableD7_panel,"predicted positives (%), max",mhs_all,7.4
+tableD7_panel,"predicted positives (%), max",coco_captions,1.7
+tableD7_panel,"predicted positives (%), max",coco_instances,2.3
+tableD7_panel,"predicted positives (%), max",llm_half,7.7
+tableD7_panel,"accuracy against the reference (%), min",goemotions_half,96.7
+tableD7_panel,"accuracy against the reference (%), min",mhs_any,86.2
+tableD7_panel,"accuracy against the reference (%), min",mhs_all,94.5
+tableD7_panel,"accuracy against the reference (%), min",coco_captions,97.9
+tableD7_panel,"accuracy against the reference (%), min",coco_instances,96.8
+tableD7_panel,"accuracy against the reference (%), min",llm_half,92.0
+tableD7_panel,"accuracy against the reference (%), max",goemotions_half,97.3
+tableD7_panel,"accuracy against the reference (%), max",mhs_any,92.9
+tableD7_panel,"accuracy against the reference (%), max",mhs_all,97.0
+tableD7_panel,"accuracy against the reference (%), max",coco_captions,98.9
+tableD7_panel,"accuracy against the reference (%), max",coco_instances,98.2
+tableD7_panel,"accuracy against the reference (%), max",llm_half,97.2
+tableD7_panel,"sensitivity against the reference, min",goemotions_half,0.00
+tableD7_panel,"sensitivity against the reference, min",mhs_any,0.00
+tableD7_panel,"sensitivity against the reference, min",mhs_all,0.01
+tableD7_panel,"sensitivity against the reference, min",coco_captions,0.17
+tableD7_panel,"sensitivity against the reference, min",coco_instances,0.12
+tableD7_panel,"sensitivity against the reference, min",llm_half,0.01
+tableD7_panel,"sensitivity against the reference, max",goemotions_half,0.16
+tableD7_panel,"sensitivity against the reference, max",mhs_any,0.61
+tableD7_panel,"sensitivity against the reference, max",mhs_all,0.83
+tableD7_panel,"sensitivity against the reference, max",coco_captions,0.62
+tableD7_panel,"sensitivity against the reference, max",coco_instances,0.56
+tableD7_panel,"sensitivity against the reference, max",llm_half,0.45
+tableD8_by_model,cases,goemotions_half,24
+tableD8_by_model,cases,mhs_any,24
+tableD8_by_model,cases,mhs_all,24
+tableD8_by_model,cases,coco_captions,27
+tableD8_by_model,cases,coco_instances,27
+tableD8_by_model,cases,llm_half,8
+tableD8_by_model,measured accuracy rose,goemotions_half,24
+tableD8_by_model,measured accuracy rose,mhs_any,24
+tableD8_by_model,measured accuracy rose,mhs_all,24
+tableD8_by_model,measured accuracy rose,coco_captions,3
+tableD8_by_model,measured accuracy rose,coco_instances,3
+tableD8_by_model,measured accuracy rose,llm_half,8
+tableD8_by_model,more distant from the reference,goemotions_half,24
+tableD8_by_model,more distant from the reference,mhs_any,24
+tableD8_by_model,more distant from the reference,mhs_all,2
+tableD8_by_model,more distant from the reference,coco_captions,3
+tableD8_by_model,more distant from the reference,coco_instances,3
+tableD8_by_model,more distant from the reference,llm_half,4
+tableD8_by_model,above the reference,goemotions_half,24
+tableD8_by_model,above the reference,mhs_any,24
+tableD8_by_model,above the reference,mhs_all,17
+tableD8_by_model,above the reference,coco_captions,27
+tableD8_by_model,above the reference,coco_instances,27
+tableD8_by_model,above the reference,llm_half,7
+tableD8_by_model,"inverted pairs, no review",goemotions_half,28
+tableD8_by_model,"inverted pairs, no review",mhs_any,18
+tableD8_by_model,"inverted pairs, no review",mhs_all,43
+tableD8_by_model,"inverted pairs, no review",coco_captions,22
+tableD8_by_model,"inverted pairs, no review",coco_instances,31
+tableD8_by_model,"inverted pairs, no review",llm_half,27
+tableD8_by_model,"inverted pairs, after review",goemotions_half,2
+tableD8_by_model,"inverted pairs, after review",mhs_any,19
+tableD8_by_model,"inverted pairs, after review",mhs_all,32
+tableD8_by_model,"inverted pairs, after review",coco_captions,0
+tableD8_by_model,"inverted pairs, after review",coco_instances,0
+tableD8_by_model,"inverted pairs, after review",llm_half,24
+tableD8_by_model,pairs compared,goemotions_half,83
+tableD8_by_model,pairs compared,mhs_any,84
+tableD8_by_model,pairs compared,mhs_all,83
+tableD8_by_model,pairs compared,coco_captions,108
+tableD8_by_model,pairs compared,coco_instances,108
+tableD8_by_model,pairs compared,llm_half,28
+tableD12_uniform_share,lambda 0,goemotions_half,0.137
+tableD12_uniform_share,lambda 0,mhs_any,0.426
+tableD12_uniform_share,lambda 0,mhs_all,103.9
+tableD12_uniform_share,lambda 0,coco_captions,0.032
+tableD12_uniform_share,lambda 0,coco_instances,0.052
+tableD12_uniform_share,lambda 0,llm_half,0.179
+tableD12_uniform_share,lambda 0.1,goemotions_half,0.138
+tableD12_uniform_share,lambda 0.1,mhs_any,0.424
+tableD12_uniform_share,lambda 0.1,mhs_all,1.615
+tableD12_uniform_share,lambda 0.1,coco_captions,0.033
+tableD12_uniform_share,lambda 0.1,coco_instances,0.052
+tableD12_uniform_share,lambda 0.1,llm_half,0.179
+tableD12_uniform_share,lambda 0.2,goemotions_half,0.141
+tableD12_uniform_share,lambda 0.2,mhs_any,0.426
+tableD12_uniform_share,lambda 0.2,mhs_all,1.146
+tableD12_uniform_share,lambda 0.2,coco_captions,0.033
+tableD12_uniform_share,lambda 0.2,coco_instances,0.052
+tableD12_uniform_share,lambda 0.2,llm_half,0.181
+tableD12_uniform_share,lambda 0.4,goemotions_half,0.147
+tableD12_uniform_share,lambda 0.4,mhs_any,0.435
+tableD12_uniform_share,lambda 0.4,mhs_all,0.819
+tableD12_uniform_share,lambda 0.4,coco_captions,0.035
+tableD12_uniform_share,lambda 0.4,coco_instances,0.055
+tableD12_uniform_share,lambda 0.4,llm_half,0.187
+tableD12_uniform_share,lambda 1,goemotions_half,0.201
+tableD12_uniform_share,lambda 1,mhs_any,0.522
+tableD12_uniform_share,lambda 1,mhs_all,0.600
+tableD12_uniform_share,lambda 1,coco_captions,0.063
+tableD12_uniform_share,lambda 1,coco_instances,0.091
+tableD12_uniform_share,lambda 1,llm_half,0.236
+tableD12_uniform_share,uniform draw,goemotions_half,0.311
+tableD12_uniform_share,uniform draw,mhs_any,0.636
+tableD12_uniform_share,uniform draw,mhs_all,0.527
+tableD12_uniform_share,uniform draw,coco_captions,0.077
+tableD12_uniform_share,uniform draw,coco_instances,0.113
+tableD12_uniform_share,uniform draw,llm_half,0.483
+tableD12_uniform_share,"lambda 0, split 1",mhs_all,299.7
+tableD12_uniform_share,"lambda 0, split 2",mhs_all,5.0
+tableD12_uniform_share,"lambda 0, split 3",mhs_all,6.9
+tableD15_instance_designs,"guided, instances",goemotions_half,0.164
+tableD15_instance_designs,"guided, instances",mhs_any,0.838
+tableD15_instance_designs,"guided, instances",mhs_all,0.728
+tableD15_instance_designs,"guided, instances",coco_captions,0.062
+tableD15_instance_designs,"guided, instances",coco_instances,0.101
+tableD15_instance_designs,"guided, instances",llm_half,0.241
+tableD15_instance_designs,"uniform, with the posterior",goemotions_half,0.165
+tableD15_instance_designs,"uniform, with the posterior",mhs_any,0.853
+tableD15_instance_designs,"uniform, with the posterior",mhs_all,0.728
+tableD15_instance_designs,"uniform, with the posterior",coco_captions,0.064
+tableD15_instance_designs,"uniform, with the posterior",coco_instances,0.109
+tableD15_instance_designs,"uniform, with the posterior",llm_half,0.240
+tableD15_instance_designs,"uniform, with the observed label",goemotions_half,0.226
+tableD15_instance_designs,"uniform, with the observed label",mhs_any,1.077
+tableD15_instance_designs,"uniform, with the observed label",mhs_all,0.823
+tableD15_instance_designs,"uniform, with the observed label",coco_captions,0.087
+tableD15_instance_designs,"uniform, with the observed label",coco_instances,0.192
+tableD15_instance_designs,"uniform, with the observed label",llm_half,0.571
+tableD15_instance_designs,instance sample,goemotions_half,0.165
+tableD15_instance_designs,instance sample,mhs_any,1.004
+tableD15_instance_designs,instance sample,mhs_all,0.481
+tableD15_instance_designs,instance sample,coco_captions,0.085
+tableD15_instance_designs,instance sample,coco_instances,0.161
+tableD15_instance_designs,instance sample,llm_half,0.294
+tableD15_instance_designs,guided by pair,goemotions_half,0.141
+tableD15_instance_designs,guided by pair,mhs_any,0.426
+tableD15_instance_designs,guided by pair,mhs_all,1.146
+tableD15_instance_designs,guided by pair,coco_captions,0.033
+tableD15_instance_designs,guided by pair,coco_instances,0.052
+tableD15_instance_designs,guided by pair,llm_half,0.181
+tableD13_cost,"reviewed pairs, whole test set",goemotions_half,108108
+tableD13_cost,"reviewed pairs, whole test set",mhs_any,34336
+tableD13_cost,"reviewed pairs, whole test set",mhs_all,34336
+tableD13_cost,"reviewed pairs, whole test set",coco_captions,320000
+tableD13_cost,"reviewed pairs, whole test set",coco_instances,320000
+tableD13_cost,"reviewed pairs, whole test set",llm_half,84000
+tableD13_cost,"reviewed pairs, budget of 5%",goemotions_half,5405
+tableD13_cost,"reviewed pairs, budget of 5%",mhs_any,1717
+tableD13_cost,"reviewed pairs, budget of 5%",mhs_all,1717
+tableD13_cost,"reviewed pairs, budget of 5%",coco_captions,16000
+tableD13_cost,"reviewed pairs, budget of 5%",coco_instances,16000
+tableD13_cost,"reviewed pairs, budget of 5%",llm_half,4200
+tableD13_cost,"reviewed pairs, pilot",goemotions_half,56000
+tableD13_cost,"reviewed pairs, pilot",mhs_any,24041
+tableD13_cost,"reviewed pairs, pilot",mhs_all,24041
+tableD13_cost,"reviewed pairs, pilot",coco_captions,160000
+tableD13_cost,"reviewed pairs, pilot",coco_instances,160000
+tableD13_cost,"reviewed pairs, pilot",llm_half,70000
+tableD13_cost,pilot / budget of 5%,goemotions_half,10.4
+tableD13_cost,pilot / budget of 5%,mhs_any,14.0
+tableD13_cost,pilot / budget of 5%,mhs_all,14.0
+tableD13_cost,pilot / budget of 5%,coco_captions,10.0
+tableD13_cost,pilot / budget of 5%,coco_instances,10.0
+tableD13_cost,pilot / budget of 5%,llm_half,16.7
+tableD13_cost,RMSE of the uniform draw with the pilot and the 5%,goemotions_half,0.062
+tableD13_cost,RMSE of the uniform draw with the pilot and the 5%,mhs_any,0.084
+tableD13_cost,RMSE of the uniform draw with the pilot and the 5%,mhs_all,0.070
+tableD13_cost,RMSE of the uniform draw with the pilot and the 5%,coco_captions,0.016
+tableD13_cost,RMSE of the uniform draw with the pilot and the 5%,coco_instances,0.024
+tableD13_cost,RMSE of the uniform draw with the pilot and the 5%,llm_half,0.040
+tableD13_cost,"instances read, whole test set",goemotions_half,3861
+tableD13_cost,"instances read, whole test set",mhs_any,1184
+tableD13_cost,"instances read, whole test set",mhs_all,1184
+tableD13_cost,"instances read, whole test set",coco_captions,4000
+tableD13_cost,"instances read, whole test set",coco_instances,4000
+tableD13_cost,"instances read, whole test set",llm_half,3000
+tableD13_cost,"instances read, guided draw",goemotions_half,2960
+tableD13_cost,"instances read, guided draw",mhs_any,915
+tableD13_cost,"instances read, guided draw",mhs_all,920
+tableD13_cost,"instances read, guided draw",coco_captions,3924
+tableD13_cost,"instances read, guided draw",coco_instances,3907
+tableD13_cost,"instances read, guided draw",llm_half,2294
+tableD13_cost,"instances read, pilot",goemotions_half,2000
+tableD13_cost,"instances read, pilot",mhs_any,829
+tableD13_cost,"instances read, pilot",mhs_all,829
+tableD13_cost,"instances read, pilot",coco_captions,2000
+tableD13_cost,"instances read, pilot",coco_instances,2000
+tableD13_cost,"instances read, pilot",llm_half,2500
+tableD13_cost,(pilot + guided draw) / test set,goemotions_half,1.28
+tableD13_cost,(pilot + guided draw) / test set,mhs_any,1.47
+tableD13_cost,(pilot + guided draw) / test set,mhs_all,1.48
+tableD13_cost,(pilot + guided draw) / test set,coco_captions,1.48
+tableD13_cost,(pilot + guided draw) / test set,coco_instances,1.48
+tableD13_cost,(pilot + guided draw) / test set,llm_half,1.60
+tableD13_cost,"pilot / budget of 5%, distinct",llm_half,12.1
+tableD13_cost,"RMSE of the uniform draw with the pilot and the 5%, distinct",llm_half,0.080
+tableD13_cost,"(pilot + guided draw) / test set, distinct",llm_half,1.37
+tableD13_cost,"LLM, one fold: (pilot + guided draw) / test set",llm_half,1.60
+text_numbers,errors against fixed in the first 1%,goemotions_half,1019
+text_numbers,errors against fixed in the first 1%,mhs_any,210
+text_numbers,errors against fixed in the first 1%,mhs_all,313
+text_numbers,errors against fixed in the first 1%,coco_captions,674
+text_numbers,errors against fixed in the first 1%,coco_instances,656
+text_numbers,errors against fixed in the first 1%,llm_half,722
+text_numbers,errors in favor fixed in the first 1%,goemotions_half,0
+text_numbers,errors in favor fixed in the first 1%,mhs_any,1
+text_numbers,errors in favor fixed in the first 1%,coco_captions,181
+text_numbers,errors in favor fixed in the first 1%,coco_instances,192
+text_numbers,errors in favor fixed in the first 1%,llm_half,1
+text_numbers,fraction of label errors corrected at 5%,goemotions_half,0.68
+text_numbers,fraction of label errors corrected at 20%,mhs_all,0.98
+text_numbers,"observed_positive_denied, budget 0%, errors",goemotions_half,3706
+text_numbers,"observed_positive_denied, budget 0%, against",goemotions_half,3663
+text_numbers,"reference_positive_omitted, budget 0%, errors",goemotions_half,2229
+text_numbers,"reference_positive_omitted, budget 0%, in favor",goemotions_half,2169
+text_numbers,"observed_positive_denied, budget 5%, errors",goemotions_half,3
+text_numbers,"reference_positive_omitted, budget 5%, errors",goemotions_half,1903
+text_numbers,"reference_positive_omitted, budget 5%, in favor",goemotions_half,1891
+text_numbers,splits with positive mean deviation at 5%,goemotions_half,3
+text_numbers,splits with positive mean deviation at 5%,mhs_any,3
+text_numbers,splits with positive mean deviation at 5%,mhs_all,3
+text_numbers,splits with positive mean deviation at 5%,coco_captions,3
+text_numbers,splits with positive mean deviation at 5%,coco_instances,3
+text_numbers,splits with positive mean deviation at 5%,llm_half,1
+text_numbers,lambda 0: maximum fraction of pairs with zero probability,mhs_all,0.069
+text_numbers,selective review / uniform draw,min:all,2.0
+text_numbers,selective review / uniform draw,max:all,9.6
+text_numbers,selective review / instance sample,min:all,2.1
+text_numbers,selective review / instance sample,max:all,10.6
+text_numbers,fraction of instances reached by selective review at 5%,min:all,0.60
+text_numbers,fraction of instances reached by selective review at 5%,max:all,1.00
+text_numbers,fraction of instances read by the guided draw at 5%,min:all,0.76
+text_numbers,fraction of instances read by the guided draw at 5%,max:all,0.98
+text_numbers,guided draw / uniform draw same cost,min:all,2.1
+text_numbers,guided draw / uniform draw same cost,max:all,16.4
+text_numbers,uniform draw / guided draw,"min:goemotions_half,mhs_any,coco_captions,coco_instances,llm_half",1.5
+text_numbers,uniform draw / guided draw,"max:goemotions_half,mhs_any,coco_captions,coco_instances,llm_half",2.7
+text_numbers,selective review / guided draw,"min:goemotions_half,mhs_any,coco_captions,coco_instances,llm_half",6.4
+text_numbers,selective review / guided draw,"max:goemotions_half,mhs_any,coco_captions,coco_instances,llm_half",20.8
+text_numbers,uniform draw with the posterior / guided draw,"min:goemotions_half,mhs_any,coco_captions,coco_instances,llm_half",1.2
+text_numbers,uniform draw with the posterior / guided draw,"max:goemotions_half,mhs_any,coco_captions,coco_instances,llm_half",1.9
+text_numbers,Neyman / guided draw,"min:goemotions_half,mhs_any,coco_captions,coco_instances,llm_half",1.01
+text_numbers,Neyman / guided draw,"max:goemotions_half,mhs_any,coco_captions,coco_instances,llm_half",1.13
+text_numbers,lambda 0.1 / lambda 0.2 - 1,"min:goemotions_half,mhs_any,coco_captions,coco_instances,llm_half",-0.016
+text_numbers,uniform draw with the posterior / uniform draw - 1,"min:goemotions_half,mhs_any,coco_captions,coco_instances,llm_half",-0.51
+text_numbers,uniform draw with the posterior / uniform draw - 1,"max:goemotions_half,mhs_any,coco_captions,coco_instances,llm_half",-0.18
+text_numbers,lambda 0.4 / lambda 0.2 - 1,"max:goemotions_half,mhs_any,coco_captions,coco_instances,llm_half",0.059
+text_numbers,lambda 0.1 / lambda 0.2 - 1,mhs_all,0.41
+text_numbers,lambda 0.4 / lambda 0.2 - 1,mhs_all,-0.29
+text_numbers,uniform draw with the posterior / uniform draw - 1,mhs_all,0.14
+tableD9_half_width,uniform_draw,goemotions_half,0.61
+tableD9_half_width,uniform_draw,mhs_any,1.25
+tableD9_half_width,uniform_draw,mhs_all,1.03
+tableD9_half_width,uniform_draw,coco_captions,0.15
+tableD9_half_width,uniform_draw,coco_instances,0.22
+tableD9_half_width,uniform_draw,llm_half,0.95
+tableD9_half_width,instance_sample,goemotions_half,0.32
+tableD9_half_width,instance_sample,mhs_any,2.00
+tableD9_half_width,instance_sample,mhs_all,0.95
+tableD9_half_width,instance_sample,coco_captions,0.17
+tableD9_half_width,instance_sample,coco_instances,0.32
+tableD9_half_width,instance_sample,llm_half,0.57
+tableD9_half_width,uniform_draw_posterior,goemotions_half,0.39
+tableD9_half_width,uniform_draw_posterior,mhs_any,1.02
+tableD9_half_width,uniform_draw_posterior,mhs_all,1.18
+tableD9_half_width,uniform_draw_posterior,coco_captions,0.12
+tableD9_half_width,uniform_draw_posterior,coco_instances,0.18
+tableD9_half_width,uniform_draw_posterior,llm_half,0.46
+tableD9_half_width,guided_draw,goemotions_half,0.28
+tableD9_half_width,guided_draw,mhs_any,0.83
+tableD9_half_width,guided_draw,mhs_all,2.23
+tableD9_half_width,guided_draw,coco_captions,0.06
+tableD9_half_width,guided_draw,coco_instances,0.10
+tableD9_half_width,guided_draw,llm_half,0.35
+tableD11_coverage,"uniform_draw, 1%",min,94.8
+tableD11_coverage,"uniform_draw, 1%",max,95.4
+tableD11_coverage,"uniform_draw, 2%",min,94.8
+tableD11_coverage,"uniform_draw, 2%",max,95.1
+tableD11_coverage,"uniform_draw, 5%",min,94.7
+tableD11_coverage,"uniform_draw, 5%",max,95.2
+tableD11_coverage,"uniform_draw, 10%",min,94.7
+tableD11_coverage,"uniform_draw, 10%",max,95.5
+tableD11_coverage,"uniform_draw, 20%",min,94.7
+tableD11_coverage,"uniform_draw, 20%",max,95.6
+tableD11_coverage,"instance_sample, 1%",min,93.0
+tableD11_coverage,"instance_sample, 1%",max,95.2
+tableD11_coverage,"instance_sample, 2%",min,93.7
+tableD11_coverage,"instance_sample, 2%",max,95.1
+tableD11_coverage,"instance_sample, 5%",min,94.4
+tableD11_coverage,"instance_sample, 5%",max,95.3
+tableD11_coverage,"instance_sample, 10%",min,94.7
+tableD11_coverage,"instance_sample, 10%",max,95.2
+tableD11_coverage,"instance_sample, 20%",min,94.6
+tableD11_coverage,"instance_sample, 20%",max,95.1
+tableD11_coverage,"uniform_draw_posterior, 1%",min,94.3
+tableD11_coverage,"uniform_draw_posterior, 1%",max,95.4
+tableD11_coverage,"uniform_draw_posterior, 2%",min,94.7
+tableD11_coverage,"uniform_draw_posterior, 2%",max,95.5
+tableD11_coverage,"uniform_draw_posterior, 5%",min,94.4
+tableD11_coverage,"uniform_draw_posterior, 5%",max,95.2
+tableD11_coverage,"uniform_draw_posterior, 10%",min,94.7
+tableD11_coverage,"uniform_draw_posterior, 10%",max,95.2
+tableD11_coverage,"uniform_draw_posterior, 20%",min,94.6
+tableD11_coverage,"uniform_draw_posterior, 20%",max,95.2
+tableD11_coverage,"guided_draw, 1%",min,90.8
+tableD11_coverage,"guided_draw, 1%",max,94.7
+tableD11_coverage,"guided_draw, 2%",min,91.5
+tableD11_coverage,"guided_draw, 2%",max,95.1
+tableD11_coverage,"guided_draw, 5%",min,94.0
+tableD11_coverage,"guided_draw, 5%",max,95.2
+tableD11_coverage,"guided_draw, 10%",min,94.3
+tableD11_coverage,"guided_draw, 10%",max,95.2
+tableD11_coverage,"guided_draw, 20%",min,94.5
+tableD11_coverage,"guided_draw, 20%",max,95.1
+tableD11_coverage,"5% or more, all procedures",min,94.0
+tableD11_coverage,"5% or more, all procedures",max,95.6
+tableD11_coverage,"5%, minimum over models and splits, instance sample",mhs_all,92.5
+tableD11_coverage,"5%, minimum over models and splits, uniform draw",min,93.6
+tableD11_coverage,"guided draw, 1% and 2%, MHS all, per split",min,89.7
+tableD11_coverage,"guided draw, 1% and 2%, MHS all, per split",max,92.4
+appendixD_coverage_differences,"coverage at 5%, outside GoEmotions",min,93.6
+appendixD_coverage_differences,"coverage at 5%, outside GoEmotions",max,95.0
+appendixD_coverage_differences,"coverage at 5%, GoEmotions",min,88.4
+appendixD_coverage_differences,"coverage at 5%, GoEmotions",max,91.8
+appendixD_coverage_differences,excludes zero with the wrong sign at 5%,max,3.4
+appendixD_coverage_differences,"coverage at 10% and 20%, outside GoEmotions and the guided draw of COCO",min,94.1
+appendixD_coverage_differences,"coverage at 10% and 20%, outside GoEmotions and the guided draw of COCO",max,95.1
+appendixD_coverage_differences,"guided draw, 10%",coco_captions,92.1
+appendixD_coverage_differences,"guided draw, 20%",coco_captions,84.0
+appendixD_coverage_differences,"guided draw, 20%",coco_instances,90.5
+appendixD_coverage_differences,"GoEmotions, 20%",min,92.2
+appendixD_coverage_differences,"GoEmotions, 20%",max,94.2
+appendixD_rule_of_20_errors,"fraction discarded at 1%, uniform draw",mhs_any,0.13
+appendixD_rule_of_20_errors,"fraction discarded at 1%, uniform draw",mhs_all,0.72
+appendixD_rule_of_20_errors,"fraction discarded at 1%, uniform draw",coco_captions,0.01
+appendixD_rule_of_20_errors,coverage of the repetitions kept at 1%,min,94.4
+appendixD_rule_of_20_errors,coverage of the repetitions kept at 1%,max,95.7
+appendixD_paired_squared_error,model and split combinations with the interval entirely in favor of the guided draw,goemotions_half,1
+appendixD_paired_squared_error,model and split combinations with the interval entirely in favor of the guided draw,mhs_any,1
+appendixD_paired_squared_error,model and split combinations with the interval entirely in favor of the guided draw,coco_captions,1
+appendixD_paired_squared_error,model and split combinations with the interval entirely in favor of the guided draw,coco_instances,1
+appendixD_paired_squared_error,model and split combinations with the interval entirely in favor of the guided draw,llm_half,1
+text_numbers_appendix,share of the guided-draw risk from rare labels,min,0.97
+text_numbers_appendix,share of the guided-draw risk from rare labels,max,0.99
+text_numbers_appendix,"split 1, share_top_label",mhs_all,0.97
+text_numbers_appendix,"split 1, top_label_wrong_pairs",mhs_all,1182
+text_numbers_appendix,"split 1, top_label_errors",mhs_all,19
+text_numbers_appendix,"without rare labels, guided / uniform with the posterior",mhs_all,0.49
+text_numbers_appendix,"without rare labels, guided / uniform",mhs_all,0.32
+text_numbers_appendix,"mask, guided draw",mhs_all,0.543
+text_numbers_appendix,"mask, uniform draw with the posterior",mhs_all,0.478
+text_numbers_appendix,"mask, uniform draw",mhs_all,0.601
+text_numbers_appendix,"mask, instance sample",mhs_all,0.562
+text_numbers_appendix,"mask, posterior without review",mhs_all,1.591
+text_numbers_appendix,"mask, model trained on the reference after review",llm_half,-4.25
+text_numbers_appendix,"mask, other models after review",llm_half,2.57
+text_numbers_appendix,model trained on the reference after review,llm_half,-3.94
+text_numbers_appendix,model trained on the reference after review,mhs_all,-0.08
+text_numbers_appendix,"MHS all, linear models below the reference after review: cases",mhs_all,4
+text_numbers_appendix,"MHS all, linear models below the reference after review: models",mhs_all,2
+text_numbers_appendix,"mask, predicted variance factor",mhs_all,0.352
+text_numbers_appendix,"mask, observed variance factor",mhs_all,0.678
+text_numbers_appendix,"mask, predicted / observed variance factor - 1","min:goemotions_half,mhs_any,coco_captions,coco_instances,llm_half",-0.064
+text_numbers_appendix,"Kendall tau without review, threshold_0.5",min,-0.93
+text_numbers_appendix,"Kendall tau without review, threshold_0.5",llm_half,-0.93
+text_numbers_appendix,"Kendall tau without review, threshold_0.5",max,0.59
+text_numbers_appendix,"Kendall tau without review, per_label",min,0.36
+text_numbers_appendix,"Kendall tau without review, per_label",max,0.95
+tableC1_cooccurrence,ratio,goemotions,0.350
+tableC1_cooccurrence,ratio,mhs,1.148
+tableC1_cooccurrence,ratio,dices,4.26
+tableC1_cooccurrence,ratio,coco,1.0076
+tableC1_cooccurrence,ratio,control,1.001
+tableC1_cooccurrence,ci_low,goemotions,0.344
+tableC1_cooccurrence,ci_low,mhs,1.129
+tableC1_cooccurrence,ci_low,dices,3.79
+tableC1_cooccurrence,ci_low,coco,1.0047
+tableC1_cooccurrence,ci_low,control,0.997
+tableC1_cooccurrence,ci_high,goemotions,0.356
+tableC1_cooccurrence,ci_high,mhs,1.168
+tableC1_cooccurrence,ci_high,dices,4.80
+tableC1_cooccurrence,ci_high,coco,1.0106
+tableC1_cooccurrence,ci_high,control,1.005
+tableC3_closed_forms,bias_no_review_predicted,symmetric 10%,-0.0637
+tableC3_closed_forms,bias_no_review_predicted,"symmetric 5%, rare labels",-0.0373
+tableC3_closed_forms,bias_no_review_predicted,"asymmetric (0.3, 0.05)",-0.1114
+tableC3_closed_forms,bias_no_review_predicted,"omission 40%, rare labels",0.0074
+tableC3_closed_forms,bias_no_review_simulated,symmetric 10%,-0.0641
+tableC3_closed_forms,bias_no_review_simulated,"symmetric 5%, rare labels",-0.0373
+tableC3_closed_forms,bias_no_review_simulated,"asymmetric (0.3, 0.05)",-0.1116
+tableC3_closed_forms,bias_no_review_simulated,"omission 40%, rare labels",0.0071
+tableC3_closed_forms,bias_disagreements_predicted,symmetric 10%,0.0181
+tableC3_closed_forms,bias_disagreements_predicted,"symmetric 5%, rare labels",0.0064
+tableC3_closed_forms,bias_disagreements_predicted,"asymmetric (0.3, 0.05)",0.0318
+tableC3_closed_forms,bias_disagreements_predicted,"omission 40%, rare labels",0.0370
+tableC3_closed_forms,bias_disagreements_simulated,symmetric 10%,0.0181
+tableC3_closed_forms,bias_disagreements_simulated,"symmetric 5%, rare labels",0.0064
+tableC3_closed_forms,bias_disagreements_simulated,"asymmetric (0.3, 0.05)",0.0318
+tableC3_closed_forms,bias_disagreements_simulated,"omission 40%, rare labels",0.0369
+tableC3_closed_forms,crosses_zero_at,symmetric 10%,0.125
+tableC3_closed_forms,peak,symmetric 10%,0.0181
+tableC3_closed_forms,peak_at,symmetric 10%,0.245
+tableC3_closed_forms,disagreement_rate,symmetric 10%,0.245
+tableC3_closed_forms,errors_agreeing_with_bayes,symmetric 10%,0.18
+tableC3_closed_forms,peak,"omission 40%, rare labels",0.037
+tableC3_closed_forms,peak_at,"omission 40%, rare labels",0.064
+tableC3_closed_forms,sensitivity,"omission 40%, rare labels",0.444
+tableC3_closed_forms,errors_agreeing_with_bayes,"omission 40%, rare labels",0.55
+appendixD_stricter_references,deviation after 5%,one annotator,3.54
+appendixD_stricter_references,deviation after 5%,three or more of four,0.39
+appendixD_stricter_references,errors in favor before review,one annotator,2787
+appendixD_stricter_references,errors in favor before review,three or more of four,401
+tableD14_pilot_size,pilot 200: pilot / budget,goemotions_half,1.0
+tableD14_pilot_size,pilot 200: guided draw,goemotions_half,0.153
+tableD14_pilot_size,"pilot 200: uniform draw, same total cost",goemotions_half,0.212
+tableD14_pilot_size,pilot 500: pilot / budget,goemotions_half,2.6
+tableD14_pilot_size,pilot 500: guided draw,goemotions_half,0.146
+tableD14_pilot_size,"pilot 500: uniform draw, same total cost",goemotions_half,0.152
+tableD14_pilot_size,pilot 1000: pilot / budget,goemotions_half,5.2
+tableD14_pilot_size,pilot 1000: guided draw,goemotions_half,0.143
+tableD14_pilot_size,"pilot 1000: uniform draw, same total cost",goemotions_half,0.107
+tableD14_pilot_size,pilot 2000: pilot / budget,goemotions_half,10.4
+tableD14_pilot_size,pilot 2000: guided draw,goemotions_half,0.141
+tableD14_pilot_size,"pilot 2000: uniform draw, same total cost",goemotions_half,0.062
+tableD14_pilot_size,pilot 200: pilot / budget,mhs_any,3.4
+tableD14_pilot_size,pilot 200: guided draw,mhs_any,0.443
+tableD14_pilot_size,"pilot 200: uniform draw, same total cost",mhs_any,0.276
+tableD14_pilot_size,pilot 829: pilot / budget,mhs_any,14.0
+tableD14_pilot_size,pilot 829: guided draw,mhs_any,0.426
+tableD14_pilot_size,"pilot 829: uniform draw, same total cost",mhs_any,0.084
+tableD14_pilot_size,pilot 200: pilot / budget,mhs_all,3.4
+tableD14_pilot_size,pilot 200: guided draw,mhs_all,0.197
+tableD14_pilot_size,"pilot 200: uniform draw, same total cost",mhs_all,0.228
+tableD14_pilot_size,pilot 500: pilot / budget,mhs_all,8.5
+tableD14_pilot_size,pilot 500: guided draw,mhs_all,0.176
+tableD14_pilot_size,"pilot 500: uniform draw, same total cost",mhs_all,0.128
+tableD14_pilot_size,pilot 829: pilot / budget,mhs_all,14.0
+tableD14_pilot_size,pilot 829: guided draw,mhs_all,1.146
+tableD14_pilot_size,"pilot 829: uniform draw, same total cost",mhs_all,0.070
+tableD14_pilot_size,pilot 200: pilot / budget,coco_captions,1.0
+tableD14_pilot_size,pilot 200: guided draw,coco_captions,0.041
+tableD14_pilot_size,"pilot 200: uniform draw, same total cost",coco_captions,0.053
+tableD14_pilot_size,pilot 500: pilot / budget,coco_captions,2.5
+tableD14_pilot_size,pilot 500: guided draw,coco_captions,0.036
+tableD14_pilot_size,"pilot 500: uniform draw, same total cost",coco_captions,0.038
+tableD14_pilot_size,pilot 2000: pilot / budget,coco_captions,10.0
+tableD14_pilot_size,pilot 2000: guided draw,coco_captions,0.033
+tableD14_pilot_size,"pilot 2000: uniform draw, same total cost",coco_captions,0.016
+tableD14_pilot_size,pilot 200: pilot / budget,coco_instances,1.0
+tableD14_pilot_size,pilot 200: guided draw,coco_instances,0.065
+tableD14_pilot_size,"pilot 200: uniform draw, same total cost",coco_instances,0.078
+tableD14_pilot_size,pilot 500: pilot / budget,coco_instances,2.5
+tableD14_pilot_size,pilot 500: guided draw,coco_instances,0.058
+tableD14_pilot_size,"pilot 500: uniform draw, same total cost",coco_instances,0.056
+tableD14_pilot_size,pilot 2000: pilot / budget,coco_instances,10.0
+tableD14_pilot_size,pilot 2000: guided draw,coco_instances,0.052
+tableD14_pilot_size,"pilot 2000: uniform draw, same total cost",coco_instances,0.024
+tableD14_pilot_size,pilot 1000: pilot / budget,llm_half,6.7
+tableD14_pilot_size,pilot 1000: guided draw,llm_half,0.192
+tableD14_pilot_size,"pilot 1000: uniform draw, same total cost",llm_half,0.140
+tableD14_pilot_size,pilot 2500: pilot / budget,llm_half,16.7
+tableD14_pilot_size,pilot 2500: guided draw,llm_half,0.181
+tableD14_pilot_size,"pilot 2500: uniform draw, same total cost",llm_half,0.040
+tableD14_pilot_size,pilot 825: guided draw,mhs_all,0.17
+tableD14_pilot_size,pilot 825: uniform draw,mhs_all,0.53

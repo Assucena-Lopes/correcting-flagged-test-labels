@@ -1,0 +1,192 @@
+# Correcting only flagged test labels can overstate classifier accuracy
+
+Code and data to reproduce the experiments of the paper *Correcting only flagged test labels can overstate classifier accuracy* (Assucena Lopes, Humberto Brandão, Elaine R. Faria and Ricardo Cerri), submitted to *Data Mining and Knowledge Discovery* in the Journal Track of ECML PKDD 2027. The tag `v1.0-dami-submission` identifies the version that accompanies the submission.
+
+The paper asks two questions. (Q1) How much does selective review of the flagged test labels change the measured accuracy of a fixed model, and its distance to the accuracy against the reference? (Q2) With the same review budget, how precisely does an audit by random draw estimate that accuracy, and when does it pay off to review a pilot sample of the training set to calibrate the detector that guides the draw?
+
+## Quick start
+
+Python 3.11 is required.
+
+```bash
+git clone https://github.com/Assucena-Lopes/correcting-flagged-test-labels.git
+cd correcting-flagged-test-labels
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+python scripts/fetch_data.py test_sets
+python scripts/check_goemotions.py
+```
+
+The last command prints the result that opens the paper: in GoEmotions, at the decision threshold 0.5 and with the same predictions, the mean deviation of the measured accuracy from the reference accuracy goes from -1.40 percentage points without review to +1.74 points after the 5% most suspicious pairs by self-confidence are reviewed.
+
+`./reproduce.sh` regenerates every table and figure of the main text and most appendix tables from the saved predictions, and compares them with the values printed in the manuscript. It takes about 15 minutes on an 8-core laptop, most of it in the coverage simulation.
+
+## Three levels of reproduction
+
+| Level | Starts from | What it recomputes | Time |
+|---|---|---|---|
+| A | saved predictions (`data/test_sets`, `data/pilot_posteriors`) | every number derived from the fixed predictions: deviations, exact errors of the audit designs, coverage of the intervals, pilot size | minutes |
+| B | frozen embeddings and labels (`data/embeddings`, `data/raw`, `data/annotations`) | the model panel, the self-confidence scores, the calibrated detector and the pilot subsamples, that is, the files of level A | about 1 hour |
+| C | raw images and texts, local language models | the embeddings and the language-model annotations of level B | several hours |
+
+Level A uses the predictions that produced the reported results. Level B rebuilds them: the 16 test sets rebuilt by `scripts/build_test_sets.py` are bit-identical to the saved ones. Level C is documented, and its verification status is given below.
+
+## Data
+
+### What `scripts/fetch_data.py` downloads
+
+| Argument | Content | Source |
+|---|---|---|
+| `test_sets` | per configuration and split: observed and reference labels of the test pairs, probabilities of the nine models, self-confidence, posterior of the calibrated detector, training prevalence, seed key | release asset of this repository |
+| `pilot_posteriors` | posterior of the calibrated detector refitted on nested subsamples of the pilot (200, 500, 825 and 1000 instances) | release asset of this repository |
+| `embeddings` | frozen sentence embeddings of GoEmotions and MHS and CLIP image embeddings of the 20000 COCO images | release asset of this repository |
+| `raw` | GoEmotions, Measuring Hate Speech, COCO 2017 annotations, the COCO caption synonym list and DICES | official sources, checked by SHA-256 |
+
+Every download is checked against the SHA-256 recorded in `scripts/fetch_data.py`. The raw files delivered by the official sources were byte-identical to those used in the experiments when this release was prepared.
+
+`data/annotations/` holds the language-model annotations of 3000 GoEmotions texts: `goemotions_qwen3_8b.jsonl` (the LLM configuration) and `goemotions_llama31_8b.jsonl` (used in the appendix analysis of the imitation trap). Each line has the text id, the 28 binary labels, the logit difference between the tokens 1 and 0 for each emotion and the greedy token. The texts themselves are not included; they come from GoEmotions.
+
+### The six configurations
+
+| Configuration | Observed label | Reference | Test instances | Labels |
+|---|---|---|---|---|
+| `goemotions_half` | one annotator, drawn per text | half or more of the other annotators | 3861 | 28 |
+| `mhs_any` | one annotator, drawn per comment | at least one of the other annotators | 1184 | 29 |
+| `mhs_all` | one annotator, drawn per comment | all the other annotators | 1184 | 29 |
+| `coco_captions` | categories mentioned in one of five captions | mention in at least one of the other four captions | 4000 | 80 |
+| `coco_instances` | categories mentioned in one of five captions | instance annotation | 4000 | 80 |
+| `llm_half` | Qwen3-8B, greedy decoding | half or more of the annotators other than one drawn with seed 1 | 3000 | 28 |
+
+GoEmotions uses the 19306 texts with four or more annotators; MHS uses the comments with four to six annotators and the seven target groups plus the subgroups with prevalence of 2% or more; COCO uses 20000 images of `train2017` with five captions, drawn with seed 0. Each configuration has three splits (20% test, 10% validation, unused, 70% training), each with its own draw of the annotator or caption; the LLM configuration has five folds, pooled as split 0. The pilot is a reviewed sample of the training set: min(2000, 20% of the training set) instances, that is, 2000 in GoEmotions and COCO and 829 in MHS, and 500 texts per fold in the LLM configuration.
+
+The panel has nine models: logistic regressions with C = 0.01, 0.1, 1 and 10 (M1 to M4), 25 nearest neighbours (M5), a multilayer perceptron (M6), a logistic regression trained on the reference labels (M7), a logistic regression on 64 principal components (M8) and, in COCO only, a logistic regression on CLIP ViT-L/14 (M9). All models except M7 are trained on the observed labels. The decision threshold is 0.5; the per-label threshold of the sensitivity analysis makes the predicted positives of each label equal to its observed proportion in the training set.
+
+## Protocol details that the code preserves
+
+- **Deviation.** For fixed predictions, the deviation is the measured accuracy minus the accuracy against the reference, computed exactly as the number of unreviewed label errors in favor of the model minus those against it, divided by the number of pairs. `scripts/check_goemotions.py` recomputes it independently by relabelling.
+- **Selective review.** Pairs are reviewed in decreasing order of self-confidence or of the calibrated posterior, with ties broken by a fixed random key; the budget is the fraction of all test pairs.
+- **Audit by random draw.** The exact error of each design is computed from the design itself, without simulation (`scripts/exact_audit.py`, `scripts/audit_designs.py`); the coverage of the 95% interval is simulated with 2000 draws per split (`scripts/audit_coverage.py`).
+- **Keeping the corrections.** The first half of the budget is reviewed in self-confidence order and the second half is drawn uniformly among the pairs that were not reviewed, with inclusion probability equal to the second half divided by the unreviewed fraction (`kept_corrections` in `scripts/exact_audit.py`).
+- **Pilot already available versus paid.** The guided draw and the Neyman stratification take the pilot as already available. The rows `uniform_draw_same_cost` give the uniform draw the pilot pairs in addition to the 5% budget, which is the comparison in which the pilot is paid (`scripts/exact_audit.py`, `scripts/pilot_size.py`).
+- **Populations.** The main population is all the test pairs. The historical mask (labels with five or more positives and negatives under both labelings) depends on the reference and is used only for sensitivity analyses (`population = mask` in the outputs).
+
+## Map from the paper to the code
+
+All commands run from the repository root. Level A inputs are `data/test_sets` (TS) and `data/pilot_posteriors` (PP). The paper tables are written to `outputs/tables/<name>.csv` (long format) and `.md` by `scripts/make_tables.py`, which reads the intermediate outputs listed in the third column.
+
+| Paper item | Command | Intermediate output | Table file | Inputs |
+|---|---|---|---|---|
+| Table 1 (configurations) | `python scripts/exact_audit.py` | `outputs/test_set_sizes.csv` | `table1_configurations` | TS |
+| Table 2 (selective review) | `python scripts/selective_review.py` | `outputs/selective_review.csv.gz`, `outputs/model_panel.csv` | `table2_selective_review` | TS |
+| Figure 1 | `python scripts/make_figures.py` | `outputs/figures/figure1.pdf` | `outputs/figures/figure1_figure2_curves.csv` | outputs of `selective_review.py` |
+| Table 3 (audit by random draw) | `python scripts/exact_audit.py` and `python scripts/audit_designs.py` | `outputs/exact_risk.csv.gz`, `outputs/design_risk.csv.gz` | `table3_audit` | TS |
+| Table 4 (budgets, keeping corrections) | as Tables 2 and 3 | as above | `table4_budget` | TS |
+| Sections 5.1 and 5.2, counts and ratios | as above | as above | `text_numbers`, `text_numbers_appendix` | TS |
+| Section 5.2 and Appendix D, MHS all with rare labels | `python scripts/mhs_all_rare_labels.py` | `outputs/mhs_all_rare_labels.csv` | `text_numbers_appendix` | TS |
+| Section 5.2, pilot of 825 instances | `python scripts/pilot_size.py` | `outputs/pilot_size.csv.gz`, `outputs/pilot_size_degenerate_labels.csv` | `tableD14_pilot_size` | TS, PP |
+| Table C1 (co-occurrence ratio) | `python scripts/cooccurrence_ratio.py` | `outputs/cooccurrence_ratio.csv` | `tableC1_cooccurrence` | raw GoEmotions, MHS, DICES, COCO |
+| Table C3 (closed forms by simulation) | `python scripts/closed_forms_simulation.py` | `outputs/closed_forms_simulation.csv`, `outputs/closed_forms_review_path.csv` | `tableC3_closed_forms` | none |
+| Table D6 (full evaluation with 5%) | as Tables 2 and 3 | as above | `tableD6_evaluation` | TS |
+| Figure D1 | `python scripts/make_figures.py` | `outputs/figures/figure2.pdf` | `outputs/figures/figure2_guided_draw_sd.csv` | outputs of `selective_review.py` and `exact_audit.py` |
+| Table D7 (prevalences and panel) | `python scripts/selective_review.py` | `outputs/model_panel.csv` | `tableD7_panel` | TS |
+| Table D8 (deviation by model) | `python scripts/selective_review.py` | `outputs/selective_review.csv.gz` | `tableD8_by_model` | TS |
+| Appendix D, stricter references | `python scripts/stricter_references.py` | `outputs/stricter_references.csv` | `appendixD_stricter_references` | TS, raw GoEmotions |
+| Appendix D, Kendall tau and variance factor | `python scripts/exact_audit.py` | `outputs/test_set_sizes.csv`, `outputs/model_panel.csv` | `text_numbers_appendix` | TS |
+| Table D9 (half-width) | `python scripts/audit_coverage.py` | `outputs/coverage.csv` | `tableD9_half_width` | TS |
+| Table D11 (coverage) and the paragraphs on the difference between two models and the rule of 20 errors | `python scripts/audit_coverage.py` | `outputs/coverage.csv`, `outputs/coverage_rule20.csv`, `outputs/coverage_differences.csv`, `outputs/coverage_paired.csv` | `tableD11_coverage`, `appendixD_coverage_differences`, `appendixD_rule_of_20_errors`, `appendixD_paired_squared_error` | TS |
+| Table D12 (uniform share lambda) | `python scripts/audit_designs.py` | `outputs/design_risk.csv.gz` | `tableD12_uniform_share` | TS |
+| Table D13 (cost) | `python scripts/exact_audit.py` | `outputs/exact_risk.csv.gz` | `tableD13_cost` | TS |
+| Table D14 (pilot size) | `python scripts/pilot_size.py` | `outputs/pilot_size.csv.gz` | `tableD14_pilot_size` | TS, PP |
+| Table D15 (draw by instance) | `python scripts/audit_designs.py` | `outputs/design_risk.csv.gz` | `tableD15_instance_designs` | TS |
+
+Table and figure numbers follow the submitted PDF. `python scripts/check_against_paper.py` compares every table file with the values printed in the manuscript (`paper_values.csv`, transcribed from the final manuscript) at the printed precision and writes `outputs/check_against_paper.csv`.
+
+### Rebuilding the saved predictions (level B)
+
+```bash
+python scripts/fetch_data.py raw embeddings
+python scripts/build_test_sets.py
+```
+
+`build_test_sets.py` writes `data/test_sets_rebuilt/` and `data/pilot_posteriors/`, and prints the largest difference between each rebuilt test set and the saved one. The self-confidence scores of the training pairs are rounded to float32 before the calibrated detector is fitted, as in the original run, where they were cached in that precision; the language-model configuration was not cached and stays in float64.
+
+### Recomputing embeddings and annotations (level C)
+
+```bash
+pip install -r requirements-embeddings.txt
+python scripts/compute_embeddings.py --output data/embeddings_recomputed
+python scripts/annotate_with_llm.py --model qwen3:8b --output data/annotations/recomputed_qwen3_8b.jsonl
+```
+
+`compute_embeddings.py` encodes the texts with `sentence-transformers/paraphrase-multilingual-mpnet-base-v2` and the COCO images with `laion/CLIP-ViT-B-32-laion2B-s34B-b79K` and `openai/clip-vit-large-patch14`; it downloads the 20000 COCO images from `images.cocodataset.org`. `annotate_with_llm.py` needs a local [Ollama](https://ollama.com) server with the models `qwen3:8b` and `llama3.1:8b`; the prompt, the greedy decoding and the label extraction are in the script.
+
+## Verification status
+
+The release was validated in a clean clone with the commands above. Of the 779 values printed in the manuscript that the scripts cover, 775 are reproduced at the printed precision. The four differences are explained in the next section.
+
+| Item | Status |
+|---|---|
+| Tables 1 to 4, Figure 1, Tables D6 to D9 and D11 to D15, Figure D1, the counts and ratios of Sections 5.1 and 5.2 | regenerated from the saved predictions (level A); identical to the outputs of the original run |
+| Saved predictions of the six configurations | rebuilt from the embeddings and labels (level B): the 16 test sets are bit-identical |
+| Pilot-size posteriors | rebuilt from the embeddings and labels (level B); the risks they give equal the original ones exactly |
+| Table C1 (co-occurrence ratio), Table C3 (closed forms), stricter references | recomputed from the raw data or by simulation; identical to the original run |
+| Sentence embeddings (GoEmotions, MHS) | recomputed on the first 64 items: maximum absolute difference 1.2e-7 |
+| CLIP ViT-L/14 image embeddings | recomputed on the first 64 images: identical |
+| CLIP ViT-B/32 image embeddings | recomputed on the first 64 images: minimum cosine similarity 0.99994 with the released ones, probably from a change in the image processor of `transformers`; exact downstream reproduction needs the released embeddings |
+| Language-model annotations | re-annotated the first 3 texts with Ollama 0.34.2 and `qwen3:8b` (digest `500a1f067a9f`, Q4_K_M): the labels of 2 texts were reproduced, and one label of the third changed; the logits differ. The released annotations are those used in the paper |
+
+### Differences from the manuscript and their origin
+
+1. **Inverted pairs of models in MHS all without review (Table 2 and Table D8): 42, printed as 43.** In split 1, models M5 and M8 have exactly the same measured accuracy (32353 correct pairs each) and different reference accuracies. By the definition in the paper, a tie is not an inversion. The original count added accuracy and deviation in floating point, and the residual of -1.1e-16 counted the tie as an inversion. The total over the six configurations is 168, not 169.
+2. **Table C3, asymmetric noise, simulated bias after reviewing the disagreements: +0.0317, printed as +0.0318.** The simulated value is 0.031745. The original log printed it with five decimals (+0.03175), and the manuscript rounded that again.
+3. **Table D14, MHS all, pilot of 500 instances: the pilot costs 8.4 times the budget of 5%, printed as 8.5.** The pilot has 500 x 29 = 14500 pairs and the budget is 0.05 x 34336 = 1716.8 pairs; the ratio is 8.446.
+
+No parameter was changed to make values agree, and no number was copied from the manuscript into the outputs. `paper_values.csv` is used only by the comparison script.
+
+### Results of the paper not covered by this release
+
+These analyses are in the paper but their code is not yet part of this release. For each, the input or resource that reproduction needs is listed.
+
+| Paper item | Missing input or resource |
+|---|---|
+| Section 5.3 and Appendix D, networks trained from scratch on CIFAR-10N (seven models, AUM and small-loss detectors) | CIFAR-10 images and CIFAR-10N labels; GPU training of ResNet-18 (about 14 hours on one GPU); analysis code not yet ported |
+| Section 5.3 and Appendix D, CIFAR-10 public test set (CIFAR-10H reference, 33 models) | candidates and probabilities of Northcutt et al. (2021) from `cleanlab/label-errors`, CIFAR-10H counts, CIFAR-10 test images; analysis code not yet ported |
+| Section 5.3 and Tables D16 and D17, ImageNet with ReImageNet and ReaL | ImageNet validation images (access restricted by the ImageNet terms), ReaL and ReImageNet labels, 27 pretrained networks; analysis code not yet ported |
+| Tables D18 and D19, blind judgment of ImageNet images | the answers and the blinding key are a record of a human judgment session by one of the authors and are not distributed |
+| Table C4 (reversal zone under real noise), Table C2 (ratio per annotator), Table D10 (labels of another annotator) | DICES and CIFAR-10N embeddings; analysis code not yet ported |
+| Section 5.1 and Appendix D, what the detector reads (GoEmotions texts with five annotators) | sentence embeddings of the five-annotator subset; analysis code not yet ported |
+| Appendix D, the language model as annotator (imitation trap) | Qwen3-8B and Llama 3.1 annotations (included in `data/annotations`); analysis code not yet ported |
+| Figure D2 and Appendix D, ceiling and reversal zone on the benchmark with exact strata | the semi-synthetic multi-label benchmark; analysis code not yet ported |
+| Table D5 (scoreboard) | summarizes results of the paper, including the items above |
+
+## Repository layout
+
+```
+flagged_review/core.py     configurations, loading of the saved predictions, decisions, review orders, sampling design
+flagged_review/build.py    data loading, references, splits, model panel and calibrated detector (level B)
+scripts/                   one script per analysis, listed in the map above
+data/annotations/          language-model annotations
+paper_values.csv           values printed in the manuscript, for the comparison script
+reproduce.sh               level A from the saved predictions
+```
+
+## Third-party data, models and licenses
+
+The code in this repository is released under the MIT License (`LICENSE`). The data keep the licenses of their sources:
+
+- **GoEmotions** (Demszky et al., 2020), Apache License 2.0. The test sets contain labels and identifiers derived from it.
+- **Measuring Hate Speech** (Sachdeva et al., 2022), CC BY 4.0, from `ucberkeley-dlab/measuring-hate-speech` on Hugging Face.
+- **COCO 2017** annotations (Lin et al., 2014), CC BY 4.0; the images remain under the Flickr terms of their owners and are not distributed. The released embeddings are computed from them.
+- **COCO caption synonyms** from the repository of Rohrbach et al. (2018), "Object Hallucination in Image Captioning" (`LisaAnne/Hallucination`); the file is downloaded from its source and is not redistributed here.
+- **DICES** (Aroyo et al., 2023), from `google-research-datasets/dices-dataset`, CC BY 4.0.
+- **Qwen3-8B** (Qwen Team, 2025), Apache License 2.0, run as `qwen3:8b` in Ollama. **Llama 3.1 8B** (Meta), Llama 3.1 Community License, run as `llama3.1:8b` in Ollama; built with Llama.
+- **Encoders**: `sentence-transformers/paraphrase-multilingual-mpnet-base-v2` (Reimers and Gurevych, 2020, Apache License 2.0), `laion/CLIP-ViT-B-32-laion2B-s34B-b79K` (MIT) and `openai/clip-vit-large-patch14` (MIT).
+
+## Citation
+
+If you use this code, please cite the paper:
+
+```
+Lopes, A., Brandão, H., Faria, E. R., Cerri, R. Correcting only flagged test labels can overstate classifier accuracy.
+Submitted to Data Mining and Knowledge Discovery (ECML PKDD 2027 Journal Track).
+```
