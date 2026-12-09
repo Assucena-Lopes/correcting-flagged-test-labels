@@ -1,6 +1,6 @@
 # Correcting only flagged test labels can overstate classifier accuracy
 
-Code and data to reproduce the experiments of the paper *Correcting only flagged test labels can overstate classifier accuracy* (Assucena Lopes, Humberto Brandão, Elaine R. Faria and Ricardo Cerri), submitted to *Data Mining and Knowledge Discovery* in the Journal Track of ECML PKDD 2027. The tag `v1.4-dami-submission` identifies the version that accompanies the submission; it supersedes the earlier tags `v1.0` to `v1.3`.
+Code and data to reproduce the experiments of the paper *Correcting only flagged test labels can overstate classifier accuracy* (Assucena Lopes, Humberto Brandão, Elaine R. Faria and Ricardo Cerri), submitted to *Data Mining and Knowledge Discovery* in the Journal Track of ECML PKDD 2027. The tag `v1.5-dami-submission` identifies the version that accompanies the submission; it supersedes the earlier tags `v1.0` to `v1.4`.
 
 The paper asks two questions. (Q1) How much does selective review of the flagged test labels change the measured accuracy of a fixed model, and its distance to the accuracy against the reference? (Q2) With the same review budget, how precisely does an audit by random draw estimate that accuracy, and when does it pay off to review a pilot sample of the training set to calibrate the detector that guides the draw?
 
@@ -41,6 +41,7 @@ Level A uses the predictions that produced the reported results. Level B rebuild
 | `pilot_posteriors` | posterior of the calibrated detector refitted on nested subsamples of the pilot (200, 500, 825 and 1000 instances) | release asset of this repository |
 | `embeddings` | frozen sentence embeddings of GoEmotions (texts with four or more annotators, and separately those with five) and MHS, and CLIP image embeddings of the 20000 COCO images | release asset of this repository |
 | `public_test_sets` | Section 5.3: test-set probabilities of the seven CIFAR-10N models per annotator draw, with the calibrated posterior; predictions of the 33 CIFAR-10 models and of the 30 ImageNet models | release asset of this repository |
+| `reversal_zone` | Appendix C and D: per repetition, observed and reference labels, clean posterior, noisy posterior and noise rates of CIFAR-10N, DICES, GoEmotions, MHS and COCO, and the self-confidence scores that read the text, the other labels of the same annotator or those of another annotator | release asset of this repository |
 | `raw` | GoEmotions, Measuring Hate Speech, COCO 2017 annotations, the COCO caption synonym list and DICES | official sources, checked by SHA-256 |
 | `raw_public` | Section 5.3: original labels, candidates and out-of-sample probabilities of Northcutt et al. (2021) for CIFAR-10 and ImageNet, CIFAR-10H counts, ReaL labels and ReaL rater answers | official sources, checked by SHA-256 |
 | `reimagenet` | Section 5.3: ReImageNet re-annotation, revision `b276020` of `vrg-prague/ReImageNet` | Hugging Face; requires `hf auth login` with an account that accepted the dataset terms |
@@ -90,6 +91,7 @@ All commands run from the repository root. Level A inputs are `data/test_sets` (
 | Section 5.2, pilot of 825 instances | `python scripts/pilot_size.py` | `outputs/pilot_size.csv.gz`, `outputs/pilot_size_degenerate_labels.csv` | `tableD14_pilot_size` | TS, PP |
 | Table C1 (co-occurrence ratio) | `python scripts/cooccurrence_ratio.py` | `outputs/cooccurrence_ratio.csv` | `tableC1_cooccurrence` | raw GoEmotions, MHS, DICES, COCO |
 | Table C3 (closed forms by simulation) | `python scripts/closed_forms_simulation.py` | `outputs/closed_forms_simulation.csv`, `outputs/closed_forms_review_path.csv` | `tableC3_closed_forms` | none |
+| Table C4 (reversal zone under real noise), Table C2 (ratio per annotator) and Table D10 (labels of another annotator) | `python scripts/reversal_zone.py` | `outputs/reversal_zone/` | `tableC4_reversal_zone`, `tableC2_ratio_per_annotator`, `tableD10_other_annotator` | `reversal_zone`, raw GoEmotions, MHS and DICES |
 | Table D6 (full evaluation with 5%) | as Tables 2 and 3 | as above | `tableD6_evaluation` | TS |
 | Figure D1 | `python scripts/make_figures.py` | `outputs/figures/figure2.pdf` | `outputs/figures/figure2_guided_draw_sd.csv` | outputs of `selective_review.py` and `exact_audit.py` |
 | Table D7 (prevalences and panel) | `python scripts/selective_review.py` | `outputs/model_panel.csv` | `tableD7_panel` | TS |
@@ -122,6 +124,18 @@ python scripts/make_tables.py && python scripts/check_against_paper.py
 
 The CIFAR-10N analysis starts from the test-set probabilities of the seven models of each annotator draw (ResNet-18 at epochs 12 and 50, ResNet-18 with the generalized cross-entropy, a four-layer network, a ResNet-18 trained on the clean labels, and a logistic regression and a nearest-neighbour classifier on CLIP) and from the posterior calibrated on 2000 reviewed training images. The CIFAR-10 and ImageNet analyses start from the predictions of the 33 and 30 models and from the published candidates and probabilities of Northcutt et al. (2021); no image is read. ReImageNet requires a Hugging Face account that accepted the dataset terms.
 
+### Appendices C and D from the raw data
+
+```bash
+python scripts/fetch_data.py raw embeddings reversal_zone
+python scripts/cooccurrence_ratio.py
+python scripts/closed_forms_simulation.py
+python scripts/stricter_references.py
+python scripts/detector_reads.py
+python scripts/reversal_zone.py
+python scripts/make_tables.py && python scripts/check_against_paper.py
+```
+
 ### Rebuilding the saved predictions (level B)
 
 ```bash
@@ -143,18 +157,19 @@ python scripts/annotate_with_llm.py --model qwen3:8b --output data/annotations/r
 
 ## Verification status
 
-The release was validated in a clean clone with the commands above. Of the 926 values printed in the manuscript that the scripts cover, 925 are reproduced at the printed precision; the remaining one is a rounding error of the manuscript, explained in the next section.
+The release was validated in a clean clone with the commands above. Of the 1017 values printed in the manuscript that the scripts cover, 1016 are reproduced at the printed precision; the remaining one is a rounding error of the manuscript, explained in the next section.
 
 | Item | Status |
 |---|---|
 | Tables 1 to 4, Figure 1, Tables D6 to D9 and D11 to D15, Figure D1, the counts and ratios of Sections 5.1 and 5.2 | regenerated from the saved predictions (level A); identical to the outputs of the original run |
 | Saved predictions of the six configurations | rebuilt from the embeddings and labels (level B): the 16 test sets are bit-identical in the environment of this release; elsewhere, differences of the order of 1e-6 can appear |
 | Pilot-size posteriors | rebuilt from the embeddings and labels (level B); the risks they give equal the original ones exactly |
-| Table C1 (co-occurrence ratio), Table C3 (closed forms), stricter references, what the detector reads (Section 5.1) | recomputed from the raw data or by simulation; identical to the original run |
+| Table C1 (co-occurrence ratio), Table C3 (closed forms), stricter references, what the detector reads (Section 5.1), Table C2 (ratio per annotator) | recomputed from the raw data or by simulation; identical to the original run |
 | Sentence embeddings (GoEmotions, MHS) | recomputed on the first 64 items: maximum absolute difference 1.2e-7 |
 | CLIP ViT-L/14 image embeddings | recomputed on the first 64 images: identical |
 | CLIP ViT-B/32 image embeddings | recomputed on the first 64 images: minimum cosine similarity 0.99994 with the released ones, probably from a change in the image processor of `transformers`; exact downstream reproduction needs the released embeddings |
 | Section 5.3: CIFAR-10N (evaluation with the seven models), CIFAR-10 and ImageNet, Tables D16 and D17 | regenerated from the saved predictions of the networks (level A); identical to the outputs of the original run, up to 1e-14, except a float32 sum of 3.6e-6 errors in one bootstrap count whose interval is unchanged. Training the CIFAR-10N networks and running the pretrained CIFAR-10 and ImageNet models are not part of this release |
+| Tables C4 and D10 | regenerated from the saved per-repetition posteriors and scores of the original run (level A); identical to the original outputs. Computing these inputs from the embeddings is not part of this release |
 | Third-party label files of Section 5.3 (Northcutt et al., CIFAR-10H, ReaL, ReImageNet) | downloaded from the official sources; byte-identical to those used |
 | Language-model annotations | re-annotated the first 3 texts with Ollama 0.34.2 and `qwen3:8b` (digest `500a1f067a9f`, Q4_K_M): the labels of 2 texts were reproduced, and one label of the third changed; the logits differ. The released annotations are those used in the paper |
 
@@ -176,7 +191,7 @@ These analyses are in the paper but their code is not yet part of this release. 
 |---|---|
 | Appendix D, network-based detectors on CIFAR-10N (per-image AUC of self-confidence, AUM and small-loss, AUC in the reversal zone) | CIFAR-10N training logits of the networks; analysis code not yet ported |
 | Tables D18 and D19, blind judgment of ImageNet images | the answers and the blinding key are a record of a human judgment session by one of the authors and are not distributed |
-| Table C4 (reversal zone under real noise), Table C2 (ratio per annotator), Table D10 (labels of another annotator) | DICES and CIFAR-10N embeddings; analysis code not yet ported |
+| Appendix D, the other labels of the same annotator: losses of AUC of 0.093, 0.099, 0.040 and 0.005 with the reference of each dataset, and the values on the benchmark | the real-noise evaluation of the self-confidence that also reads the other labels (a different pipeline from the reversal zone); analysis code not yet ported |
 | Appendix D, the language model as annotator (imitation trap) | Qwen3-8B and Llama 3.1 annotations (included in `data/annotations`); analysis code not yet ported |
 | Figure D2 and Appendix D, ceiling and reversal zone on the benchmark with exact strata | the semi-synthetic multi-label benchmark; analysis code not yet ported |
 | Table D5 (scoreboard) | summarizes results of the paper, including the items above |

@@ -448,6 +448,29 @@ def main():
                             value=float(100 * (auc.loc[("reads_same_annotator", .05)] - auc.loc[("reads_text", .05)]))))
         out.append(td.write())
 
+    zone_file = OUTPUTS / "reversal_zone" / "zone.csv"
+    if zone_file.exists():
+        zn = pd.read_csv(zone_file).set_index("dataset")
+        tz = Table("tableC4_reversal_zone")
+        for col in ("instances", "repetitions", "auc_in_zone", "ci_low", "ci_high", "auc_min_over_repetitions", "auc_max_over_repetitions", "label_errors_in_zone"):
+            tz.add(col, zn[col])
+        tz.add("share of label errors in the zone (%)", zn.share_of_label_errors, 100)
+        out.append(tz.write())
+        ra = pd.read_csv(OUTPUTS / "reversal_zone" / "ratio_per_annotator_summary.csv").set_index("dataset")
+        tr = Table("tableC2_ratio_per_annotator")
+        for col in ("annotators", "identifiable", "median", "q10", "q90", "below_one", "interval_below_one", "interval_above_one", "max_items_per_annotator"):
+            tr.add(col, ra[col])
+        ok = ra[ra.identifiable > 0]
+        for col in ("below_one", "interval_below_one", "interval_above_one"):
+            tr.add(f"{col} (%)", ok[col] / ok.identifiable, 100)
+        out.append(tr.write())
+        oa = pd.read_csv(OUTPUTS / "reversal_zone" / "other_annotator.csv")
+        to = Table("tableD10_other_annotator")
+        for _, r in oa.iterrows():
+            for col in ("estimate", "ci_low", "ci_high"):
+                to.rows.append(dict(table=to.name, row=f"{r.quantity}: {col}", column=r.dataset, value=float(r[col])))
+        out.append(to.write())
+
     coverage_file = OUTPUTS / "coverage.csv"
     if coverage_file.exists():
         cov = pd.read_csv(coverage_file)

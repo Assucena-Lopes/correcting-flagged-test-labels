@@ -9,3 +9,4 @@ data/*.tar.gz
 outputs/
 data/cifar10n/
 data/public_test_sets/
+data/reversal_zone/

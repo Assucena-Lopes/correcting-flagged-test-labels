@@ -925,3 +925,94 @@ section51_detector_reads,"after 5%, errors_against",reads_text,12
 section51_detector_reads,"after 5%, remaining_errors",reads_text,987
 section51_detector_reads,Spearman correlation within each detector,min,0.93
 section51_detector_reads,Spearman correlation within each detector,max,0.98
+tableC4_reversal_zone,instances,cifar10n,50000
+tableC4_reversal_zone,repetitions,cifar10n,3
+tableC4_reversal_zone,auc_in_zone,cifar10n,0.409
+tableC4_reversal_zone,ci_low,cifar10n,0.393
+tableC4_reversal_zone,ci_high,cifar10n,0.424
+tableC4_reversal_zone,auc_min_over_repetitions,cifar10n,0.403
+tableC4_reversal_zone,auc_max_over_repetitions,cifar10n,0.413
+tableC4_reversal_zone,label_errors_in_zone,cifar10n,3324
+tableC4_reversal_zone,share of label errors in the zone (%),cifar10n,6.3
+tableC4_reversal_zone,instances,dices_experts,350
+tableC4_reversal_zone,repetitions,dices_experts,10
+tableC4_reversal_zone,auc_in_zone,dices_experts,0.468
+tableC4_reversal_zone,ci_low,dices_experts,0.411
+tableC4_reversal_zone,ci_high,dices_experts,0.525
+tableC4_reversal_zone,auc_min_over_repetitions,dices_experts,0.402
+tableC4_reversal_zone,auc_max_over_repetitions,dices_experts,0.580
+tableC4_reversal_zone,label_errors_in_zone,dices_experts,814
+tableC4_reversal_zone,share of label errors in the zone (%),dices_experts,21.7
+tableC4_reversal_zone,instances,goemotions,19306
+tableC4_reversal_zone,repetitions,goemotions,3
+tableC4_reversal_zone,auc_in_zone,goemotions,0.576
+tableC4_reversal_zone,ci_low,goemotions,0.561
+tableC4_reversal_zone,ci_high,goemotions,0.591
+tableC4_reversal_zone,auc_min_over_repetitions,goemotions,0.571
+tableC4_reversal_zone,auc_max_over_repetitions,goemotions,0.584
+tableC4_reversal_zone,label_errors_in_zone,goemotions,3794
+tableC4_reversal_zone,share of label errors in the zone (%),goemotions,4.3
+tableC4_reversal_zone,instances,mhs,5920
+tableC4_reversal_zone,repetitions,mhs,3
+tableC4_reversal_zone,auc_in_zone,mhs,0.551
+tableC4_reversal_zone,ci_low,mhs,0.537
+tableC4_reversal_zone,ci_high,mhs,0.564
+tableC4_reversal_zone,auc_min_over_repetitions,mhs,0.540
+tableC4_reversal_zone,auc_max_over_repetitions,mhs,0.564
+tableC4_reversal_zone,label_errors_in_zone,mhs,4195
+tableC4_reversal_zone,share of label errors in the zone (%),mhs,18.2
+tableC4_reversal_zone,instances,coco,20000
+tableC4_reversal_zone,repetitions,coco,3
+tableC4_reversal_zone,auc_in_zone,coco,0.538
+tableC4_reversal_zone,ci_low,coco,0.510
+tableC4_reversal_zone,ci_high,coco,0.562
+tableC4_reversal_zone,auc_min_over_repetitions,coco,0.522
+tableC4_reversal_zone,auc_max_over_repetitions,coco,0.564
+tableC4_reversal_zone,label_errors_in_zone,coco,73058
+tableC4_reversal_zone,share of label errors in the zone (%),coco,70.7
+tableC4_reversal_zone,label_errors_in_zone,dices_majority,0
+tableC4_reversal_zone,instances,dices_majority,350
+tableC4_reversal_zone,repetitions,dices_majority,10
+tableC2_ratio_per_annotator,annotators,goemotions,82
+tableC2_ratio_per_annotator,identifiable,goemotions,78
+tableC2_ratio_per_annotator,median,goemotions,0.22
+tableC2_ratio_per_annotator,q10,goemotions,0.06
+tableC2_ratio_per_annotator,q90,goemotions,0.68
+tableC2_ratio_per_annotator,below_one,goemotions,76
+tableC2_ratio_per_annotator,interval_below_one,goemotions,76
+tableC2_ratio_per_annotator,interval_above_one,goemotions,2
+tableC2_ratio_per_annotator,annotators,dices,123
+tableC2_ratio_per_annotator,identifiable,dices,122
+tableC2_ratio_per_annotator,median,dices,1.11
+tableC2_ratio_per_annotator,q10,dices,0.20
+tableC2_ratio_per_annotator,q90,dices,2.21
+tableC2_ratio_per_annotator,below_one,dices,57
+tableC2_ratio_per_annotator,interval_below_one,dices,42
+tableC2_ratio_per_annotator,interval_above_one,dices,42
+tableC2_ratio_per_annotator,annotators,mhs,5889
+tableC2_ratio_per_annotator,identifiable,mhs,0
+tableC2_ratio_per_annotator,max_items_per_annotator,mhs,15
+tableC2_ratio_per_annotator,below_one (%),goemotions,97
+tableC2_ratio_per_annotator,interval_below_one (%),goemotions,97
+tableC2_ratio_per_annotator,interval_above_one (%),goemotions,3
+tableC2_ratio_per_annotator,below_one (%),dices,47
+tableC2_ratio_per_annotator,interval_below_one (%),dices,34
+tableC2_ratio_per_annotator,interval_above_one (%),dices,34
+tableD10_other_annotator,same annotator - features only: estimate,goemotions_five_annotators,-0.0668
+tableD10_other_annotator,same annotator - features only: ci_low,goemotions_five_annotators,-0.0681
+tableD10_other_annotator,same annotator - features only: ci_high,goemotions_five_annotators,-0.0654
+tableD10_other_annotator,another annotator - features only: estimate,goemotions_five_annotators,-0.0001
+tableD10_other_annotator,another annotator - features only: ci_low,goemotions_five_annotators,-0.0003
+tableD10_other_annotator,another annotator - features only: ci_high,goemotions_five_annotators,0.0001
+tableD10_other_annotator,same annotator - another annotator: estimate,goemotions_five_annotators,-0.0667
+tableD10_other_annotator,same annotator - another annotator: ci_low,goemotions_five_annotators,-0.0680
+tableD10_other_annotator,same annotator - another annotator: ci_high,goemotions_five_annotators,-0.0653
+tableD10_other_annotator,same annotator - features only: estimate,dices_experts_other_annotator,-0.0397
+tableD10_other_annotator,same annotator - features only: ci_low,dices_experts_other_annotator,-0.0451
+tableD10_other_annotator,same annotator - features only: ci_high,dices_experts_other_annotator,-0.0337
+tableD10_other_annotator,another annotator - features only: estimate,dices_experts_other_annotator,-0.0001
+tableD10_other_annotator,another annotator - features only: ci_low,dices_experts_other_annotator,-0.0017
+tableD10_other_annotator,another annotator - features only: ci_high,dices_experts_other_annotator,0.0016
+tableD10_other_annotator,same annotator - another annotator: estimate,dices_experts_other_annotator,-0.0396
+tableD10_other_annotator,same annotator - another annotator: ci_low,dices_experts_other_annotator,-0.0449
+tableD10_other_annotator,same annotator - another annotator: ci_high,dices_experts_other_annotator,-0.0340
