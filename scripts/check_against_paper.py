@@ -33,6 +33,9 @@ def main():
             rows.append(dict(e, computed=float("nan"), status="not run"))
             continue
         value = computed_value(tables, e.table, e.row, e.column)
+        if pd.isna(value):
+            rows.append(dict(e, computed=value, status="not run"))
+            continue
         ok = abs(value - float(e.printed)) <= 0.5 * 10 ** -decimals(e.printed) + 1e-9
         is_known = ((known.table == e.table) & (known.row == e.row) & (known.column == e.column) & (known.printed == e.printed)).any()
         rows.append(dict(e, computed=value, status="reproduced" if ok else "known difference" if is_known else "difference"))

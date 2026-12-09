@@ -1,6 +1,6 @@
 # Correcting only flagged test labels can overstate classifier accuracy
 
-Code and data to reproduce the experiments of the paper *Correcting only flagged test labels can overstate classifier accuracy* (Assucena Lopes, Humberto Brandão, Elaine R. Faria and Ricardo Cerri), submitted to *Data Mining and Knowledge Discovery* in the Journal Track of ECML PKDD 2027. The tag `v1.2-dami-submission` identifies the version that accompanies the submission; it supersedes `v1.0-dami-submission` and `v1.1-dami-submission`.
+Code and data to reproduce the experiments of the paper *Correcting only flagged test labels can overstate classifier accuracy* (Assucena Lopes, Humberto Brandão, Elaine R. Faria and Ricardo Cerri), submitted to *Data Mining and Knowledge Discovery* in the Journal Track of ECML PKDD 2027. The tag `v1.3-dami-submission` identifies the version that accompanies the submission; it supersedes the earlier tags `v1.0` to `v1.2`.
 
 The paper asks two questions. (Q1) How much does selective review of the flagged test labels change the measured accuracy of a fixed model, and its distance to the accuracy against the reference? (Q2) With the same review budget, how precisely does an audit by random draw estimate that accuracy, and when does it pay off to review a pilot sample of the training set to calibrate the detector that guides the draw?
 
