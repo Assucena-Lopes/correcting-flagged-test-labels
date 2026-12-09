@@ -906,3 +906,22 @@ tableD14_pilot_size,pilot 1000: guided draw,coco_instances,0.055
 tableD14_pilot_size,"pilot 1000: uniform draw, same total cost",coco_instances,0.040
 tableD14_pilot_size,pilot 200: pilot / budget,min:all,1.0
 tableD14_pilot_size,pilot 200: pilot / budget,max:all,3.4
+section51_detector_reads,"text-only models, deviation after 5%",reads_text,1.19
+section51_detector_reads,"text-only models, deviation after 5%",reads_same_annotator,0.45
+section51_detector_reads,"classifier reading the labels, deviation after 5%",reads_text,1.22
+section51_detector_reads,"classifier reading the labels, deviation after 5%",reads_same_annotator,2.04
+section51_detector_reads,"errors fixed at 5%, reads_text minus reads_same_annotator",count,662
+section51_detector_reads,reads_text and not reads_same_annotator: errors,count,784
+section51_detector_reads,reads_text and not reads_same_annotator: fraction against the text-only models,min,0.74
+section51_detector_reads,reads_text and not reads_same_annotator: fraction against the text-only models,max,0.82
+section51_detector_reads,reads_same_annotator and not reads_text: errors,count,122
+section51_detector_reads,reads_same_annotator and not reads_text: fraction against the text-only models,max,0.11
+section51_detector_reads,"after 5%, fraction of remaining errors against",reads_same_annotator,0.39
+section51_detector_reads,"after 5%, errors_against",reads_same_annotator,642
+section51_detector_reads,"after 5%, remaining_errors",reads_same_annotator,1649
+section51_detector_reads,"after 5%, metric_pairs",reads_same_annotator,80850
+section51_detector_reads,"after 5%, fraction of remaining errors against",reads_text,0.01
+section51_detector_reads,"after 5%, errors_against",reads_text,12
+section51_detector_reads,"after 5%, remaining_errors",reads_text,987
+section51_detector_reads,Spearman correlation within each detector,min,0.93
+section51_detector_reads,Spearman correlation within each detector,max,0.98

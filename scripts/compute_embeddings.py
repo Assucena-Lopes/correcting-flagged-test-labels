@@ -15,8 +15,8 @@ CLIP_L14 = "openai/clip-vit-large-patch14"
 CLIP_MEAN, CLIP_STD = [0.48145466, 0.4578275, 0.40821073], [0.26862954, 0.26130258, 0.27577711]
 
 
-def texts(dataset, limit):
-    t = load_goemotions()[2] if dataset == "goemotions" else load_mhs()[2]
+def texts(name, limit):
+    t = load_goemotions(5 if name.endswith("min5") else 4)[2] if name.startswith("goemotions") else load_mhs()[2]
     t = t.iloc[:limit] if limit else t
     from sentence_transformers import SentenceTransformer
     model = SentenceTransformer(TEXT_MODEL, device="cpu")
@@ -82,15 +82,15 @@ def clip_l14(paths):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--which", nargs="+", default=["goemotions_mpnet", "mhs_mpnet", "coco_clip_b32", "coco_clip_l14"])
+    parser.add_argument("--which", nargs="+", default=["goemotions_mpnet", "goemotions_mpnet_min5", "mhs_mpnet", "coco_clip_b32", "coco_clip_l14"])
     parser.add_argument("--limit", type=int, default=0)
     parser.add_argument("--output", default=str(EMBEDDINGS))
     args = parser.parse_args()
     out = Path(args.output)
     out.mkdir(parents=True, exist_ok=True)
     for name in args.which:
-        if name.endswith("mpnet"):
-            x, ids = texts(name.split("_")[0], args.limit)
+        if "mpnet" in name:
+            x, ids = texts(name, args.limit)
         else:
             image_ids, paths = coco_images(args.limit)
             x, ids = (clip_b32 if name == "coco_clip_b32" else clip_l14)(paths), [str(i) for i in image_ids]

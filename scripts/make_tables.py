@@ -414,6 +414,40 @@ def main():
         tp.add("review of the candidates", isu.loc[["ReImageNet", "agreement images"], "error_candidates_review"])
         out.append(tp.write())
 
+    reads = OUTPUTS / "detector_reads" / "review.csv.gz"
+    if reads.exists():
+        rv = pd.read_csv(reads)
+        text_models = ["M1", "M2", "M3", "M4", "M5", "M6", "M8"]
+        dets = ["reads_text", "reads_same_annotator", "reads_other_annotator"]
+        td = Table("section51_detector_reads")
+        dev_text = rv[rv.model.isin(text_models)].groupby(["detector", "budget", "split", "repetition"]).deviation.mean().groupby(["detector", "budget"]).mean() * 100
+        dev_clf = rv[rv.model == "classifier_reading_annotator_labels"].groupby(["detector", "budget"]).deviation.mean() * 100
+        for b in (0.01, 0.02, 0.05, 0.10, 0.20):
+            td.add(f"text-only models, deviation after {b:.0%}", {d: dev_text.loc[(d, b)] for d in dets})
+            td.add(f"classifier reading the labels, deviation after {b:.0%}", {d: dev_clf.loc[(d, b)] for d in dets})
+        fixed = rv[rv.model == "M3"].groupby(["detector", "budget"]).errors_fixed.mean()
+        td.rows.append(dict(table=td.name, row="errors fixed at 5%, reads_text minus reads_same_annotator", column="count",
+                            value=float(fixed.loc[("reads_text", .05)] - fixed.loc[("reads_same_annotator", .05)])))
+        one = pd.read_csv(OUTPUTS / "detector_reads" / "errors_fixed_by_one_detector.csv")
+        one = one[one.model.isin(text_models)].groupby(["group", "model"])[["errors", "fraction_against"]].mean()
+        for group, g in one.groupby(level=0):
+            td.rows += [dict(table=td.name, row=f"{group}: errors", column="count", value=float(g.errors.mean())),
+                        dict(table=td.name, row=f"{group}: fraction against the text-only models", column="min", value=float(g.fraction_against.min())),
+                        dict(table=td.name, row=f"{group}: fraction against the text-only models", column="max", value=float(g.fraction_against.max()))]
+        r5 = rv[(rv.budget == .05) & rv.model.isin(text_models)].groupby(["detector", "split"])[["errors_against", "remaining_errors", "metric_pairs"]].mean().groupby("detector").mean()
+        for d in ("reads_text", "reads_same_annotator"):
+            for col in ("errors_against", "remaining_errors", "metric_pairs"):
+                td.rows.append(dict(table=td.name, row=f"after 5%, {col}", column=d, value=float(r5.loc[d, col])))
+            td.rows.append(dict(table=td.name, row="after 5%, fraction of remaining errors against", column=d, value=float(r5.loc[d, "errors_against"] / r5.loc[d, "remaining_errors"])))
+        sp = pd.read_csv(OUTPUTS / "detector_reads" / "coupling_spearman.csv")
+        sp = sp[sp.models == "M1-M8"]
+        td.rows += [dict(table=td.name, row="Spearman correlation within each detector", column="min", value=float(sp.spearman.min())),
+                    dict(table=td.name, row="Spearman correlation within each detector", column="max", value=float(sp.spearman.max()))]
+        auc = rv[rv.model.isin(text_models) & rv.auc_error.notna()].groupby(["detector", "budget"]).auc_error.mean()
+        td.rows.append(dict(table=td.name, row="macro-AUC error at 5%, reads_same_annotator minus reads_text", column="value",
+                            value=float(100 * (auc.loc[("reads_same_annotator", .05)] - auc.loc[("reads_text", .05)]))))
+        out.append(td.write())
+
     coverage_file = OUTPUTS / "coverage.csv"
     if coverage_file.exists():
         cov = pd.read_csv(coverage_file)

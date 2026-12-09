@@ -10,11 +10,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from flagged_review.core import DATA
 
-RELEASE = "https://github.com/Assucena-Lopes/correcting-flagged-test-labels/releases/download/v1.3-dami-submission"
+RELEASE = "https://github.com/Assucena-Lopes/correcting-flagged-test-labels/releases/download/v1.4-dami-submission"
 ASSETS = {
     "test_sets.tar.gz": "21eebb0fc227d3df8ad772cee6c03f258518a93725eff7b1cd69619f49d272f2",
     "pilot_posteriors.tar.gz": "bf2ebef6a9e778ecda0cf6bcd137d1809ac8b09050ec17089d228eb8fa307c7d",
-    "embeddings.tar.gz": "53821f083421c555e323cea6aeba34af3363476a57785c8bfc1ca489d473219f",
+    "embeddings.tar.gz": "52a147b80d2a87fcb49b4ae16a2049f8067f2133047e181513730d3848544764",
     "public_test_sets.tar.gz": "abc09549ce9687c989e2ff9205e579b1b780fa1380e1a0c6071da349a77f0a80",
 }
 LABEL_ERRORS = "https://raw.githubusercontent.com/cleanlab/label-errors/main"

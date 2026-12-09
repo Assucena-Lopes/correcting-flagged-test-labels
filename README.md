@@ -1,6 +1,6 @@
 # Correcting only flagged test labels can overstate classifier accuracy
 
-Code and data to reproduce the experiments of the paper *Correcting only flagged test labels can overstate classifier accuracy* (Assucena Lopes, Humberto Brandão, Elaine R. Faria and Ricardo Cerri), submitted to *Data Mining and Knowledge Discovery* in the Journal Track of ECML PKDD 2027. The tag `v1.3-dami-submission` identifies the version that accompanies the submission; it supersedes the earlier tags `v1.0` to `v1.2`.
+Code and data to reproduce the experiments of the paper *Correcting only flagged test labels can overstate classifier accuracy* (Assucena Lopes, Humberto Brandão, Elaine R. Faria and Ricardo Cerri), submitted to *Data Mining and Knowledge Discovery* in the Journal Track of ECML PKDD 2027. The tag `v1.4-dami-submission` identifies the version that accompanies the submission; it supersedes the earlier tags `v1.0` to `v1.3`.
 
 The paper asks two questions. (Q1) How much does selective review of the flagged test labels change the measured accuracy of a fixed model, and its distance to the accuracy against the reference? (Q2) With the same review budget, how precisely does an audit by random draw estimate that accuracy, and when does it pay off to review a pilot sample of the training set to calibrate the detector that guides the draw?
 
@@ -39,7 +39,7 @@ Level A uses the predictions that produced the reported results. Level B rebuild
 |---|---|---|
 | `test_sets` | per configuration and split: observed and reference labels of the test pairs, probabilities of the nine models, self-confidence, posterior of the calibrated detector, training prevalence, seed key | release asset of this repository |
 | `pilot_posteriors` | posterior of the calibrated detector refitted on nested subsamples of the pilot (200, 500, 825 and 1000 instances) | release asset of this repository |
-| `embeddings` | frozen sentence embeddings of GoEmotions and MHS and CLIP image embeddings of the 20000 COCO images | release asset of this repository |
+| `embeddings` | frozen sentence embeddings of GoEmotions (texts with four or more annotators, and separately those with five) and MHS, and CLIP image embeddings of the 20000 COCO images | release asset of this repository |
 | `public_test_sets` | Section 5.3: test-set probabilities of the seven CIFAR-10N models per annotator draw, with the calibrated posterior; predictions of the 33 CIFAR-10 models and of the 30 ImageNet models | release asset of this repository |
 | `raw` | GoEmotions, Measuring Hate Speech, COCO 2017 annotations, the COCO caption synonym list and DICES | official sources, checked by SHA-256 |
 | `raw_public` | Section 5.3: original labels, candidates and out-of-sample probabilities of Northcutt et al. (2021) for CIFAR-10 and ImageNet, CIFAR-10H counts, ReaL labels and ReaL rater answers | official sources, checked by SHA-256 |
@@ -85,6 +85,7 @@ All commands run from the repository root. Level A inputs are `data/test_sets` (
 | Table 3 (audit by random draw) | `python scripts/exact_audit.py` and `python scripts/audit_designs.py` | `outputs/exact_risk.csv.gz`, `outputs/design_risk.csv.gz` | `table3_audit` | TS |
 | Table 4 (budgets, keeping corrections) | as Tables 2 and 3 | as above | `table4_budget` | TS |
 | Sections 5.1 and 5.2, counts and ratios | as above | as above | `text_numbers`, `text_numbers_appendix` | TS |
+| Section 5.1, which models selective review favors, and Appendix D, what the detector reads | `python scripts/detector_reads.py` | `outputs/detector_reads/` | `section51_detector_reads` | `embeddings`, raw GoEmotions |
 | Section 5.2 and Appendix D, MHS all with rare labels | `python scripts/mhs_all_rare_labels.py` | `outputs/mhs_all_rare_labels.csv` | `text_numbers_appendix` | TS |
 | Section 5.2, pilot of 825 instances | `python scripts/pilot_size.py` | `outputs/pilot_size.csv.gz`, `outputs/pilot_size_degenerate_labels.csv` | `tableD14_pilot_size` | TS, PP |
 | Table C1 (co-occurrence ratio) | `python scripts/cooccurrence_ratio.py` | `outputs/cooccurrence_ratio.csv` | `tableC1_cooccurrence` | raw GoEmotions, MHS, DICES, COCO |
@@ -142,14 +143,14 @@ python scripts/annotate_with_llm.py --model qwen3:8b --output data/annotations/r
 
 ## Verification status
 
-The release was validated in a clean clone with the commands above. Of the 907 values printed in the manuscript that the scripts cover, 906 are reproduced at the printed precision; the remaining one is a rounding error of the manuscript, explained in the next section.
+The release was validated in a clean clone with the commands above. Of the 926 values printed in the manuscript that the scripts cover, 925 are reproduced at the printed precision; the remaining one is a rounding error of the manuscript, explained in the next section.
 
 | Item | Status |
 |---|---|
 | Tables 1 to 4, Figure 1, Tables D6 to D9 and D11 to D15, Figure D1, the counts and ratios of Sections 5.1 and 5.2 | regenerated from the saved predictions (level A); identical to the outputs of the original run |
 | Saved predictions of the six configurations | rebuilt from the embeddings and labels (level B): the 16 test sets are bit-identical in the environment of this release; elsewhere, differences of the order of 1e-6 can appear |
 | Pilot-size posteriors | rebuilt from the embeddings and labels (level B); the risks they give equal the original ones exactly |
-| Table C1 (co-occurrence ratio), Table C3 (closed forms), stricter references | recomputed from the raw data or by simulation; identical to the original run |
+| Table C1 (co-occurrence ratio), Table C3 (closed forms), stricter references, what the detector reads (Section 5.1) | recomputed from the raw data or by simulation; identical to the original run |
 | Sentence embeddings (GoEmotions, MHS) | recomputed on the first 64 items: maximum absolute difference 1.2e-7 |
 | CLIP ViT-L/14 image embeddings | recomputed on the first 64 images: identical |
 | CLIP ViT-B/32 image embeddings | recomputed on the first 64 images: minimum cosine similarity 0.99994 with the released ones, probably from a change in the image processor of `transformers`; exact downstream reproduction needs the released embeddings |
@@ -176,7 +177,6 @@ These analyses are in the paper but their code is not yet part of this release. 
 | Appendix D, network-based detectors on CIFAR-10N (per-image AUC of self-confidence, AUM and small-loss, AUC in the reversal zone) | CIFAR-10N training logits of the networks; analysis code not yet ported |
 | Tables D18 and D19, blind judgment of ImageNet images | the answers and the blinding key are a record of a human judgment session by one of the authors and are not distributed |
 | Table C4 (reversal zone under real noise), Table C2 (ratio per annotator), Table D10 (labels of another annotator) | DICES and CIFAR-10N embeddings; analysis code not yet ported |
-| Section 5.1 and Appendix D, what the detector reads (GoEmotions texts with five annotators) | sentence embeddings of the five-annotator subset; analysis code not yet ported |
 | Appendix D, the language model as annotator (imitation trap) | Qwen3-8B and Llama 3.1 annotations (included in `data/annotations`); analysis code not yet ported |
 | Figure D2 and Appendix D, ceiling and reversal zone on the benchmark with exact strata | the semi-synthetic multi-label benchmark; analysis code not yet ported |
 | Table D5 (scoreboard) | summarizes results of the paper, including the items above |
