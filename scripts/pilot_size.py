@@ -41,6 +41,7 @@ def risks(test, q, pilot_total):
 
 
 def main():
+    OUTPUTS.mkdir(parents=True, exist_ok=True)
     rows, degenerate = [], []
     for name, split in splits():
         test = load_test_set(name, split)

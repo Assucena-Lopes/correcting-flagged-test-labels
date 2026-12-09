@@ -67,6 +67,7 @@ def groups(name):
 
 
 def main():
+    OUTPUTS.mkdir(parents=True, exist_ok=True)
     rows = []
     for name in ("goemotions", "mhs", "dices", "coco", "control"):
         g = control() if name == "control" else groups(name)

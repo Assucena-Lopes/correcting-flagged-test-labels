@@ -45,18 +45,21 @@ class Table:
         return f
 
 
-def inverted_pairs(dev, panel, budget):
+def inverted_pairs(dev, panel, sizes, budget):
     out = {}
     for config in CONFIG_NAMES:
         total = compared = 0
         for split, d in dev[(dev.config == config) & (dev.budget == budget)].groupby("split"):
+            n_pairs = int(sizes[(sizes.config == config) & (sizes.split == split)].n_pairs.iloc[0])
             p = panel[(panel.config == config) & (panel.split == split)].set_index("model").accuracy_reference
-            measured = d.set_index("model").deviation + p
+            reference = (p * n_pairs).round().astype(int)
+            d = d.set_index("model")
+            measured = reference + d.errors_in_favor - d.errors_against
             for a, b in combinations(sorted(p.index), 2):
-                if p[a] == p[b]:
+                if reference[a] == reference[b]:
                     continue
                 compared += 1
-                if (measured[a] - measured[b]) * (p[a] - p[b]) < 0:
+                if (measured[a] - measured[b]) * (reference[a] - reference[b]) < 0:
                     total += 1
         out[config] = (total, compared)
     return out
@@ -96,7 +99,7 @@ def main():
     t2.add("RMSE, no review", rms_then_mean(review(budget=0.0), "deviation"), 100)
     t2.add("RMSE, selective review", rms_then_mean(review(), "deviation"), 100)
     p05 = panel[panel.rule == T05]
-    inv0, inv5 = inverted_pairs(dev, p05, 0.0), inverted_pairs(dev, p05, 0.05)
+    inv0, inv5 = inverted_pairs(dev, p05, sizes_all, 0.0), inverted_pairs(dev, p05, sizes_all, 0.05)
     t2.add("inverted pairs, no review", {c: v[0] for c, v in inv0.items()})
     t2.add("inverted pairs, selective review", {c: v[0] for c, v in inv5.items()})
     t2.add("pairs of models compared", {c: v[1] for c, v in inv0.items()})
@@ -169,6 +172,9 @@ def main():
     tm.add("inverted pairs, no review", {c: v[0] for c, v in inv0.items()})
     tm.add("inverted pairs, after review", {c: v[0] for c, v in inv5.items()})
     tm.add("pairs compared", {c: v[1] for c, v in inv0.items()})
+    tm.rows.append(dict(table=tm.name, row="inverted pairs, no review", column="total", value=float(sum(v[0] for v in inv0.values()))))
+    tm.rows.append(dict(table=tm.name, row="inverted pairs, after review", column="total", value=float(sum(v[0] for v in inv5.values()))))
+    tm.rows.append(dict(table=tm.name, row="pairs compared", column="total", value=float(sum(v[1] for v in inv0.values()))))
     out.append(tm.write())
 
     tl = Table("tableD12_uniform_share")

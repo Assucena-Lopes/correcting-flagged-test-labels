@@ -10,6 +10,7 @@ from flagged_review.core import OUTPUTS, REVIEW_BUDGETS, detector_order, load_te
 
 
 def main():
+    OUTPUTS.mkdir(parents=True, exist_ok=True)
     d, labels, texts = load_goemotions()
     ids = texts.index
     rows = []

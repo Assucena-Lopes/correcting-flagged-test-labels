@@ -10,7 +10,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from flagged_review.core import DATA
 
-RELEASE = "https://github.com/Assucena-Lopes/correcting-flagged-test-labels/releases/download/v1.1-dami-submission"
+RELEASE = "https://github.com/Assucena-Lopes/correcting-flagged-test-labels/releases/download/v1.2-dami-submission"
 ASSETS = {
     "test_sets.tar.gz": "21eebb0fc227d3df8ad772cee6c03f258518a93725eff7b1cd69619f49d272f2",
     "pilot_posteriors.tar.gz": "bf2ebef6a9e778ecda0cf6bcd137d1809ac8b09050ec17089d228eb8fa307c7d",

@@ -1,6 +1,6 @@
 # Correcting only flagged test labels can overstate classifier accuracy
 
-Code and data to reproduce the experiments of the paper *Correcting only flagged test labels can overstate classifier accuracy* (Assucena Lopes, Humberto Brandão, Elaine R. Faria and Ricardo Cerri), submitted to *Data Mining and Knowledge Discovery* in the Journal Track of ECML PKDD 2027. The tag `v1.1-dami-submission` identifies the version that accompanies the submission; it adds Section 5.3 to `v1.0-dami-submission`.
+Code and data to reproduce the experiments of the paper *Correcting only flagged test labels can overstate classifier accuracy* (Assucena Lopes, Humberto Brandão, Elaine R. Faria and Ricardo Cerri), submitted to *Data Mining and Knowledge Discovery* in the Journal Track of ECML PKDD 2027. The tag `v1.2-dami-submission` identifies the version that accompanies the submission; it supersedes `v1.0-dami-submission` and `v1.1-dami-submission`.
 
 The paper asks two questions. (Q1) How much does selective review of the flagged test labels change the measured accuracy of a fixed model, and its distance to the accuracy against the reference? (Q2) With the same review budget, how precisely does an audit by random draw estimate that accuracy, and when does it pay off to review a pilot sample of the training set to calibrate the detector that guides the draw?
 
@@ -19,7 +19,7 @@ python scripts/check_goemotions.py
 
 The last command prints the result that opens the paper: in GoEmotions, at the decision threshold 0.5 and with the same predictions, the mean deviation of the measured accuracy from the reference accuracy goes from -1.40 percentage points without review to +1.74 points after the 5% most suspicious pairs by self-confidence are reviewed.
 
-`./reproduce.sh` regenerates every table and figure of the main text and most appendix tables from the saved predictions, and compares them with the values printed in the manuscript. It took about 13 minutes on an 8-core laptop, most of it in the coverage simulation.
+`./reproduce.sh` regenerates every table and figure of the main text and most appendix tables from the saved predictions, and compares them with the values printed in the manuscript. The comparison reports how many values it checked, how many were reproduced, how many are known differences and how many were not checked because their scripts were not part of the run (the raw-data analyses and the public test sets of Section 5.3 need the commands of the sections below); it exits with an error if any other difference appears. It took about 13 minutes on an 8-core laptop, most of it in the coverage simulation.
 
 ## Three levels of reproduction
 
@@ -29,7 +29,7 @@ The last command prints the result that opens the paper: in GoEmotions, at the d
 | B | frozen embeddings and labels (`data/embeddings`, `data/raw`, `data/annotations`) | the model panel, the self-confidence scores, the calibrated detector and the pilot subsamples, that is, the files of level A | about 1 hour |
 | C | raw images and texts, local language models | the embeddings and the language-model annotations of level B | several hours |
 
-Level A uses the predictions that produced the reported results. Level B rebuilds them: the 16 test sets rebuilt by `scripts/build_test_sets.py` are bit-identical to the saved ones. Level C is documented, and its verification status is given below.
+Level A uses the predictions that produced the reported results. Level B rebuilds them: in the environment where this release was prepared (macOS on Apple silicon, Python 3.11.9 and the pinned versions), the 16 test sets rebuilt by `scripts/build_test_sets.py` are bit-identical to the saved ones. In another environment, floating-point differences of the linear algebra libraries can appear: in an independent rebuild of the first split of MHS, the probabilities differed by at most 2.4e-6 and no decision at the threshold 0.5 changed. Level C is documented, and its verification status is given below.
 
 ## Data
 
@@ -43,7 +43,7 @@ Level A uses the predictions that produced the reported results. Level B rebuild
 | `public_test_sets` | Section 5.3: test-set probabilities of the seven CIFAR-10N models per annotator draw, with the calibrated posterior; predictions of the 33 CIFAR-10 models and of the 30 ImageNet models | release asset of this repository |
 | `raw` | GoEmotions, Measuring Hate Speech, COCO 2017 annotations, the COCO caption synonym list and DICES | official sources, checked by SHA-256 |
 | `raw_public` | Section 5.3: original labels, candidates and out-of-sample probabilities of Northcutt et al. (2021) for CIFAR-10 and ImageNet, CIFAR-10H counts, ReaL labels and ReaL rater answers | official sources, checked by SHA-256 |
-| `reimagenet` | Section 5.3: ReImageNet re-annotation, revision `b276020` of `vrg-prague/ReImageNet` | Hugging Face; requires `huggingface-cli login` with an account that accepted the dataset terms |
+| `reimagenet` | Section 5.3: ReImageNet re-annotation, revision `b276020` of `vrg-prague/ReImageNet` | Hugging Face; requires `hf auth login` with an account that accepted the dataset terms |
 
 Every download is checked against the SHA-256 recorded in `scripts/fetch_data.py`. The raw files delivered by the official sources were byte-identical to those used in the experiments when this release was prepared.
 
@@ -113,7 +113,7 @@ Table and figure numbers follow the submitted PDF. `python scripts/check_against
 python scripts/fetch_data.py public_test_sets raw_public
 python scripts/cifar10n_networks.py
 python scripts/cifar10_public_test_set.py
-huggingface-cli login
+hf auth login
 python scripts/fetch_data.py reimagenet
 python scripts/imagenet_public_test_set.py
 python scripts/make_tables.py && python scripts/check_against_paper.py
@@ -142,12 +142,12 @@ python scripts/annotate_with_llm.py --model qwen3:8b --output data/annotations/r
 
 ## Verification status
 
-The release was validated in a clean clone with the commands above. Of the 893 values printed in the manuscript that the scripts cover, 888 are reproduced at the printed precision. The five differences are explained in the next section.
+The release was validated in a clean clone with the commands above. Of the 907 values printed in the manuscript that the scripts cover, 906 are reproduced at the printed precision; the remaining one is a rounding error of the manuscript, explained in the next section.
 
 | Item | Status |
 |---|---|
 | Tables 1 to 4, Figure 1, Tables D6 to D9 and D11 to D15, Figure D1, the counts and ratios of Sections 5.1 and 5.2 | regenerated from the saved predictions (level A); identical to the outputs of the original run |
-| Saved predictions of the six configurations | rebuilt from the embeddings and labels (level B): the 16 test sets are bit-identical |
+| Saved predictions of the six configurations | rebuilt from the embeddings and labels (level B): the 16 test sets are bit-identical in the environment of this release; elsewhere, differences of the order of 1e-6 can appear |
 | Pilot-size posteriors | rebuilt from the embeddings and labels (level B); the risks they give equal the original ones exactly |
 | Table C1 (co-occurrence ratio), Table C3 (closed forms), stricter references | recomputed from the raw data or by simulation; identical to the original run |
 | Sentence embeddings (GoEmotions, MHS) | recomputed on the first 64 items: maximum absolute difference 1.2e-7 |
@@ -157,12 +157,13 @@ The release was validated in a clean clone with the commands above. Of the 893 v
 | Third-party label files of Section 5.3 (Northcutt et al., CIFAR-10H, ReaL, ReImageNet) | downloaded from the official sources; byte-identical to those used |
 | Language-model annotations | re-annotated the first 3 texts with Ollama 0.34.2 and `qwen3:8b` (digest `500a1f067a9f`, Q4_K_M): the labels of 2 texts were reproduced, and one label of the third changed; the logits differ. The released annotations are those used in the paper |
 
-### Differences from the manuscript and their origin
+### Differences from the manuscript
 
-1. **Inverted pairs of models in MHS all without review (Table 2 and Table D8): 42, printed as 43.** In split 1, models M5 and M8 have exactly the same measured accuracy (32353 correct pairs each) and different reference accuracies. By the definition in the paper, a tie is not an inversion. The original count added accuracy and deviation in floating point, and the residual of -1.1e-16 counted the tie as an inversion. The total over the six configurations is 168, not 169.
-2. **Table C3, asymmetric noise, simulated bias after reviewing the disagreements: +0.0317, printed as +0.0318.** The simulated value is 0.031745. The original log printed it with five decimals (+0.03175), and the manuscript rounded that again.
-3. **Table D14, MHS all, pilot of 500 instances: the pilot costs 8.4 times the budget of 5%, printed as 8.5.** The pilot has 500 x 29 = 14500 pairs and the budget is 0.05 x 34336 = 1716.8 pairs; the ratio is 8.446.
-4. **Table D17 and Appendix D, random review with the simple accuracy on the ImageNet agreement images: 1.574, printed as 1.575.** The value is 1.574471; it was rounded to 1.5745 and then again.
+`paper_values.csv` holds the values printed in the submitted manuscript, and `known_differences.csv` the ones that differ from the outputs for a known reason:
+
+1. **Table D17 and the text of Appendix D, random review with the simple accuracy on the ImageNet agreement images: the output is 1.574, the manuscript prints 1.575.** The value is 1.574471; the manuscript rounded it to 1.5745 and then again.
+
+In Table D14 of the manuscript, the row of the LLM pilot that was run (2500 texts) is printed twice; its values agree with the outputs.
 
 No parameter was changed to make values agree, and no number was copied from the manuscript into the outputs. `paper_values.csv` is used only by the comparison script.
 
@@ -201,7 +202,7 @@ The code in this repository is released under the MIT License (`LICENSE`). The d
 - **COCO caption synonyms** from the repository of Rohrbach et al. (2018), "Object Hallucination in Image Captioning" (`LisaAnne/Hallucination`); the file is downloaded from its source and is not redistributed here.
 - **DICES** (Aroyo et al., 2023), from `google-research-datasets/dices-dataset`, CC BY 4.0.
 - **Qwen3-8B** (Qwen Team, 2025), Apache License 2.0, run as `qwen3:8b` in Ollama. **Llama 3.1 8B** (Meta), Llama 3.1 Community License, run as `llama3.1:8b` in Ollama; built with Llama.
-- **Section 5.3**: CIFAR-10N labels (Wei et al., 2022), CC BY-NC 4.0, included in the test-set probabilities of `public_test_sets`; CIFAR-10H (Peterson et al., 2019), CC BY-NC-SA 4.0, and the label-error files of Northcutt et al. (2021), Apache License 2.0, both downloaded from their sources; ReaL (Beyer et al., 2020), Apache License 2.0, downloaded from its source; ReImageNet (Volkov et al., 2026), CC BY 4.0, downloaded from Hugging Face after accepting its terms. The ImageNet and CIFAR-10 images are not used by the scripts and are not distributed; the predictions of the pretrained models are.
+- **Section 5.3**: CIFAR-10N labels (Wei et al., 2022), CC BY-NC 4.0, included in the test-set probabilities of `public_test_sets`; CIFAR-10H (Peterson et al., 2019), CC BY-NC-SA 4.0, and the label-error files of Northcutt et al. (2021), Apache License 2.0, both downloaded from their sources; ReaL (Beyer et al., 2020), Apache License 2.0, downloaded from its source; ReImageNet (Volkov et al., 2026), CC BY 4.0 under access terms that restrict it to research use, require citing the paper and forbid redistributing the dataset or its annotations without permission of its authors; it is downloaded from Hugging Face after accepting these terms and is not redistributed here. The ImageNet and CIFAR-10 images are not used by the scripts and are not distributed; the predictions of the pretrained models are.
 - **Encoders**: `sentence-transformers/paraphrase-multilingual-mpnet-base-v2` (Reimers and Gurevych, 2020, Apache License 2.0), `laion/CLIP-ViT-B-32-laion2B-s34B-b79K` (MIT) and `openai/clip-vit-large-patch14` (MIT).
 
 ## Citation

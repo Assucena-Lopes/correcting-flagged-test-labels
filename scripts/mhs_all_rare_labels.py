@@ -9,6 +9,7 @@ from flagged_review.core import OUTPUTS, correctness, design, load_test_set
 
 
 def main():
+    OUTPUTS.mkdir(parents=True, exist_ok=True)
     rows = []
     for split in (1, 2, 3):
         test = load_test_set("mhs_all", split)

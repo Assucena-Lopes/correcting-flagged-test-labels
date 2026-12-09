@@ -56,6 +56,7 @@ def scenario(rng, n, name, a, b, rho_pos, rho_neg):
 
 
 def main():
+    OUTPUTS.mkdir(parents=True, exist_ok=True)
     rng = np.random.default_rng(1)
     rows, paths = [], []
     for s in SCENARIOS:

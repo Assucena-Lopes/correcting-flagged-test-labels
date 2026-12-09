@@ -6,6 +6,8 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from flagged_review.core import OUTPUTS, ROOT
 
+KEY = ["table", "row", "column", "printed"]
+
 
 def decimals(text):
     return len(text.split(".")[1]) if "." in text else 0
@@ -22,23 +24,32 @@ def computed_value(tables, table, row, column):
 
 def main():
     expected = pd.read_csv(ROOT / "paper_values.csv", dtype=str)
-    tables = pd.concat([pd.read_csv(f) for f in sorted((OUTPUTS / "tables").glob("*.csv")) if f.name != "all_tables.csv"])
+    known = pd.read_csv(ROOT / "known_differences.csv", dtype=str)
+    files = sorted(f for f in (OUTPUTS / "tables").glob("*.csv") if f.name != "all_tables.csv") if (OUTPUTS / "tables").exists() else []
+    tables = pd.concat([pd.read_csv(f) for f in files]) if files else pd.DataFrame(columns=["table", "row", "column", "value"])
     rows = []
     for _, e in expected.iterrows():
         if not (tables.table == e.table).any():
+            rows.append(dict(e, computed=float("nan"), status="not run"))
             continue
         value = computed_value(tables, e.table, e.row, e.column)
-        tolerance = 0.5 * 10 ** -decimals(e.printed) + 1e-9
-        rows.append(dict(table=e.table, row=e.row, column=e.column, printed=e.printed, computed=value,
-                         match=abs(value - float(e.printed)) <= tolerance))
+        ok = abs(value - float(e.printed)) <= 0.5 * 10 ** -decimals(e.printed) + 1e-9
+        is_known = ((known.table == e.table) & (known.row == e.row) & (known.column == e.column) & (known.printed == e.printed)).any()
+        rows.append(dict(e, computed=value, status="reproduced" if ok else "known difference" if is_known else "difference"))
     report = pd.DataFrame(rows)
     report.to_csv(OUTPUTS / "check_against_paper.csv", index=False)
-    print(report.groupby("table").match.agg(["sum", "count"]).to_string())
-    bad = report[~report.match]
-    if len(bad):
-        print("\nValues that differ from the manuscript at the printed precision:")
-        print(bad.to_string(index=False))
-    print(f"\n{int(report.match.sum())} of {len(report)} printed values reproduced")
+    run = report[report.status != "not run"]
+    print(run.groupby("table").status.value_counts().unstack(fill_value=0).to_string())
+    for status in ("known difference", "difference"):
+        part = report[report.status == status]
+        if len(part):
+            print(f"\n{status}s:")
+            print(part[KEY + ["computed"]].to_string(index=False))
+    counts = report.status.value_counts()
+    print(f"\n{len(run)} of {len(report)} printed values checked in this run: {counts.get('reproduced', 0)} reproduced, "
+          f"{counts.get('known difference', 0)} known differences (see README), {counts.get('difference', 0)} unexpected differences; "
+          f"{counts.get('not run', 0)} not checked because their scripts were not run")
+    sys.exit(1 if counts.get("difference", 0) else 0)
 
 
 if __name__ == "__main__":

@@ -42,8 +42,8 @@ table2_selective_review,"RMSE, selective review",coco_captions,0.210
 table2_selective_review,"RMSE, selective review",coco_instances,1.089
 table2_selective_review,"RMSE, selective review",llm_half,2.983
 table2_selective_review,"inverted pairs, no review",goemotions_half,28
-table2_selective_review,"inverted pairs, no review",mhs_any,18
-table2_selective_review,"inverted pairs, no review",mhs_all,43
+table2_selective_review,"inverted pairs, no review",mhs_any,17
+table2_selective_review,"inverted pairs, no review",mhs_all,42
 table2_selective_review,"inverted pairs, no review",coco_captions,22
 table2_selective_review,"inverted pairs, no review",coco_instances,31
 table2_selective_review,"inverted pairs, no review",llm_half,27
@@ -367,8 +367,8 @@ tableD8_by_model,above the reference,coco_captions,27
 tableD8_by_model,above the reference,coco_instances,27
 tableD8_by_model,above the reference,llm_half,7
 tableD8_by_model,"inverted pairs, no review",goemotions_half,28
-tableD8_by_model,"inverted pairs, no review",mhs_any,18
-tableD8_by_model,"inverted pairs, no review",mhs_all,43
+tableD8_by_model,"inverted pairs, no review",mhs_any,17
+tableD8_by_model,"inverted pairs, no review",mhs_all,42
 tableD8_by_model,"inverted pairs, no review",coco_captions,22
 tableD8_by_model,"inverted pairs, no review",coco_instances,31
 tableD8_by_model,"inverted pairs, no review",llm_half,27
@@ -710,7 +710,7 @@ tableC3_closed_forms,bias_disagreements_predicted,"asymmetric (0.3, 0.05)",0.031
 tableC3_closed_forms,bias_disagreements_predicted,"omission 40%, rare labels",0.0370
 tableC3_closed_forms,bias_disagreements_simulated,symmetric 10%,0.0181
 tableC3_closed_forms,bias_disagreements_simulated,"symmetric 5%, rare labels",0.0064
-tableC3_closed_forms,bias_disagreements_simulated,"asymmetric (0.3, 0.05)",0.0318
+tableC3_closed_forms,bias_disagreements_simulated,"asymmetric (0.3, 0.05)",0.0317
 tableC3_closed_forms,bias_disagreements_simulated,"omission 40%, rare labels",0.0369
 tableC3_closed_forms,crosses_zero_at,symmetric 10%,0.125
 tableC3_closed_forms,peak,symmetric 10%,0.0181
@@ -746,7 +746,7 @@ tableD14_pilot_size,"pilot 829: uniform draw, same total cost",mhs_any,0.084
 tableD14_pilot_size,pilot 200: pilot / budget,mhs_all,3.4
 tableD14_pilot_size,pilot 200: guided draw,mhs_all,0.197
 tableD14_pilot_size,"pilot 200: uniform draw, same total cost",mhs_all,0.228
-tableD14_pilot_size,pilot 500: pilot / budget,mhs_all,8.5
+tableD14_pilot_size,pilot 500: pilot / budget,mhs_all,8.4
 tableD14_pilot_size,pilot 500: guided draw,mhs_all,0.176
 tableD14_pilot_size,"pilot 500: uniform draw, same total cost",mhs_all,0.128
 tableD14_pilot_size,pilot 829: pilot / budget,mhs_all,14.0
@@ -892,3 +892,17 @@ tableD17_imagenet_procedures,draw_guided_by_public_score,ReImageNet,0.402
 tableD17_imagenet_procedures,draw_guided_by_public_score,agreement images,0.313
 tableD17_imagenet_procedures,"draw_guided_by_public_score, mean error",ReImageNet,0.004
 tableD17_imagenet_procedures,"draw_guided_by_public_score, mean error",agreement images,0.005
+tableD8_by_model,"inverted pairs, no review",total,167
+tableD8_by_model,"inverted pairs, after review",total,77
+tableD8_by_model,pairs compared,total,494
+tableD14_pilot_size,pilot 500: pilot / budget,mhs_any,8.4
+tableD14_pilot_size,pilot 500: guided draw,mhs_any,0.429
+tableD14_pilot_size,"pilot 500: uniform draw, same total cost",mhs_any,0.154
+tableD14_pilot_size,pilot 1000: pilot / budget,coco_captions,5.0
+tableD14_pilot_size,pilot 1000: guided draw,coco_captions,0.034
+tableD14_pilot_size,"pilot 1000: uniform draw, same total cost",coco_captions,0.027
+tableD14_pilot_size,pilot 1000: pilot / budget,coco_instances,5.0
+tableD14_pilot_size,pilot 1000: guided draw,coco_instances,0.055
+tableD14_pilot_size,"pilot 1000: uniform draw, same total cost",coco_instances,0.040
+tableD14_pilot_size,pilot 200: pilot / budget,min:all,1.0
+tableD14_pilot_size,pilot 200: pilot / budget,max:all,3.4
