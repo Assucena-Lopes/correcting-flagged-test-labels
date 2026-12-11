@@ -5,6 +5,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
 TEST_SETS = DATA / "test_sets"
+BINARY_TEST_SETS = DATA / "binary_test_sets"
 OUTPUTS = ROOT / "outputs"
 
 CONFIGS = (
@@ -38,7 +39,8 @@ def splits():
 
 
 def load_test_set(name, split):
-    z = np.load(TEST_SETS / f"{name}_split{split}.npz")
+    folder = BINARY_TEST_SETS if name in BINARY_CONFIG_NAMES else TEST_SETS
+    z = np.load(folder / f"{name}_split{split}.npz")
     observed = z["observed"].astype(int)
     q = z["posterior_q"]
     test = {
@@ -177,3 +179,16 @@ def pilot_instances_distinct(name):
     if name == "llm_half":
         return len(np.unique(np.concatenate([f["train"][f["pilot"]] for f in llm_folds()])))
     return pilot_instances(name)
+
+
+DATASET_SIZES["wiki"] = 115864
+BINARY_CONFIGS = (
+    ("mhs_hatespeech_half", (1, 2, 3)),
+    ("mhs_hatespeech_any", (1, 2, 3)),
+    ("mhs_hatespeech_all", (1, 2, 3)),
+    ("mhs_hatespeech_unsure_half", (1, 2, 3)),
+    ("wiki_attack_half", (1, 2, 3)),
+    ("wiki_attack_any", (1, 2, 3)),
+    ("wiki_attack_all", (1, 2, 3)),
+)
+BINARY_CONFIG_NAMES = tuple(name for name, _ in BINARY_CONFIGS)

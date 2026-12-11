@@ -17,6 +17,9 @@ ASSETS = {
     "embeddings.tar.gz": "52a147b80d2a87fcb49b4ae16a2049f8067f2133047e181513730d3848544764",
     "reversal_zone.tar.gz": "e41ddc2fa3c00205a543aa933f4eac19ea8042116362534afacec599e400ec2a",
     "public_test_sets.tar.gz": "abc09549ce9687c989e2ff9205e579b1b780fa1380e1a0c6071da349a77f0a80",
+    "binary_test_sets.tar.gz": "caaec9e713f4da9e89dc3d2fdcb8028e27470e281db8039edd579412fabb52b3",
+    "wiki_embeddings.tar.gz": "88ce5a7465053b50477bf41bb85dee7609df4bf8778d014db65e0cd2562e78db",
+    "independent_models.tar.gz": "16fce6a54d8f9ad11c36ab0ea33882933c748418b4dd05d0249079ecc6d711b8",
 }
 LABEL_ERRORS = "https://raw.githubusercontent.com/cleanlab/label-errors/main"
 REAL = "https://raw.githubusercontent.com/google-research/reassessed-imagenet/master"
@@ -43,6 +46,12 @@ for k, digest in enumerate(PYX, 1):
         f"https://github.com/cleanlab/label-errors/raw/main/cross_validated_predicted_probabilities/imagenet_val_set_pyx.part{k}_of_4.npy", digest)
 REIMAGENET = {"class_update_config.json": "eba57cc4ef6fbe5cb24262605db962b7206d3ca67b7796c63c516193877f5720",
               "reannotation.jsonl": "e25897e79ce5bf0e47a1593e702b75cba70b8409861f93e94af6f47f7d7f91ea"}
+WIKI = {  # Wikipedia Talk Labels: Personal Attacks (Wulczyn, Thain and Dixon, 2017), Figshare 4054689
+    "wiki_attacks/attack_annotated_comments.tsv": ("https://ndownloader.figshare.com/files/7554634",
+                                                   "35348ef473842424f78bee54e83125064eddfbc250ebe49b4258a462a2509126"),
+    "wiki_attacks/attack_annotations.tsv": ("https://ndownloader.figshare.com/files/7554637",
+                                            "eb97decf252083d359273fe358d7b212614ead2119310c10601fd575fb91b5cf"),
+}
 GOEMOTIONS = "https://storage.googleapis.com/gresearch/goemotions/data/full_dataset/goemotions_{}.csv"
 RAW = {
     "goemotions/goemotions_1.csv": (GOEMOTIONS.format(1), "cac049036bad5d68d1081f72b65f2cc51e4df82af05e3e22cfa747051cac1af3"),
@@ -79,11 +88,13 @@ def download(url, path, digest):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("what", nargs="+", choices=["test_sets", "pilot_posteriors", "embeddings", "public_test_sets", "reversal_zone", "raw", "raw_public", "reimagenet"])
+    parser.add_argument("what", nargs="+", choices=["test_sets", "pilot_posteriors", "embeddings", "public_test_sets", "reversal_zone",
+                                                    "binary_test_sets", "wiki_embeddings", "independent_models", "raw", "raw_public", "raw_wiki",
+                                                    "reimagenet"])
     args = parser.parse_args()
     for name in args.what:
-        if name == "raw_public":
-            for target, (url, digest) in PUBLIC.items():
+        if name in ("raw_public", "raw_wiki"):
+            for target, (url, digest) in (PUBLIC if name == "raw_public" else WIKI).items():
                 download(url, DATA / "raw" / target, digest)
             continue
         if name == "reimagenet":

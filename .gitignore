@@ -10,3 +10,7 @@ outputs/
 data/cifar10n/
 data/public_test_sets/
 data/reversal_zone/
+data/binary_test_sets/
+data/binary_test_sets_rebuilt/
+data/wiki_embeddings/
+data/independent_models/

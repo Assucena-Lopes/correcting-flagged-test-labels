@@ -885,7 +885,7 @@ tableD17_imagenet_procedures,review of the candidates,agreement images,0.290
 tableD17_imagenet_procedures,selective_review_by_public_score,ReImageNet,1.006
 tableD17_imagenet_procedures,selective_review_by_public_score,agreement images,0.740
 tableD17_imagenet_procedures,random_review_simple_accuracy,ReImageNet,0.292
-tableD17_imagenet_procedures,random_review_simple_accuracy,agreement images,1.575
+tableD17_imagenet_procedures,random_review_simple_accuracy,agreement images,1.574
 tableD17_imagenet_procedures,uniform_draw,ReImageNet,0.439
 tableD17_imagenet_procedures,uniform_draw,agreement images,0.410
 tableD17_imagenet_procedures,draw_guided_by_public_score,ReImageNet,0.402
@@ -1016,3 +1016,173 @@ tableD10_other_annotator,another annotator - features only: ci_high,dices_expert
 tableD10_other_annotator,same annotator - another annotator: estimate,dices_experts_other_annotator,-0.0396
 tableD10_other_annotator,same annotator - another annotator: ci_low,dices_experts_other_annotator,-0.0449
 tableD10_other_annotator,same annotator - another annotator: ci_high,dices_experts_other_annotator,-0.0340
+tableD20_binary,test comments,mhs_hatespeech_half,1184
+tableD20_binary,test comments,wiki_attack_half,23173
+tableD20_binary,label errors (%),mhs_hatespeech_half,18.4
+tableD20_binary,label errors (%),mhs_hatespeech_any,24.7
+tableD20_binary,label errors (%),mhs_hatespeech_all,20.5
+tableD20_binary,label errors (%),wiki_attack_half,11.3
+tableD20_binary,label errors (%),wiki_attack_any,35.4
+tableD20_binary,label errors (%),wiki_attack_all,14.6
+tableD20_binary,"prevalence, observed (%)",mhs_hatespeech_half,27.5
+tableD20_binary,"prevalence, observed (%)",mhs_hatespeech_any,27.5
+tableD20_binary,"prevalence, observed (%)",mhs_hatespeech_all,27.5
+tableD20_binary,"prevalence, observed (%)",wiki_attack_half,17.0
+tableD20_binary,"prevalence, observed (%)",wiki_attack_any,17.0
+tableD20_binary,"prevalence, observed (%)",wiki_attack_all,17.0
+tableD20_binary,"prevalence, reference (%)",mhs_hatespeech_half,25.4
+tableD20_binary,"prevalence, reference (%)",mhs_hatespeech_any,43.8
+tableD20_binary,"prevalence, reference (%)",mhs_hatespeech_all,11.7
+tableD20_binary,"prevalence, reference (%)",wiki_attack_half,13.0
+tableD20_binary,"prevalence, reference (%)",wiki_attack_any,48.8
+tableD20_binary,"prevalence, reference (%)",wiki_attack_all,2.8
+tableD20_binary,"deviation, no review",mhs_hatespeech_half,-3.03
+tableD20_binary,"deviation, no review",mhs_hatespeech_any,7.54
+tableD20_binary,"deviation, no review",mhs_hatespeech_all,-7.42
+tableD20_binary,"deviation, no review",wiki_attack_half,-5.46
+tableD20_binary,"deviation, no review",wiki_attack_any,22.85
+tableD20_binary,"deviation, no review",wiki_attack_all,-5.96
+tableD20_binary,"deviation, 5%",mhs_hatespeech_half,0.55
+tableD20_binary,"deviation, 5%",mhs_hatespeech_any,9.54
+tableD20_binary,"deviation, 5%",mhs_hatespeech_all,-3.33
+tableD20_binary,"deviation, 5%",wiki_attack_half,-0.97
+tableD20_binary,"deviation, 5%",wiki_attack_any,24.59
+tableD20_binary,"deviation, 5%",wiki_attack_all,-1.32
+tableD20_binary,"deviation, 20%",mhs_hatespeech_half,5.53
+tableD20_binary,"deviation, 20%",mhs_hatespeech_any,12.93
+tableD20_binary,"deviation, 20%",mhs_hatespeech_all,3.13
+tableD20_binary,"deviation, 20%",wiki_attack_half,1.15
+tableD20_binary,"deviation, 20%",wiki_attack_any,23.03
+tableD20_binary,"deviation, 20%",wiki_attack_all,2.05
+tableD20_binary,"RMSE with 5%, selective review",mhs_hatespeech_half,0.94
+tableD20_binary,"RMSE with 5%, selective review",mhs_hatespeech_any,10.78
+tableD20_binary,"RMSE with 5%, selective review",mhs_hatespeech_all,6.03
+tableD20_binary,"RMSE with 5%, selective review",wiki_attack_half,1.00
+tableD20_binary,"RMSE with 5%, selective review",wiki_attack_any,27.39
+tableD20_binary,"RMSE with 5%, selective review",wiki_attack_all,3.21
+tableD20_binary,"RMSE with 5%, uniform draw",mhs_hatespeech_half,5.42
+tableD20_binary,"RMSE with 5%, uniform draw",mhs_hatespeech_any,6.29
+tableD20_binary,"RMSE with 5%, uniform draw",mhs_hatespeech_all,5.73
+tableD20_binary,"RMSE with 5%, uniform draw",wiki_attack_half,0.96
+tableD20_binary,"RMSE with 5%, uniform draw",wiki_attack_any,1.70
+tableD20_binary,"RMSE with 5%, uniform draw",wiki_attack_all,1.09
+tableD20_binary,budgets in which the uniform draw has a smaller RMSE,mhs_hatespeech_half,1
+tableD20_binary,budgets in which the uniform draw has a smaller RMSE,mhs_hatespeech_any,3
+tableD20_binary,budgets in which the uniform draw has a smaller RMSE,mhs_hatespeech_all,3
+tableD20_binary,budgets in which the uniform draw has a smaller RMSE,wiki_attack_half,5
+tableD20_binary,budgets in which the uniform draw has a smaller RMSE,wiki_attack_any,5
+tableD20_binary,budgets in which the uniform draw has a smaller RMSE,wiki_attack_all,5
+appendixD_binary,comments,mhs_hatespeech_half,5920
+appendixD_binary,comments,wiki_attack_half,115864
+appendixD_binary,training comments,wiki_attack_half,81105
+appendixD_binary,pilot comments,wiki_attack_half,2000
+appendixD_binary,reviews with 5%,mhs_hatespeech_half,59
+appendixD_binary,reviews with 5%,wiki_attack_half,1159
+appendixD_binary,"first 1%, label errors corrected against the models",mhs_hatespeech_half,11
+appendixD_binary,"first 1%, label errors corrected against the models",wiki_attack_half,228
+appendixD_binary,deviation rises with 5% (configurations),count,6
+appendixD_binary,deviation positive after 5% (configurations),count,3
+appendixD_binary,deviation positive after 20% (configurations),count,6
+appendixD_binary,RMSE with the threshold 0.5 decreases with 5% (configurations),count,4
+appendixD_binary,"per-label threshold, deviation positive after 5% (configurations)",count,5
+appendixD_binary,"per-label threshold, deviation after 5%",min:all,-0.34
+appendixD_binary,"per-label threshold, deviation after 5%",max:all,21.32
+appendixD_binary,"per-label threshold, RMSE increases with 5% (configurations)",count,4
+appendixD_binary,"unsure as positive, deviation, no review",mhs_hatespeech_unsure_half,-3.03
+appendixD_binary,"unsure as positive, deviation, 5%",mhs_hatespeech_unsure_half,0.56
+appendixD_binary,panel mean accuracy against the reference (%),mhs_hatespeech_half,81.9
+appendixD_binary,panel mean accuracy against the reference (%),wiki_attack_half,93.3
+appendixD_binary,accuracy of the classifier that never predicts a positive (%),mhs_hatespeech_half,74.6
+appendixD_binary,accuracy of the classifier that never predicts a positive (%),wiki_attack_half,87.0
+appendixD_binary,panel mean sensitivity,mhs_hatespeech_half,0.48
+appendixD_binary,panel mean sensitivity,wiki_attack_half,0.61
+appendixD_binary,"budgets in which the uniform draw has a smaller RMSE, three references",wiki,15
+appendixD_binary,"budgets in which the uniform draw has a smaller RMSE, three references",mhs,7
+appendixD_binary,coverage of the uniform draw with 5% (%),wiki_attack_half,95.0
+appendixD_binary,label errors in the sample of the uniform draw with 5%,wiki_attack_half,131
+appendixD_binary,"RMSE with 5%, guided draw",wiki_attack_half,0.44
+appendixD_binary,coverage of the uniform draw with 5% (%),"min:mhs_hatespeech_half,mhs_hatespeech_any,mhs_hatespeech_all",94.6
+appendixD_binary,coverage of the uniform draw with 5% (%),"max:mhs_hatespeech_half,mhs_hatespeech_any,mhs_hatespeech_all",94.9
+appendixD_binary,label errors in the sample of the uniform draw with 5%,"min:mhs_hatespeech_half,mhs_hatespeech_any,mhs_hatespeech_all",11
+appendixD_binary,label errors in the sample of the uniform draw with 5%,"max:mhs_hatespeech_half,mhs_hatespeech_any,mhs_hatespeech_all",15
+appendixD_binary,coverage of the uniform draw with 1% (%),"min:mhs_hatespeech_half,mhs_hatespeech_any,mhs_hatespeech_all",87
+appendixD_binary,coverage of the uniform draw with 1% (%),"max:mhs_hatespeech_half,mhs_hatespeech_any,mhs_hatespeech_all",90
+tableD21_independent,panel: sensitivity,goemotions_half,0.04
+tableD21_independent,"panel: deviation, no review",goemotions_half,-1.55
+tableD21_independent,"panel: deviation, 5%",goemotions_half,1.69
+tableD21_independent,"panel: interval with 5%, low",goemotions_half,1.59
+tableD21_independent,"panel: interval with 5%, high",goemotions_half,1.79
+tableD21_independent,panel: errors that remain in favor,goemotions_half,293
+tableD21_independent,panel: errors that remain against,goemotions_half,2
+tableD21_independent,qwen: sensitivity,goemotions_half,0.58
+tableD21_independent,"qwen: deviation, no review",goemotions_half,-1.17
+tableD21_independent,"qwen: deviation, 5%",goemotions_half,-0.02
+tableD21_independent,"qwen: interval with 5%, low",goemotions_half,-0.14
+tableD21_independent,"qwen: interval with 5%, high",goemotions_half,0.09
+tableD21_independent,qwen: errors that remain in favor,goemotions_half,145
+tableD21_independent,qwen: errors that remain against,goemotions_half,149
+tableD21_independent,llama: sensitivity,goemotions_half,0.50
+tableD21_independent,"llama: deviation, no review",goemotions_half,-1.38
+tableD21_independent,"llama: deviation, 5%",goemotions_half,0.27
+tableD21_independent,"llama: interval with 5%, low",goemotions_half,0.15
+tableD21_independent,"llama: interval with 5%, high",goemotions_half,0.38
+tableD21_independent,llama: errors that remain in favor,goemotions_half,171
+tableD21_independent,llama: errors that remain against,goemotions_half,124
+tableD21_independent,panel: sensitivity,coco_captions,0.43
+tableD21_independent,"panel: deviation, no review",coco_captions,0.51
+tableD21_independent,"panel: deviation, 5%",coco_captions,0.21
+tableD21_independent,"panel: interval with 5%, low",coco_captions,0.20
+tableD21_independent,"panel: interval with 5%, high",coco_captions,0.22
+tableD21_independent,panel: errors that remain in favor,coco_captions,673
+tableD21_independent,panel: errors that remain against,coco_captions,0
+tableD21_independent,clip_zs: sensitivity,coco_captions,0.50
+tableD21_independent,"clip_zs: deviation, no review",coco_captions,0.32
+tableD21_independent,"clip_zs: deviation, 5%",coco_captions,0.17
+tableD21_independent,"clip_zs: interval with 5%, low",coco_captions,0.16
+tableD21_independent,"clip_zs: interval with 5%, high",coco_captions,0.17
+tableD21_independent,clip_zs: errors that remain in favor,coco_captions,601
+tableD21_independent,clip_zs: errors that remain against,coco_captions,72
+tableD21_independent,panel: sensitivity,coco_instances,0.31
+tableD21_independent,"panel: deviation, no review",coco_instances,1.58
+tableD21_independent,"panel: deviation, 5%",coco_instances,1.08
+tableD21_independent,"panel: interval with 5%, low",coco_instances,1.05
+tableD21_independent,"panel: interval with 5%, high",coco_instances,1.11
+tableD21_independent,panel: errors that remain in favor,coco_instances,3529
+tableD21_independent,panel: errors that remain against,coco_instances,65
+tableD21_independent,clip_zs: sensitivity,coco_instances,0.35
+tableD21_independent,"clip_zs: deviation, no review",coco_instances,1.45
+tableD21_independent,"clip_zs: deviation, 5%",coco_instances,1.07
+tableD21_independent,"clip_zs: interval with 5%, low",coco_instances,1.04
+tableD21_independent,"clip_zs: interval with 5%, high",coco_instances,1.10
+tableD21_independent,clip_zs: errors that remain in favor,coco_instances,3516
+tableD21_independent,clip_zs: errors that remain against,coco_instances,78
+appendixD_independent,test items per split,goemotions_half,615
+appendixD_independent,label errors that remain after 5%,goemotions_half,295
+appendixD_independent,qwen: predicted positives (%),goemotions_half,10.6
+appendixD_independent,llama: predicted positives (%),goemotions_half,8.0
+appendixD_independent,panel: predicted positives (%),goemotions_half,0.2
+appendixD_independent,qwen: precision,goemotions_half,0.15
+appendixD_independent,llama: precision,goemotions_half,0.17
+appendixD_independent,reference prevalence (%),goemotions_half,2.8
+appendixD_independent,"panel: deviation with 5%, self_confidence_other_representation",goemotions_half,1.68
+appendixD_independent,"panel: deviation with 5%, self_confidence_other_representation",coco_captions,0.19
+appendixD_independent,"panel: deviation with 5%, self_confidence_other_representation",coco_instances,1.06
+appendixD_independent,"panel: deviation with 5%, mean_rank",goemotions_half,1.70
+appendixD_independent,"panel: deviation with 5%, mean_rank",coco_captions,0.26
+appendixD_independent,"panel: deviation with 5%, mean_rank",coco_instances,1.13
+appendixD_independent,"panel: deviation with 5%, confident_learning_per_class",goemotions_half,-1.60
+appendixD_independent,"panel: deviation with 5%, confident_learning_per_class",coco_captions,0.19
+appendixD_independent,"panel: deviation with 5%, confident_learning_per_class",coco_instances,1.00
+appendixD_independent,"qwen: deviation with 5%, confident_learning_per_class",goemotions_half,-0.75
+appendixD_independent,"llama: deviation with 5%, confident_learning_per_class",goemotions_half,-0.92
+appendixD_independent,"label errors corrected with 5%, confident_learning_per_class",goemotions_half,255
+appendixD_independent,"label errors corrected with 5%, self_confidence",goemotions_half,648
+appendixD_independent,reviews with 5%,goemotions_half,862
+appendixD_independent,"panel: F1 micro deviation, no review",goemotions_half,-2.83
+appendixD_independent,"panel: F1 micro deviation, 5%",goemotions_half,6.09
+appendixD_independent,"qwen: F1 micro deviation, no review",goemotions_half,-0.16
+appendixD_independent,"qwen: F1 micro deviation, 5%",goemotions_half,-11.32
+appendixD_independent,"llama: F1 micro deviation, no review",goemotions_half,-2.03
+appendixD_independent,"llama: F1 micro deviation, 5%",goemotions_half,-11.01
+appendixD_independent,independent models: after_low,goemotions_half,0.02
+appendixD_independent,independent models: after_high,goemotions_half,0.22

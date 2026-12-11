@@ -19,7 +19,7 @@ python scripts/check_goemotions.py
 
 The last command prints the result that opens the paper: in GoEmotions, at the decision threshold 0.5 and with the same predictions, the mean deviation of the measured accuracy from the reference accuracy goes from -1.40 percentage points without review to +1.74 points after the 5% most suspicious pairs by self-confidence are reviewed.
 
-`./reproduce.sh` regenerates every table and figure of the main text and most appendix tables from the saved predictions, and compares them with the values printed in the manuscript. The comparison reports how many values it checked, how many were reproduced, how many are known differences and how many were not checked because their scripts were not part of the run (the raw-data analyses and the public test sets of Section 5.3 need the commands of the sections below); it exits with an error if any other difference appears. It took about 13 minutes on an 8-core laptop, most of it in the coverage simulation.
+`./reproduce.sh` regenerates every table and figure of the main text and most appendix tables from the saved predictions, and compares them with the values printed in the manuscript. The comparison reports how many values it checked, how many were reproduced, how many are known differences and how many were not checked because their scripts were not part of the run (the raw-data analyses and the public test sets of Section 5.3 need the commands of the sections below); it exits with an error if any other difference appears. It took about 30 minutes on an 8-core laptop, most of it in the coverage simulation and in the analysis of the models independent of the panel (Section 5.1 and Table D21).
 
 ## Three levels of reproduction
 
@@ -42,13 +42,17 @@ Level A uses the predictions that produced the reported results. Level B rebuild
 | `embeddings` | frozen sentence embeddings of GoEmotions (texts with four or more annotators, and separately those with five) and MHS, and CLIP image embeddings of the 20000 COCO images | release asset of this repository |
 | `public_test_sets` | Section 5.3: test-set probabilities of the seven CIFAR-10N models per annotator draw, with the calibrated posterior; predictions of the 33 CIFAR-10 models and of the 30 ImageNet models | release asset of this repository |
 | `reversal_zone` | Appendix C and D: per repetition, observed and reference labels, clean posterior, noisy posterior and noise rates of CIFAR-10N, DICES, GoEmotions, MHS and COCO, and the self-confidence scores that read the text, the other labels of the same annotator or those of another annotator | release asset of this repository |
+| `binary_test_sets` | Appendix D, binary labels: the same content as `test_sets` for the hate speech item of MHS and the personal attack label of Wikipedia Talk Labels | release asset of this repository |
+| `wiki_embeddings` | Appendix D, binary labels: frozen sentence embeddings of the 115864 Wikipedia comments (level B) | release asset of this repository |
+| `independent_models` | Section 5.1 and Table D21: per configuration and split, the inputs of the models and detectors independent of the panel that the test sets do not hold: the kDN score of the test pairs, the out-of-fold probabilities and observed labels of the training set (thresholds of confident learning), the probabilities of a logistic regression on `nomic-embed-text` embeddings (GoEmotions), the zero-shot CLIP ViT-L/14 scores of the test images (COCO) and the ids of the GoEmotions test texts | release asset of this repository |
 | `raw` | GoEmotions, Measuring Hate Speech, COCO 2017 annotations, the COCO caption synonym list and DICES | official sources, checked by SHA-256 |
 | `raw_public` | Section 5.3: original labels, candidates and out-of-sample probabilities of Northcutt et al. (2021) for CIFAR-10 and ImageNet, CIFAR-10H counts, ReaL labels and ReaL rater answers | official sources, checked by SHA-256 |
+| `raw_wiki` | Appendix D, binary labels: comments and annotations of Wikipedia Talk Labels: Personal Attacks (Figshare 4054689) | official source, checked by SHA-256 |
 | `reimagenet` | Section 5.3: ReImageNet re-annotation, revision `b276020` of `vrg-prague/ReImageNet` | Hugging Face; requires `hf auth login` with an account that accepted the dataset terms |
 
 Every download is checked against the SHA-256 recorded in `scripts/fetch_data.py`. The raw files delivered by the official sources were byte-identical to those used in the experiments when this release was prepared.
 
-`data/annotations/` holds the language-model annotations of 3000 GoEmotions texts: `goemotions_qwen3_8b.jsonl` (the LLM configuration) and `goemotions_llama31_8b.jsonl` (used in the appendix analysis of the imitation trap). Each line has the text id, the 28 binary labels, the logit difference between the tokens 1 and 0 for each emotion and the greedy token. The texts themselves are not included; they come from GoEmotions.
+`data/annotations/` holds the language-model annotations of 3000 GoEmotions texts: `goemotions_qwen3_8b.jsonl` (the LLM configuration) and `goemotions_llama31_8b.jsonl`; in Section 5.1 and Table D21 the labels of both models are evaluated as predictions. Each line has the text id, the 28 binary labels, the logit difference between the tokens 1 and 0 for each emotion and the greedy token. The texts themselves are not included; they come from GoEmotions.
 
 ### The six configurations
 
@@ -64,6 +68,16 @@ Every download is checked against the SHA-256 recorded in `scripts/fetch_data.py
 GoEmotions uses the 19306 texts with four or more annotators; MHS uses the comments with four to six annotators and the seven target groups plus the subgroups with prevalence of 2% or more; COCO uses 20000 images of `train2017` with five captions, drawn with seed 0. Each configuration has three splits (20% test, 10% validation, unused, 70% training), each with its own draw of the annotator or caption; the LLM configuration has five folds, pooled as split 0. The pilot is a reviewed sample of the training set: min(2000, 20% of the training set) instances, that is, 2000 in GoEmotions and COCO and 829 in MHS, and 500 texts per fold in the LLM configuration.
 
 The panel has nine models: logistic regressions with C = 0.01, 0.1, 1 and 10 (M1 to M4), 25 nearest neighbours (M5), a multilayer perceptron (M6), a logistic regression trained on the reference labels (M7), a logistic regression on 64 principal components (M8) and, in COCO only, a logistic regression on CLIP ViT-L/14 (M9). All models except M7 are trained on the observed labels. The decision threshold is 0.5; the per-label threshold of the sensitivity analysis makes the predicted positives of each label equal to its observed proportion in the training set.
+
+### Binary labels (Appendix D, Table D20)
+
+| Configuration | Observed label | Reference | Test instances |
+|---|---|---|---|
+| `mhs_hatespeech_half`, `_any`, `_all` | hate speech item of one annotator, drawn per comment ("yes" positive; "no" and "unsure" negative) | half or more, at least one or all of the other annotators | 1184 |
+| `mhs_hatespeech_unsure_half` | as above, with "unsure" also positive (sensitivity analysis) | half or more of the other annotators | 1184 |
+| `wiki_attack_half`, `_any`, `_all` | personal attack label of one annotator, drawn per comment | half or more, at least one or all of the other annotators | 23173 |
+
+MHS uses the same 5920 comments, annotator draws and sentence embeddings as `mhs_any` and `mhs_all`; Wikipedia uses the 115864 comments of Wulczyn, Thain and Dixon (2017), with a median of 10 annotators, and the same sentence encoder. Each has three splits (20% test, 10% validation, 70% training) and a pilot of min(2000, 20% of the training set) comments; the panel, the detectors, the budgets and the audit procedures are those of the six configurations.
 
 ## Protocol details that the code preserves
 
@@ -106,6 +120,8 @@ All commands run from the repository root. Level A inputs are `data/test_sets` (
 | Table D15 (draw by instance) | `python scripts/audit_designs.py` | `outputs/design_risk.csv.gz` | `tableD15_instance_designs` | TS |
 | Section 5.3 and Appendix D, networks trained from scratch on CIFAR-10N | `python scripts/cifar10n_networks.py` | `outputs/cifar10n/` | `section53_cifar10n` | `public_test_sets` |
 | Section 5.3 and Appendix D, CIFAR-10 public test set | `python scripts/cifar10_public_test_set.py` | `outputs/public_test_sets/cifar10_*.csv` | `section53_cifar10` | `public_test_sets`, `raw_public` |
+| Section 5.1, which models selective review favors, Table D21 and Appendix D, models and detectors independent of the panel | `python scripts/independent_models.py` | `outputs/independent_models/` | `tableD21_independent`, `appendixD_independent` | TS, `independent_models`, `data/annotations` |
+| Table D20 and Appendix D, binary labels | `python scripts/binary_experiments.py` | `outputs/binary/` | `tableD20_binary`, `appendixD_binary` | `binary_test_sets` |
 | Section 5.3, Table D16 and Table D17, ImageNet | `python scripts/imagenet_public_test_set.py` | `outputs/public_test_sets/imagenet_*.csv` | `section53_imagenet`, `tableD17_imagenet_procedures` | `public_test_sets`, `raw_public`, `reimagenet` |
 
 Table and figure numbers follow the submitted PDF. `python scripts/check_against_paper.py` compares every table file with the values printed in the manuscript (`paper_values.csv`, transcribed from the final manuscript) at the printed precision and writes `outputs/check_against_paper.csv`.
@@ -136,6 +152,15 @@ python scripts/reversal_zone.py
 python scripts/make_tables.py && python scripts/check_against_paper.py
 ```
 
+### Binary labels from the embeddings (level B)
+
+```bash
+python scripts/fetch_data.py raw raw_wiki embeddings wiki_embeddings binary_test_sets
+python scripts/build_binary_test_sets.py
+```
+
+`build_binary_test_sets.py` writes `data/binary_test_sets_rebuilt/` and prints the largest difference between each rebuilt test set and the saved one.
+
 ### Rebuilding the saved predictions (level B)
 
 ```bash
@@ -157,7 +182,7 @@ python scripts/annotate_with_llm.py --model qwen3:8b --output data/annotations/r
 
 ## Verification status
 
-The release was validated in a clean clone with the commands above. Of the 1017 values printed in the manuscript that the scripts cover, 1016 are reproduced at the printed precision; the remaining one is a rounding error of the manuscript, explained in the next section.
+The release was validated in a clean clone with the commands above. Of the 1187 values printed in the manuscript that the scripts cover, all 1187 are reproduced at the printed precision.
 
 | Item | Status |
 |---|---|
@@ -171,15 +196,13 @@ The release was validated in a clean clone with the commands above. Of the 1017 
 | Section 5.3: CIFAR-10N (evaluation with the seven models), CIFAR-10 and ImageNet, Tables D16 and D17 | regenerated from the saved predictions of the networks (level A); identical to the outputs of the original run, up to 1e-14, except a float32 sum of 3.6e-6 errors in one bootstrap count whose interval is unchanged. Training the CIFAR-10N networks and running the pretrained CIFAR-10 and ImageNet models are not part of this release |
 | Tables C4 and D10 | regenerated from the saved per-repetition posteriors and scores of the original run (level A); identical to the original outputs. Computing these inputs from the embeddings is not part of this release |
 | Third-party label files of Section 5.3 (Northcutt et al., CIFAR-10H, ReaL, ReImageNet) | downloaded from the official sources; byte-identical to those used |
+| Table D20 and the binary-label paragraph of Appendix D | regenerated from the saved predictions (level A); identical to the outputs of the original run. The 21 binary test sets rebuilt from the embeddings and labels (level B) are bit-identical to the saved ones |
+| Section 5.1 and Table D21 (models and detectors independent of the panel) | regenerated from the saved test sets, the `independent_models` inputs and the released annotations (level A); identical to the outputs of the original run. The `independent_models` inputs are those of the original run; computing them from the embeddings (the `nomic-embed-text` encoder in Ollama, the CLIP text encoder and the kDN score) is not part of this release |
 | Language-model annotations | re-annotated the first 3 texts with Ollama 0.34.2 and `qwen3:8b` (digest `500a1f067a9f`, Q4_K_M): the labels of 2 texts were reproduced, and one label of the third changed; the logits differ. The released annotations are those used in the paper |
 
 ### Differences from the manuscript
 
-`paper_values.csv` holds the values printed in the submitted manuscript, and `known_differences.csv` the ones that differ from the outputs for a known reason:
-
-1. **Table D17 and the text of Appendix D, random review with the simple accuracy on the ImageNet agreement images: the output is 1.574, the manuscript prints 1.575.** The value is 1.574471; the manuscript rounded it to 1.5745 and then again.
-
-In Table D14 of the manuscript, the row of the LLM pilot that was run (2500 texts) is printed twice; its values agree with the outputs.
+`paper_values.csv` holds the values printed in the submitted manuscript, and `known_differences.csv` the ones that differ from the outputs for a known reason. It is empty in this version. An earlier version of the manuscript printed 1.575 for the random review with the simple accuracy on the ImageNet agreement images (Table D17), a double rounding of 1.574471; the manuscript now prints 1.574.
 
 No parameter was changed to make values agree, and no number was copied from the manuscript into the outputs. `paper_values.csv` is used only by the comparison script.
 
@@ -194,6 +217,7 @@ These analyses are in the paper but their code is not yet part of this release. 
 | Appendix D, the other labels of the same annotator: losses of AUC of 0.093, 0.099, 0.040 and 0.005 with the reference of each dataset, and the values on the benchmark | the real-noise evaluation of the self-confidence that also reads the other labels (a different pipeline from the reversal zone); analysis code not yet ported |
 | Appendix D, the language model as annotator (imitation trap) | Qwen3-8B and Llama 3.1 annotations (included in `data/annotations`); analysis code not yet ported |
 | Figure D2 and Appendix D, ceiling and reversal zone on the benchmark with exact strata | the semi-synthetic multi-label benchmark; analysis code not yet ported |
+| Appendix D, binary labels on DICES (deviation from +14.05 to +17.26 points with 5%; coverage of 76% with 3 or 4 reviews) | analysis code not ported; the raw DICES file is downloaded by `raw` |
 | Table D5 (scoreboard) | summarizes results of the paper, including the items above |
 
 ## Repository layout
@@ -201,6 +225,7 @@ These analyses are in the paper but their code is not yet part of this release. 
 ```
 flagged_review/core.py     configurations, loading of the saved predictions, decisions, review orders, sampling design
 flagged_review/build.py    data loading, references, splits, model panel and calibrated detector (level B)
+flagged_review/binary.py   loading and splits of the binary-label configurations of Appendix D (level B)
 scripts/                   one script per analysis, listed in the map above
 data/annotations/          language-model annotations
 paper_values.csv           values printed in the manuscript, for the comparison script
@@ -215,9 +240,11 @@ The code in this repository is released under the MIT License (`LICENSE`). The d
 - **Measuring Hate Speech** (Sachdeva et al., 2022), CC BY 4.0, from `ucberkeley-dlab/measuring-hate-speech` on Hugging Face.
 - **COCO 2017** annotations (Lin et al., 2014), CC BY 4.0; the images remain under the Flickr terms of their owners and are not distributed. The released embeddings are computed from them.
 - **COCO caption synonyms** from the repository of Rohrbach et al. (2018), "Object Hallucination in Image Captioning" (`LisaAnne/Hallucination`); the file is downloaded from its source and is not redistributed here.
+- **Wikipedia Talk Labels: Personal Attacks** (Wulczyn, Thain and Dixon, 2017), Figshare 4054689, CC0 according to the Wikimedia data release page (Research:Detox/Data_Release; the Figshare record has no license field). The comments are downloaded from the source and are not redistributed; the released embeddings and binary test sets are derived from them.
 - **DICES** (Aroyo et al., 2023), from `google-research-datasets/dices-dataset`, CC BY 4.0.
 - **Qwen3-8B** (Qwen Team, 2025), Apache License 2.0, run as `qwen3:8b` in Ollama. **Llama 3.1 8B** (Meta), Llama 3.1 Community License, run as `llama3.1:8b` in Ollama; built with Llama.
 - **Section 5.3**: CIFAR-10N labels (Wei et al., 2022), CC BY-NC 4.0, included in the test-set probabilities of `public_test_sets`; CIFAR-10H (Peterson et al., 2019), CC BY-NC-SA 4.0, and the label-error files of Northcutt et al. (2021), Apache License 2.0, both downloaded from their sources; ReaL (Beyer et al., 2020), Apache License 2.0, downloaded from its source; ReImageNet (Volkov et al., 2026), CC BY 4.0 under access terms that restrict it to research use, require citing the paper and forbid redistributing the dataset or its annotations without permission of its authors; it is downloaded from Hugging Face after accepting these terms and is not redistributed here. The ImageNet and CIFAR-10 images are not used by the scripts and are not distributed; the predictions of the pretrained models are.
+- **`nomic-embed-text`** (Nomic AI, Apache License 2.0), run in Ollama; only the probabilities of a logistic regression on its embeddings are released.
 - **Encoders**: `sentence-transformers/paraphrase-multilingual-mpnet-base-v2` (Reimers and Gurevych, 2020, Apache License 2.0), `laion/CLIP-ViT-B-32-laion2B-s34B-b79K` (MIT) and `openai/clip-vit-large-patch14` (MIT).
 
 ## Citation

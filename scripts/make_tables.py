@@ -538,6 +538,101 @@ def main():
                p5.assign(v=p5.ci_high < 0).groupby("config").v.mean())
         out.append(tq.write())
 
+    binary_file = OUTPUTS / "binary" / "summary.csv"
+    if binary_file.exists():
+        bs = pd.read_csv(binary_file).set_index("config")
+        six = bs.loc[[c for c in bs.index if "unsure" not in c]]
+        tb = Table("tableD20_binary")
+        for row, col in (("test comments", "test_comments"), ("label errors (%)", "label_error_rate"),
+                         ("prevalence, observed (%)", "prevalence_observed"), ("prevalence, reference (%)", "prevalence_reference"),
+                         ("deviation, no review", "deviation_self_confidence_0%"), ("deviation, 5%", "deviation_self_confidence_5%"),
+                         ("deviation, 20%", "deviation_self_confidence_20%"), ("RMSE with 5%, selective review", "rmse_self_confidence_5%"),
+                         ("RMSE with 5%, uniform draw", "rmse_uniform_draw_5%"),
+                         ("budgets in which the uniform draw has a smaller RMSE", "budgets_uniform_smaller")):
+            tb.add(row, six[col])
+        out.append(tb.write())
+        ta = Table("appendixD_binary")
+        for row, col in (("comments", "comments"), ("training comments", "training_comments"), ("pilot comments", "pilot_comments"),
+                         ("reviews with 5%", "reviews_5"),
+                         ("first 1%, label errors corrected against the models", "first_1_corrected_against"),
+                         ("first 1%, label errors corrected in favor of the models", "first_1_corrected_in_favor"),
+                         ("per-label threshold, deviation after 5%", "per_label_deviation_5%"),
+                         ("panel mean accuracy against the reference (%)", "panel_accuracy_mean"),
+                         ("accuracy of the classifier that never predicts a positive (%)", "never_positive_accuracy"),
+                         ("panel mean sensitivity", "sensitivity_mean"), ("RMSE with 5%, guided draw", "rmse_guided_draw_5%"),
+                         ("coverage of the uniform draw with 5% (%)", "coverage_uniform_draw_5%"),
+                         ("label errors in the sample of the uniform draw with 5%", "errors_found_uniform_5%"),
+                         ("coverage of the uniform draw with 1% (%)", "coverage_uniform_draw_1%")):
+            ta.add(row, six[col])
+        counts = {"deviation rises with 5%": (six["deviation_self_confidence_5%"] > six["deviation_self_confidence_0%"]).sum(),
+                  "deviation positive after 5%": (six["deviation_self_confidence_5%"] > 0).sum(),
+                  "deviation positive after 20%": (six["deviation_self_confidence_20%"] > 0).sum(),
+                  "RMSE with the threshold 0.5 decreases with 5%": (six["rmse_self_confidence_5%"] < six["rmse_self_confidence_0%"]).sum(),
+                  "per-label threshold, deviation positive after 5%": (six["per_label_deviation_5%"] > 0).sum(),
+                  "per-label threshold, RMSE increases with 5%": (six["per_label_rmse_5%"] > six["per_label_rmse_0%"]).sum()}
+        for row, v in counts.items():
+            ta.rows.append(dict(table=ta.name, row=f"{row} (configurations)", column="count", value=float(v)))
+        for corpus in ("mhs", "wiki"):
+            ta.rows.append(dict(table=ta.name, row="budgets in which the uniform draw has a smaller RMSE, three references", column=corpus,
+                                value=float(six[six.index.str.startswith(corpus)].budgets_uniform_smaller.sum())))
+        unsure = bs.loc["mhs_hatespeech_unsure_half"]
+        for row, col in (("unsure as positive, deviation, no review", "deviation_self_confidence_0%"),
+                         ("unsure as positive, deviation, 5%", "deviation_self_confidence_5%")):
+            ta.rows.append(dict(table=ta.name, row=row, column="mhs_hatespeech_unsure_half", value=float(unsure[col])))
+        out.append(ta.write())
+
+    independent_dir = OUTPUTS / "independent_models"
+    if (independent_dir / "review.csv.gz").exists():
+        rv = pd.read_csv(independent_dir / "review.csv.gz")
+        md = pd.read_csv(independent_dir / "models.csv")
+        iv = pd.read_csv(independent_dir / "intervals.csv")
+        dc = pd.read_csv(independent_dir / "decision.csv").set_index("config")
+        groups = {"goemotions_half": ("panel", "qwen", "llama"), "coco_captions": ("panel", "clip_zs"), "coco_instances": ("panel", "clip_zs")}
+
+        def members(config, group):
+            return sorted(c[len("deviation_"):] for c in rv.columns if c.startswith("deviation_M")
+                          and rv.loc[rv.config == config, c].notna().any()) if group == "panel" else [group]
+
+        def review_mean(config, group, column, detector="self_confidence", budget=0.05, part="A"):
+            x = rv[(rv.config == config) & (rv.part == part) & (rv.detector == detector) & np.isclose(rv.budget, budget)]
+            return float(x[[f"{column}_{m}" for m in members(config, group)]].mean(axis=1).mean())
+
+        def model_mean(config, group, column):
+            return float(md[(md.config == config) & md.model.isin(members(config, group))][column].mean())
+
+        tt = Table("tableD21_independent")
+        ta = Table("appendixD_independent")
+        for config, names in groups.items():
+            for group in names:
+                tt.rows += [dict(table=tt.name, row=f"{group}: {row}", column=config, value=v) for row, v in (
+                    ("sensitivity", model_mean(config, group, "sensitivity")),
+                    ("deviation, no review", 100 * review_mean(config, group, "deviation", budget=0.0)),
+                    ("deviation, 5%", 100 * review_mean(config, group, "deviation")),
+                    ("interval with 5%, low", float(iv[(iv.config == config) & (iv.models == group) & np.isclose(iv.budget, .05)].low.iloc[0])),
+                    ("interval with 5%, high", float(iv[(iv.config == config) & (iv.models == group) & np.isclose(iv.budget, .05)].high.iloc[0])),
+                    ("errors that remain in favor", review_mean(config, group, "errors_in_favor")),
+                    ("errors that remain against", review_mean(config, group, "errors_against")))]
+                ta.rows += [dict(table=ta.name, row=f"{group}: {row}", column=config, value=v) for row, v in (
+                    ("predicted positives (%)", 100 * model_mean(config, group, "predicted_positive_fraction")),
+                    ("precision", model_mean(config, group, "precision")),
+                    ("F1 micro deviation, no review", 100 * review_mean(config, group, "f1_micro", budget=0.0)),
+                    ("F1 micro deviation, 5%", 100 * review_mean(config, group, "f1_micro")))]
+                for detector in ("confident_learning_per_class", "self_confidence_other_representation", "mean_rank"):
+                    ta.rows.append(dict(table=ta.name, row=f"{group}: deviation with 5%, {detector}", column=config,
+                                        value=100 * review_mean(config, group, "deviation", detector=detector, part="B")))
+            sc5 = rv[(rv.config == config) & (rv.part == "A") & (rv.detector == "self_confidence") & np.isclose(rv.budget, .05)]
+            ta.rows += [dict(table=ta.name, row="test items per split", column=config, value=float(md[md.config == config].groupby("split").n_items.first().mean())),
+                        dict(table=ta.name, row="reviews with 5%", column=config, value=float(sc5.n_reviewed.mean())),
+                        dict(table=ta.name, row="label errors that remain after 5%", column=config, value=float((sc5.label_errors - sc5.errors_fixed).mean())),
+                        dict(table=ta.name, row="reference prevalence (%)", column=config, value=100 * float(md[md.config == config].groupby("split").reference_prevalence.first().mean()))]
+            for detector, part in (("self_confidence", "A"), ("confident_learning_per_class", "B"), ("self_confidence_other_representation", "B"), ("mean_rank", "B")):
+                x = rv[(rv.config == config) & (rv.part == part) & (rv.detector == detector) & np.isclose(rv.budget, .05)]
+                ta.rows.append(dict(table=ta.name, row=f"label errors corrected with 5%, {detector}", column=config, value=float(x.errors_fixed.mean())))
+            for col in ("deviation_before", "deviation_after", "after_low", "after_high", "abs_difference", "abs_difference_low", "abs_difference_high"):
+                ta.rows.append(dict(table=ta.name, row=f"independent models: {col}", column=config, value=float(dc.loc[config, col])))
+        out.append(tt.write())
+        out.append(ta.write())
+
     pd.concat(out).to_csv(TABLES / "all_tables.csv", index=False)
 
 
