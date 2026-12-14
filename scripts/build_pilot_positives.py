@@ -1,14 +1,3 @@
-"""Level B: reference positives of each label among the instances of the pilot, from the raw labels.
-
-The guard of the guided draw (Appendix D, "Reanalyses of the audit") protects, in each split (in each fold of the LLM),
-the labels with no reference positive among the instances of the pilot. The test sets do not keep the pilot, so this
-script counts the reference positives of each label in the pilot of each split and writes one array per test set,
-<config>_split<split>, to pilot_positives.npz (labels; folds x labels in the LLM). It also checks that the observed and
-reference labels of the test instances it rebuilds are those of the test sets, and compares its output with
-data/pilot_positives (the release file), if present.
-
-    python scripts/build_pilot_positives.py      # needs fetch_data.py raw and embeddings, and data/annotations
-"""
 import argparse
 import sys
 from pathlib import Path
@@ -23,7 +12,6 @@ PILOT_POSITIVES = DATA / "pilot_positives" / "pilot_positives.npz"
 
 
 def pilot_positives():
-    """{(config, split): (reference positives in the pilot, observed test labels, reference test labels)}."""
     out = {}
     d, labels, texts = B.load_goemotions()
     goemotions = (d, labels, texts, "id")

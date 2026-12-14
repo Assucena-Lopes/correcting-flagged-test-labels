@@ -65,6 +65,7 @@ def main():
         n_ok = ok.sum()
         selected = np.where(cand, top, original)
         excess, null_sel, a_all, b_all, dev0, dev1 = [], [], [], [], [], []
+        bk_all, excluded = [], ok & ~kept
         for m in models:
             p = preds[m]
             g = (p == original).astype(float)
@@ -75,16 +76,25 @@ def main():
             null_sel.append((i_sel, i_null))
             a_all.append(((p == published) & pub).astype(float))
             b_all.append(((p == top) & ok).astype(float))
+            bk_all.append(((p == top) & pub).astype(float))
             dev0.append((p[ok] == original[ok]).mean() - (p[ok] == top[ok]).mean())
             dev1.append((p[ok] == selected[ok]).mean() - (p[ok] == top[ok]).mean())
             per_model.append(dict(consensus=name, model=m, deviation_no_review=dev0[-1], deviation_candidates_reviewed=dev1[-1],
                                   deviation_published=a_all[-1].sum() / pub.sum() - b_all[-1].sum() / n_ok, excess=excess[-1],
+                                  deviation_published_kept=(a_all[-1].sum() - bk_all[-1].sum()) / pub.sum(),
+                                  population_part=bk_all[-1].sum() / pub.sum() - b_all[-1].sum() / n_ok,
+                                  reference_accuracy_kept=bk_all[-1].sum() / pub.sum(),
+                                  reference_accuracy_excluded=float((p[excluded] == top[excluded]).mean()) if excluded.any() else np.nan,
                                   agrees_observed_missed=g[missed].mean(), agrees_observed_caught=g[caught].mean()))
         obs = np.mean([s for s, _ in null_sel])
         null_mean = np.mean([x for _, x in null_sel], 0)
         a_mean, b_mean = np.mean(a_all, 0), np.mean(b_all, 0)
         boot = weights @ a_mean / (weights @ pub) - weights @ b_mean / (weights @ ok)
         dev_pub = [r["deviation_published"] for r in per_model if r["consensus"] == name]
+        bk_mean = np.mean(bk_all, 0)
+        boot_kept = weights @ a_mean / (weights @ pub) - weights @ bk_mean / (weights @ pub)
+        boot_population = weights @ bk_mean / (weights @ pub) - weights @ b_mean / (weights @ ok)
+        mine = [r for r in per_model if r["consensus"] == name]
         dev0, dev1 = np.array(dev0), np.array(dev1)
         summary.append(dict(consensus=name, images=int(n_ok), label_errors=int(errors.sum()), candidates=int(cand.sum()), errors_caught=int(caught.sum()),
                             errors_missed=int(missed.sum()), validated_by_original_review=int((cand & (category != "not_error")).sum()),
@@ -94,6 +104,15 @@ def main():
                             mean_excess=float(np.mean(excess)), p_value=float((1 + (null_mean >= obs).sum()) / (1 + len(null_mean))),
                             mean_deviation_published=float(np.mean(dev_pub)), published_low=float(np.percentile(boot, 2.5)),
                             published_high=float(np.percentile(boot, 97.5)), models_published_positive=int(sum(v > 0 for v in dev_pub)),
+                            images_kept=int(pub.sum()),
+                            mean_deviation_published_kept=float(np.mean([r["deviation_published_kept"] for r in mine])),
+                            published_kept_low=float(np.percentile(boot_kept, 2.5)), published_kept_high=float(np.percentile(boot_kept, 97.5)),
+                            models_published_kept_positive=int(sum(r["deviation_published_kept"] > 0 for r in mine)),
+                            mean_population_part=float(np.mean([r["population_part"] for r in mine])),
+                            population_part_low=float(np.percentile(boot_population, 2.5)),
+                            population_part_high=float(np.percentile(boot_population, 97.5)),
+                            reference_accuracy_kept=float(np.mean([r["reference_accuracy_kept"] for r in mine])),
+                            reference_accuracy_excluded=float(np.mean([r["reference_accuracy_excluded"] for r in mine])),
                             agrees_observed_missed=float(np.mean([r["agrees_observed_missed"] for r in per_model if r["consensus"] == name])),
                             agrees_observed_caught=float(np.mean([r["agrees_observed_caught"] for r in per_model if r["consensus"] == name]))))
     ok = valid["plurality"]

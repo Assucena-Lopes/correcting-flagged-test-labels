@@ -186,18 +186,18 @@ table4_budget,"uniform draw, 20%",mhs_all,0.242
 table4_budget,"uniform draw, 20%",coco_captions,0.035
 table4_budget,"uniform draw, 20%",coco_instances,0.052
 table4_budget,"uniform draw, 20%",llm_half,0.221
-table4_budget,"corrections kept, 10%",goemotions_half,0.171
-table4_budget,"corrections kept, 10%",mhs_any,0.526
-table4_budget,"corrections kept, 10%",mhs_all,0.299
-table4_budget,"corrections kept, 10%",coco_captions,0.034
-table4_budget,"corrections kept, 10%",coco_instances,0.079
-table4_budget,"corrections kept, 10%",llm_half,0.366
-table4_budget,"corrections kept, 20%",goemotions_half,0.085
-table4_budget,"corrections kept, 20%",mhs_any,0.300
-table4_budget,"corrections kept, 20%",mhs_all,0.115
-table4_budget,"corrections kept, 20%",coco_captions,0.016
-table4_budget,"corrections kept, 20%",coco_instances,0.045
-table4_budget,"corrections kept, 20%",llm_half,0.187
+table4_budget,"corrections kept, 10% (5% and 5%)",goemotions_half,0.171
+table4_budget,"corrections kept, 10% (5% and 5%)",mhs_any,0.526
+table4_budget,"corrections kept, 10% (5% and 5%)",mhs_all,0.299
+table4_budget,"corrections kept, 10% (5% and 5%)",coco_captions,0.034
+table4_budget,"corrections kept, 10% (5% and 5%)",coco_instances,0.079
+table4_budget,"corrections kept, 10% (5% and 5%)",llm_half,0.366
+table4_budget,"corrections kept, 20% (10% and 10%)",goemotions_half,0.085
+table4_budget,"corrections kept, 20% (10% and 10%)",mhs_any,0.300
+table4_budget,"corrections kept, 20% (10% and 10%)",mhs_all,0.115
+table4_budget,"corrections kept, 20% (10% and 10%)",coco_captions,0.016
+table4_budget,"corrections kept, 20% (10% and 10%)",coco_instances,0.045
+table4_budget,"corrections kept, 20% (10% and 10%)",llm_half,0.187
 tableD6_evaluation,"deviation, no review",goemotions_half,-1.398
 tableD6_evaluation,"deviation, no review",mhs_any,2.989
 tableD6_evaluation,"deviation, no review",mhs_all,-2.313
@@ -1571,3 +1571,348 @@ appendixD_independent,language models: largest absolute deviation after 5% in a 
 appendixD_independent,uniform draw of 5% of these pairs: RMSE by split,min,0.77
 appendixD_independent,uniform draw of 5% of these pairs: RMSE by split,max,0.79
 tableD25_intervals,"intervals that exclude zero, also in each split",count,24
+tableD23_reanalyses,"RMSE, uniform draw, residuals averaged over the sample",goemotions_half,0.310
+tableD23_reanalyses,"RMSE, uniform draw, residuals averaged over the sample",mhs_any,0.632
+tableD23_reanalyses,"RMSE, uniform draw, residuals averaged over the sample",mhs_all,0.524
+tableD23_reanalyses,"RMSE, uniform draw, residuals averaged over the sample",coco_captions,0.077
+tableD23_reanalyses,"RMSE, uniform draw, residuals averaged over the sample",coco_instances,0.113
+tableD23_reanalyses,"RMSE, uniform draw, residuals averaged over the sample",llm_half,0.480
+tableD26_uniform_draw_estimators,"1%: difference, sum / nB, first order",goemotions_half,0.709
+tableD26_uniform_draw_estimators,"1%: difference, sum / nB, simulated",goemotions_half,0.713
+tableD26_uniform_draw_estimators,"1%: difference, sum / |s|, first order",goemotions_half,0.708
+tableD26_uniform_draw_estimators,"1%: difference, sum / |s|, simulated",goemotions_half,0.712
+tableD26_uniform_draw_estimators,"1%: simple mean, first order",goemotions_half,0.503
+tableD26_uniform_draw_estimators,"1%: simple mean, simulated",goemotions_half,0.497
+tableD26_uniform_draw_estimators,"1%: regression, first order",goemotions_half,0.493
+tableD26_uniform_draw_estimators,"1%: regression, simulated",goemotions_half,0.488
+tableD26_uniform_draw_estimators,1%: regression minus the smallest of the other three,goemotions_half,-0.0085
+tableD26_uniform_draw_estimators,1%: standard error of the difference,goemotions_half,0.0014
+tableD26_uniform_draw_estimators,"2%: difference, sum / nB, first order",goemotions_half,0.499
+tableD26_uniform_draw_estimators,"2%: difference, sum / nB, simulated",goemotions_half,0.501
+tableD26_uniform_draw_estimators,"2%: difference, sum / |s|, first order",goemotions_half,0.498
+tableD26_uniform_draw_estimators,"2%: difference, sum / |s|, simulated",goemotions_half,0.501
+tableD26_uniform_draw_estimators,"2%: simple mean, first order",goemotions_half,0.354
+tableD26_uniform_draw_estimators,"2%: simple mean, simulated",goemotions_half,0.354
+tableD26_uniform_draw_estimators,"2%: regression, first order",goemotions_half,0.347
+tableD26_uniform_draw_estimators,"2%: regression, simulated",goemotions_half,0.347
+tableD26_uniform_draw_estimators,2%: regression minus the smallest of the other three,goemotions_half,-0.0070
+tableD26_uniform_draw_estimators,2%: standard error of the difference,goemotions_half,0.0009
+tableD26_uniform_draw_estimators,"5%: difference, sum / nB, first order",goemotions_half,0.311
+tableD26_uniform_draw_estimators,"5%: difference, sum / nB, simulated",goemotions_half,0.311
+tableD26_uniform_draw_estimators,"5%: difference, sum / |s|, first order",goemotions_half,0.310
+tableD26_uniform_draw_estimators,"5%: difference, sum / |s|, simulated",goemotions_half,0.310
+tableD26_uniform_draw_estimators,"5%: simple mean, first order",goemotions_half,0.221
+tableD26_uniform_draw_estimators,"5%: simple mean, simulated",goemotions_half,0.221
+tableD26_uniform_draw_estimators,"5%: regression, first order",goemotions_half,0.216
+tableD26_uniform_draw_estimators,"5%: regression, simulated",goemotions_half,0.216
+tableD26_uniform_draw_estimators,5%: regression minus the smallest of the other three,goemotions_half,-0.0046
+tableD26_uniform_draw_estimators,5%: standard error of the difference,goemotions_half,0.0006
+tableD26_uniform_draw_estimators,"10%: difference, sum / nB, first order",goemotions_half,0.214
+tableD26_uniform_draw_estimators,"10%: difference, sum / nB, simulated",goemotions_half,0.210
+tableD26_uniform_draw_estimators,"10%: difference, sum / |s|, first order",goemotions_half,0.213
+tableD26_uniform_draw_estimators,"10%: difference, sum / |s|, simulated",goemotions_half,0.210
+tableD26_uniform_draw_estimators,"10%: simple mean, first order",goemotions_half,0.152
+tableD26_uniform_draw_estimators,"10%: simple mean, simulated",goemotions_half,0.153
+tableD26_uniform_draw_estimators,"10%: regression, first order",goemotions_half,0.149
+tableD26_uniform_draw_estimators,"10%: regression, simulated",goemotions_half,0.150
+tableD26_uniform_draw_estimators,10%: regression minus the smallest of the other three,goemotions_half,-0.0035
+tableD26_uniform_draw_estimators,10%: standard error of the difference,goemotions_half,0.0004
+tableD26_uniform_draw_estimators,"20%: difference, sum / nB, first order",goemotions_half,0.143
+tableD26_uniform_draw_estimators,"20%: difference, sum / nB, simulated",goemotions_half,0.142
+tableD26_uniform_draw_estimators,"20%: difference, sum / |s|, first order",goemotions_half,0.142
+tableD26_uniform_draw_estimators,"20%: difference, sum / |s|, simulated",goemotions_half,0.141
+tableD26_uniform_draw_estimators,"20%: simple mean, first order",goemotions_half,0.101
+tableD26_uniform_draw_estimators,"20%: simple mean, simulated",goemotions_half,0.102
+tableD26_uniform_draw_estimators,"20%: regression, first order",goemotions_half,0.099
+tableD26_uniform_draw_estimators,"20%: regression, simulated",goemotions_half,0.099
+tableD26_uniform_draw_estimators,20%: regression minus the smallest of the other three,goemotions_half,-0.0024
+tableD26_uniform_draw_estimators,20%: standard error of the difference,goemotions_half,0.0003
+tableD26_uniform_draw_estimators,"1%: difference, sum / nB, first order",mhs_any,1.451
+tableD26_uniform_draw_estimators,"1%: difference, sum / nB, simulated",mhs_any,1.461
+tableD26_uniform_draw_estimators,"1%: difference, sum / |s|, first order",mhs_any,1.442
+tableD26_uniform_draw_estimators,"1%: difference, sum / |s|, simulated",mhs_any,1.447
+tableD26_uniform_draw_estimators,"1%: simple mean, first order",mhs_any,1.539
+tableD26_uniform_draw_estimators,"1%: simple mean, simulated",mhs_any,1.560
+tableD26_uniform_draw_estimators,"1%: regression, first order",mhs_any,1.333
+tableD26_uniform_draw_estimators,"1%: regression, simulated",mhs_any,1.359
+tableD26_uniform_draw_estimators,1%: regression minus the smallest of the other three,mhs_any,-0.0877
+tableD26_uniform_draw_estimators,1%: standard error of the difference,mhs_any,0.0055
+tableD26_uniform_draw_estimators,"2%: difference, sum / nB, first order",mhs_any,1.021
+tableD26_uniform_draw_estimators,"2%: difference, sum / nB, simulated",mhs_any,1.021
+tableD26_uniform_draw_estimators,"2%: difference, sum / |s|, first order",mhs_any,1.014
+tableD26_uniform_draw_estimators,"2%: difference, sum / |s|, simulated",mhs_any,1.015
+tableD26_uniform_draw_estimators,"2%: simple mean, first order",mhs_any,1.083
+tableD26_uniform_draw_estimators,"2%: simple mean, simulated",mhs_any,1.077
+tableD26_uniform_draw_estimators,"2%: regression, first order",mhs_any,0.938
+tableD26_uniform_draw_estimators,"2%: regression, simulated",mhs_any,0.940
+tableD26_uniform_draw_estimators,2%: regression minus the smallest of the other three,mhs_any,-0.0749
+tableD26_uniform_draw_estimators,2%: standard error of the difference,mhs_any,0.0036
+tableD26_uniform_draw_estimators,"5%: difference, sum / nB, first order",mhs_any,0.636
+tableD26_uniform_draw_estimators,"5%: difference, sum / nB, simulated",mhs_any,0.633
+tableD26_uniform_draw_estimators,"5%: difference, sum / |s|, first order",mhs_any,0.632
+tableD26_uniform_draw_estimators,"5%: difference, sum / |s|, simulated",mhs_any,0.628
+tableD26_uniform_draw_estimators,"5%: simple mean, first order",mhs_any,0.674
+tableD26_uniform_draw_estimators,"5%: simple mean, simulated",mhs_any,0.666
+tableD26_uniform_draw_estimators,"5%: regression, first order",mhs_any,0.584
+tableD26_uniform_draw_estimators,"5%: regression, simulated",mhs_any,0.580
+tableD26_uniform_draw_estimators,5%: regression minus the smallest of the other three,mhs_any,-0.0485
+tableD26_uniform_draw_estimators,5%: standard error of the difference,mhs_any,0.0023
+tableD26_uniform_draw_estimators,"10%: difference, sum / nB, first order",mhs_any,0.438
+tableD26_uniform_draw_estimators,"10%: difference, sum / nB, simulated",mhs_any,0.439
+tableD26_uniform_draw_estimators,"10%: difference, sum / |s|, first order",mhs_any,0.435
+tableD26_uniform_draw_estimators,"10%: difference, sum / |s|, simulated",mhs_any,0.436
+tableD26_uniform_draw_estimators,"10%: simple mean, first order",mhs_any,0.464
+tableD26_uniform_draw_estimators,"10%: simple mean, simulated",mhs_any,0.465
+tableD26_uniform_draw_estimators,"10%: regression, first order",mhs_any,0.402
+tableD26_uniform_draw_estimators,"10%: regression, simulated",mhs_any,0.403
+tableD26_uniform_draw_estimators,10%: regression minus the smallest of the other three,mhs_any,-0.0327
+tableD26_uniform_draw_estimators,10%: standard error of the difference,mhs_any,0.0016
+tableD26_uniform_draw_estimators,"20%: difference, sum / nB, first order",mhs_any,0.292
+tableD26_uniform_draw_estimators,"20%: difference, sum / nB, simulated",mhs_any,0.294
+tableD26_uniform_draw_estimators,"20%: difference, sum / |s|, first order",mhs_any,0.290
+tableD26_uniform_draw_estimators,"20%: difference, sum / |s|, simulated",mhs_any,0.292
+tableD26_uniform_draw_estimators,"20%: simple mean, first order",mhs_any,0.309
+tableD26_uniform_draw_estimators,"20%: simple mean, simulated",mhs_any,0.310
+tableD26_uniform_draw_estimators,"20%: regression, first order",mhs_any,0.268
+tableD26_uniform_draw_estimators,"20%: regression, simulated",mhs_any,0.270
+tableD26_uniform_draw_estimators,20%: regression minus the smallest of the other three,mhs_any,-0.0218
+tableD26_uniform_draw_estimators,20%: standard error of the difference,mhs_any,0.0011
+tableD26_uniform_draw_estimators,"1%: difference, sum / nB, first order",mhs_all,1.203
+tableD26_uniform_draw_estimators,"1%: difference, sum / nB, simulated",mhs_all,1.204
+tableD26_uniform_draw_estimators,"1%: difference, sum / |s|, first order",mhs_all,1.196
+tableD26_uniform_draw_estimators,"1%: difference, sum / |s|, simulated",mhs_all,1.200
+tableD26_uniform_draw_estimators,"1%: simple mean, first order",mhs_all,1.024
+tableD26_uniform_draw_estimators,"1%: simple mean, simulated",mhs_all,1.027
+tableD26_uniform_draw_estimators,"1%: regression, first order",mhs_all,0.894
+tableD26_uniform_draw_estimators,"1%: regression, simulated",mhs_all,0.907
+tableD26_uniform_draw_estimators,1%: regression minus the smallest of the other three,mhs_all,-0.1205
+tableD26_uniform_draw_estimators,1%: standard error of the difference,mhs_all,0.0045
+tableD26_uniform_draw_estimators,"2%: difference, sum / nB, first order",mhs_all,0.846
+tableD26_uniform_draw_estimators,"2%: difference, sum / nB, simulated",mhs_all,0.849
+tableD26_uniform_draw_estimators,"2%: difference, sum / |s|, first order",mhs_all,0.841
+tableD26_uniform_draw_estimators,"2%: difference, sum / |s|, simulated",mhs_all,0.846
+tableD26_uniform_draw_estimators,"2%: simple mean, first order",mhs_all,0.721
+tableD26_uniform_draw_estimators,"2%: simple mean, simulated",mhs_all,0.725
+tableD26_uniform_draw_estimators,"2%: regression, first order",mhs_all,0.629
+tableD26_uniform_draw_estimators,"2%: regression, simulated",mhs_all,0.637
+tableD26_uniform_draw_estimators,2%: regression minus the smallest of the other three,mhs_all,-0.0883
+tableD26_uniform_draw_estimators,2%: standard error of the difference,mhs_all,0.0030
+tableD26_uniform_draw_estimators,"5%: difference, sum / nB, first order",mhs_all,0.527
+tableD26_uniform_draw_estimators,"5%: difference, sum / nB, simulated",mhs_all,0.527
+tableD26_uniform_draw_estimators,"5%: difference, sum / |s|, first order",mhs_all,0.524
+tableD26_uniform_draw_estimators,"5%: difference, sum / |s|, simulated",mhs_all,0.524
+tableD26_uniform_draw_estimators,"5%: simple mean, first order",mhs_all,0.449
+tableD26_uniform_draw_estimators,"5%: simple mean, simulated",mhs_all,0.452
+tableD26_uniform_draw_estimators,"5%: regression, first order",mhs_all,0.392
+tableD26_uniform_draw_estimators,"5%: regression, simulated",mhs_all,0.394
+tableD26_uniform_draw_estimators,5%: regression minus the smallest of the other three,mhs_all,-0.0579
+tableD26_uniform_draw_estimators,5%: standard error of the difference,mhs_all,0.0018
+tableD26_uniform_draw_estimators,"10%: difference, sum / nB, first order",mhs_all,0.363
+tableD26_uniform_draw_estimators,"10%: difference, sum / nB, simulated",mhs_all,0.365
+tableD26_uniform_draw_estimators,"10%: difference, sum / |s|, first order",mhs_all,0.360
+tableD26_uniform_draw_estimators,"10%: difference, sum / |s|, simulated",mhs_all,0.363
+tableD26_uniform_draw_estimators,"10%: simple mean, first order",mhs_all,0.309
+tableD26_uniform_draw_estimators,"10%: simple mean, simulated",mhs_all,0.310
+tableD26_uniform_draw_estimators,"10%: regression, first order",mhs_all,0.269
+tableD26_uniform_draw_estimators,"10%: regression, simulated",mhs_all,0.271
+tableD26_uniform_draw_estimators,10%: regression minus the smallest of the other three,mhs_all,-0.0394
+tableD26_uniform_draw_estimators,10%: standard error of the difference,mhs_all,0.0012
+tableD26_uniform_draw_estimators,"20%: difference, sum / nB, first order",mhs_all,0.242
+tableD26_uniform_draw_estimators,"20%: difference, sum / nB, simulated",mhs_all,0.243
+tableD26_uniform_draw_estimators,"20%: difference, sum / |s|, first order",mhs_all,0.240
+tableD26_uniform_draw_estimators,"20%: difference, sum / |s|, simulated",mhs_all,0.241
+tableD26_uniform_draw_estimators,"20%: simple mean, first order",mhs_all,0.206
+tableD26_uniform_draw_estimators,"20%: simple mean, simulated",mhs_all,0.206
+tableD26_uniform_draw_estimators,"20%: regression, first order",mhs_all,0.180
+tableD26_uniform_draw_estimators,"20%: regression, simulated",mhs_all,0.181
+tableD26_uniform_draw_estimators,20%: regression minus the smallest of the other three,mhs_all,-0.0256
+tableD26_uniform_draw_estimators,20%: standard error of the difference,mhs_all,0.0008
+tableD26_uniform_draw_estimators,"1%: difference, sum / nB, first order",coco_captions,0.176
+tableD26_uniform_draw_estimators,"1%: difference, sum / nB, simulated",coco_captions,0.175
+tableD26_uniform_draw_estimators,"1%: difference, sum / |s|, first order",coco_captions,0.175
+tableD26_uniform_draw_estimators,"1%: difference, sum / |s|, simulated",coco_captions,0.174
+tableD26_uniform_draw_estimators,"1%: simple mean, first order",coco_captions,0.212
+tableD26_uniform_draw_estimators,"1%: simple mean, simulated",coco_captions,0.213
+tableD26_uniform_draw_estimators,"1%: regression, first order",coco_captions,0.169
+tableD26_uniform_draw_estimators,"1%: regression, simulated",coco_captions,0.169
+tableD26_uniform_draw_estimators,1%: regression minus the smallest of the other three,coco_captions,-0.0059
+tableD26_uniform_draw_estimators,1%: standard error of the difference,coco_captions,0.0005
+tableD26_uniform_draw_estimators,"2%: difference, sum / nB, first order",coco_captions,0.124
+tableD26_uniform_draw_estimators,"2%: difference, sum / nB, simulated",coco_captions,0.123
+tableD26_uniform_draw_estimators,"2%: difference, sum / |s|, first order",coco_captions,0.123
+tableD26_uniform_draw_estimators,"2%: difference, sum / |s|, simulated",coco_captions,0.123
+tableD26_uniform_draw_estimators,"2%: simple mean, first order",coco_captions,0.149
+tableD26_uniform_draw_estimators,"2%: simple mean, simulated",coco_captions,0.149
+tableD26_uniform_draw_estimators,"2%: regression, first order",coco_captions,0.119
+tableD26_uniform_draw_estimators,"2%: regression, simulated",coco_captions,0.118
+tableD26_uniform_draw_estimators,2%: regression minus the smallest of the other three,coco_captions,-0.0044
+tableD26_uniform_draw_estimators,2%: standard error of the difference,coco_captions,0.0003
+tableD26_uniform_draw_estimators,"5%: difference, sum / nB, first order",coco_captions,0.077
+tableD26_uniform_draw_estimators,"5%: difference, sum / nB, simulated",coco_captions,0.078
+tableD26_uniform_draw_estimators,"5%: difference, sum / |s|, first order",coco_captions,0.077
+tableD26_uniform_draw_estimators,"5%: difference, sum / |s|, simulated",coco_captions,0.078
+tableD26_uniform_draw_estimators,"5%: simple mean, first order",coco_captions,0.093
+tableD26_uniform_draw_estimators,"5%: simple mean, simulated",coco_captions,0.093
+tableD26_uniform_draw_estimators,"5%: regression, first order",coco_captions,0.074
+tableD26_uniform_draw_estimators,"5%: regression, simulated",coco_captions,0.075
+tableD26_uniform_draw_estimators,5%: regression minus the smallest of the other three,coco_captions,-0.0029
+tableD26_uniform_draw_estimators,5%: standard error of the difference,coco_captions,0.0002
+tableD26_uniform_draw_estimators,"10%: difference, sum / nB, first order",coco_captions,0.053
+tableD26_uniform_draw_estimators,"10%: difference, sum / nB, simulated",coco_captions,0.053
+tableD26_uniform_draw_estimators,"10%: difference, sum / |s|, first order",coco_captions,0.053
+tableD26_uniform_draw_estimators,"10%: difference, sum / |s|, simulated",coco_captions,0.053
+tableD26_uniform_draw_estimators,"10%: simple mean, first order",coco_captions,0.064
+tableD26_uniform_draw_estimators,"10%: simple mean, simulated",coco_captions,0.064
+tableD26_uniform_draw_estimators,"10%: regression, first order",coco_captions,0.051
+tableD26_uniform_draw_estimators,"10%: regression, simulated",coco_captions,0.051
+tableD26_uniform_draw_estimators,10%: regression minus the smallest of the other three,coco_captions,-0.0020
+tableD26_uniform_draw_estimators,10%: standard error of the difference,coco_captions,0.0001
+tableD26_uniform_draw_estimators,"20%: difference, sum / nB, first order",coco_captions,0.035
+tableD26_uniform_draw_estimators,"20%: difference, sum / nB, simulated",coco_captions,0.035
+tableD26_uniform_draw_estimators,"20%: difference, sum / |s|, first order",coco_captions,0.035
+tableD26_uniform_draw_estimators,"20%: difference, sum / |s|, simulated",coco_captions,0.035
+tableD26_uniform_draw_estimators,"20%: simple mean, first order",coco_captions,0.043
+tableD26_uniform_draw_estimators,"20%: simple mean, simulated",coco_captions,0.042
+tableD26_uniform_draw_estimators,"20%: regression, first order",coco_captions,0.034
+tableD26_uniform_draw_estimators,"20%: regression, simulated",coco_captions,0.034
+tableD26_uniform_draw_estimators,20%: regression minus the smallest of the other three,coco_captions,-0.0014
+tableD26_uniform_draw_estimators,20%: standard error of the difference,coco_captions,0.0001
+tableD26_uniform_draw_estimators,"1%: difference, sum / nB, first order",coco_instances,0.259
+tableD26_uniform_draw_estimators,"1%: difference, sum / nB, simulated",coco_instances,0.253
+tableD26_uniform_draw_estimators,"1%: difference, sum / |s|, first order",coco_instances,0.257
+tableD26_uniform_draw_estimators,"1%: difference, sum / |s|, simulated",coco_instances,0.251
+tableD26_uniform_draw_estimators,"1%: simple mean, first order",coco_instances,0.280
+tableD26_uniform_draw_estimators,"1%: simple mean, simulated",coco_instances,0.275
+tableD26_uniform_draw_estimators,"1%: regression, first order",coco_instances,0.250
+tableD26_uniform_draw_estimators,"1%: regression, simulated",coco_instances,0.244
+tableD26_uniform_draw_estimators,1%: regression minus the smallest of the other three,coco_instances,-0.0067
+tableD26_uniform_draw_estimators,1%: standard error of the difference,coco_instances,0.0005
+tableD26_uniform_draw_estimators,"2%: difference, sum / nB, first order",coco_instances,0.182
+tableD26_uniform_draw_estimators,"2%: difference, sum / nB, simulated",coco_instances,0.180
+tableD26_uniform_draw_estimators,"2%: difference, sum / |s|, first order",coco_instances,0.181
+tableD26_uniform_draw_estimators,"2%: difference, sum / |s|, simulated",coco_instances,0.179
+tableD26_uniform_draw_estimators,"2%: simple mean, first order",coco_instances,0.197
+tableD26_uniform_draw_estimators,"2%: simple mean, simulated",coco_instances,0.194
+tableD26_uniform_draw_estimators,"2%: regression, first order",coco_instances,0.176
+tableD26_uniform_draw_estimators,"2%: regression, simulated",coco_instances,0.173
+tableD26_uniform_draw_estimators,2%: regression minus the smallest of the other three,coco_instances,-0.0053
+tableD26_uniform_draw_estimators,2%: standard error of the difference,coco_instances,0.0004
+tableD26_uniform_draw_estimators,"5%: difference, sum / nB, first order",coco_instances,0.113
+tableD26_uniform_draw_estimators,"5%: difference, sum / nB, simulated",coco_instances,0.113
+tableD26_uniform_draw_estimators,"5%: difference, sum / |s|, first order",coco_instances,0.113
+tableD26_uniform_draw_estimators,"5%: difference, sum / |s|, simulated",coco_instances,0.112
+tableD26_uniform_draw_estimators,"5%: simple mean, first order",coco_instances,0.123
+tableD26_uniform_draw_estimators,"5%: simple mean, simulated",coco_instances,0.122
+tableD26_uniform_draw_estimators,"5%: regression, first order",coco_instances,0.109
+tableD26_uniform_draw_estimators,"5%: regression, simulated",coco_instances,0.109
+tableD26_uniform_draw_estimators,5%: regression minus the smallest of the other three,coco_instances,-0.0032
+tableD26_uniform_draw_estimators,5%: standard error of the difference,coco_instances,0.0002
+tableD26_uniform_draw_estimators,"10%: difference, sum / nB, first order",coco_instances,0.078
+tableD26_uniform_draw_estimators,"10%: difference, sum / nB, simulated",coco_instances,0.078
+tableD26_uniform_draw_estimators,"10%: difference, sum / |s|, first order",coco_instances,0.077
+tableD26_uniform_draw_estimators,"10%: difference, sum / |s|, simulated",coco_instances,0.077
+tableD26_uniform_draw_estimators,"10%: simple mean, first order",coco_instances,0.084
+tableD26_uniform_draw_estimators,"10%: simple mean, simulated",coco_instances,0.084
+tableD26_uniform_draw_estimators,"10%: regression, first order",coco_instances,0.075
+tableD26_uniform_draw_estimators,"10%: regression, simulated",coco_instances,0.075
+tableD26_uniform_draw_estimators,10%: regression minus the smallest of the other three,coco_instances,-0.0023
+tableD26_uniform_draw_estimators,10%: standard error of the difference,coco_instances,0.0002
+tableD26_uniform_draw_estimators,"20%: difference, sum / nB, first order",coco_instances,0.052
+tableD26_uniform_draw_estimators,"20%: difference, sum / nB, simulated",coco_instances,0.052
+tableD26_uniform_draw_estimators,"20%: difference, sum / |s|, first order",coco_instances,0.052
+tableD26_uniform_draw_estimators,"20%: difference, sum / |s|, simulated",coco_instances,0.051
+tableD26_uniform_draw_estimators,"20%: simple mean, first order",coco_instances,0.056
+tableD26_uniform_draw_estimators,"20%: simple mean, simulated",coco_instances,0.056
+tableD26_uniform_draw_estimators,"20%: regression, first order",coco_instances,0.050
+tableD26_uniform_draw_estimators,"20%: regression, simulated",coco_instances,0.050
+tableD26_uniform_draw_estimators,20%: regression minus the smallest of the other three,coco_instances,-0.0014
+tableD26_uniform_draw_estimators,20%: standard error of the difference,coco_instances,0.0001
+tableD26_uniform_draw_estimators,"1%: difference, sum / nB, first order",llm_half,1.102
+tableD26_uniform_draw_estimators,"1%: difference, sum / nB, simulated",llm_half,1.103
+tableD26_uniform_draw_estimators,"1%: difference, sum / |s|, first order",llm_half,1.095
+tableD26_uniform_draw_estimators,"1%: difference, sum / |s|, simulated",llm_half,1.099
+tableD26_uniform_draw_estimators,"1%: simple mean, first order",llm_half,0.805
+tableD26_uniform_draw_estimators,"1%: simple mean, simulated",llm_half,0.815
+tableD26_uniform_draw_estimators,"1%: regression, first order",llm_half,0.784
+tableD26_uniform_draw_estimators,"1%: regression, simulated",llm_half,0.794
+tableD26_uniform_draw_estimators,1%: regression minus the smallest of the other three,llm_half,-0.0216
+tableD26_uniform_draw_estimators,1%: standard error of the difference,llm_half,0.0034
+tableD26_uniform_draw_estimators,"2%: difference, sum / nB, first order",llm_half,0.775
+tableD26_uniform_draw_estimators,"2%: difference, sum / nB, simulated",llm_half,0.783
+tableD26_uniform_draw_estimators,"2%: difference, sum / |s|, first order",llm_half,0.771
+tableD26_uniform_draw_estimators,"2%: difference, sum / |s|, simulated",llm_half,0.780
+tableD26_uniform_draw_estimators,"2%: simple mean, first order",llm_half,0.566
+tableD26_uniform_draw_estimators,"2%: simple mean, simulated",llm_half,0.578
+tableD26_uniform_draw_estimators,"2%: regression, first order",llm_half,0.551
+tableD26_uniform_draw_estimators,"2%: regression, simulated",llm_half,0.563
+tableD26_uniform_draw_estimators,2%: regression minus the smallest of the other three,llm_half,-0.0147
+tableD26_uniform_draw_estimators,2%: standard error of the difference,llm_half,0.0025
+tableD26_uniform_draw_estimators,"5%: difference, sum / nB, first order",llm_half,0.483
+tableD26_uniform_draw_estimators,"5%: difference, sum / nB, simulated",llm_half,0.483
+tableD26_uniform_draw_estimators,"5%: difference, sum / |s|, first order",llm_half,0.480
+tableD26_uniform_draw_estimators,"5%: difference, sum / |s|, simulated",llm_half,0.481
+tableD26_uniform_draw_estimators,"5%: simple mean, first order",llm_half,0.353
+tableD26_uniform_draw_estimators,"5%: simple mean, simulated",llm_half,0.361
+tableD26_uniform_draw_estimators,"5%: regression, first order",llm_half,0.343
+tableD26_uniform_draw_estimators,"5%: regression, simulated",llm_half,0.351
+tableD26_uniform_draw_estimators,5%: regression minus the smallest of the other three,llm_half,-0.0099
+tableD26_uniform_draw_estimators,5%: standard error of the difference,llm_half,0.0014
+tableD26_uniform_draw_estimators,"10%: difference, sum / nB, first order",llm_half,0.332
+tableD26_uniform_draw_estimators,"10%: difference, sum / nB, simulated",llm_half,0.327
+tableD26_uniform_draw_estimators,"10%: difference, sum / |s|, first order",llm_half,0.330
+tableD26_uniform_draw_estimators,"10%: difference, sum / |s|, simulated",llm_half,0.325
+tableD26_uniform_draw_estimators,"10%: simple mean, first order",llm_half,0.243
+tableD26_uniform_draw_estimators,"10%: simple mean, simulated",llm_half,0.245
+tableD26_uniform_draw_estimators,"10%: regression, first order",llm_half,0.236
+tableD26_uniform_draw_estimators,"10%: regression, simulated",llm_half,0.237
+tableD26_uniform_draw_estimators,10%: regression minus the smallest of the other three,llm_half,-0.0076
+tableD26_uniform_draw_estimators,10%: standard error of the difference,llm_half,0.0009
+tableD26_uniform_draw_estimators,"20%: difference, sum / nB, first order",llm_half,0.221
+tableD26_uniform_draw_estimators,"20%: difference, sum / nB, simulated",llm_half,0.218
+tableD26_uniform_draw_estimators,"20%: difference, sum / |s|, first order",llm_half,0.220
+tableD26_uniform_draw_estimators,"20%: difference, sum / |s|, simulated",llm_half,0.217
+tableD26_uniform_draw_estimators,"20%: simple mean, first order",llm_half,0.162
+tableD26_uniform_draw_estimators,"20%: simple mean, simulated",llm_half,0.165
+tableD26_uniform_draw_estimators,"20%: regression, first order",llm_half,0.158
+tableD26_uniform_draw_estimators,"20%: regression, simulated",llm_half,0.160
+tableD26_uniform_draw_estimators,20%: regression minus the smallest of the other three,llm_half,-0.0054
+tableD26_uniform_draw_estimators,20%: standard error of the difference,llm_half,0.0006
+text_reanalyses,difference divided by the sample size: first-order error below the exact error of the one divided by nB (%),min,0.1
+text_reanalyses,difference divided by the sample size: first-order error below the exact error of the one divided by nB (%),max,0.7
+text_reanalyses,difference divided by the sample size: simulated RMSE below that of the one divided by nB (%),min,0.1
+text_reanalyses,difference divided by the sample size: simulated RMSE below that of the one divided by nB (%),max,0.9
+text_reanalyses,regression: combinations with first-order error below the two differences and the simple mean,count,30
+text_reanalyses,four estimators on the uniform draw: simulated RMSE / first-order error,min,0.98
+text_reanalyses,four estimators on the uniform draw: simulated RMSE / first-order error,max,1.02
+text_reanalyses,regression: combinations with simulated RMSE below the other three,count,30
+text_reanalyses,regression: combinations with each paired difference more than five standard errors from zero,count,30
+text_reanalyses,regression: smallest sample drawn (pairs),min,273
+text_reanalyses,regression: samples with a constant auxiliary variable,count,0
+text_reanalyses,guard: expected number of reviewed pairs equal to Bn in every split and budget,flag,1
+text_reanalyses,"guard: without the recomputation, excess of the expected number of reviewed pairs (%)",min,0.9
+text_reanalyses,"guard: without the recomputation, excess of the expected number of reviewed pairs (%)",max,5.5
+text_reanalyses,"corrections kept, 2% (1% and 1%): configurations below the uniform draw of the same budget",count,0
+text_reanalyses,"corrections kept, 5% (2% and 3%): configurations below the uniform draw of the same budget",count,1
+text_reanalyses,"corrections kept, 5% (1% and 4%): configurations below the uniform draw of the same budget",count,1
+text_reanalyses,"corrections kept, 10% (5% and 5%): configurations below the uniform draw of the same budget",count,3
+text_reanalyses,"corrections kept, 10% (2% and 8%): configurations below the uniform draw of the same budget",count,4
+text_reanalyses,"corrections kept, 20% (10% and 10%): configurations below the uniform draw of the same budget",count,5
+text_reanalyses,"corrections kept, 20% (5% and 15%): configurations below the uniform draw of the same budget",count,6
+appendixD_coverage_differences,excludes zero with the wrong sign at 5%: the largest is the uniform draw in GoEmotions,flag,1
+tableD25_intervals,mean of the limits of the splits: width / width with independent splits,max,1.8
+tableD25_intervals,mean of the limits of the splits: intervals that exclude zero,count,24
+tableD25_intervals,"threshold 0.5, selective review: mean of the limits of the splits, low",coco_captions,0.194
+tableD25_intervals,"threshold 0.5, selective review: mean of the limits of the splits, high",coco_captions,0.227
+tableD25_intervals,"threshold 0.5, selective review: mean of the limits of the splits, low",mhs_all,0.515
+tableD25_intervals,"threshold 0.5, selective review: mean of the limits of the splits, high",mhs_all,0.701
+tableD25_intervals,intervals of each split that exclude zero,count,64
+tableD25_intervals,intervals of each split,count,64
+section53_cifar10,images,plurality,9997
+section53_cifar10,images_kept,plurality,9961
+section53_cifar10,mean_deviation_published_kept,plurality,0.00182
+section53_cifar10,published_kept_low,plurality,0.00068
+section53_cifar10,published_kept_high,plurality,0.00298
+section53_cifar10,models_published_kept_positive,plurality,33
+section53_cifar10,mean_population_part,plurality,0.00186
+section53_cifar10,reference_accuracy_kept,plurality,0.951
+section53_cifar10,reference_accuracy_excluded,plurality,0.435

@@ -137,7 +137,7 @@ def main():
     for b in (0.01, 0.02, 0.05, 0.10, 0.20):
         t4.add(f"uniform draw, {b:.0%}", rms_then_mean(exact("uniform_draw", b), "rmse_pp"))
     kept = exact("kept_corrections", None)
-    for label, b1, b2 in (("5% (2% and 3%)", 0.02, 0.03), ("10%", 0.05, 0.05), ("20%", 0.10, 0.10)):
+    for label, b1, b2 in (("5% (2% and 3%)", 0.02, 0.03), ("10% (5% and 5%)", 0.05, 0.05), ("20% (10% and 10%)", 0.10, 0.10)):
         k = kept[np.isclose(kept.first_stage, b1) & np.isclose(kept.second_stage, b2)]
         t4.add(f"corrections kept, {label}", rms_then_mean(k, "rmse_pp"))
     out.append(t4.write())
@@ -517,6 +517,8 @@ def main():
             td.rows.append(dict(table=td.name, row=f"coverage at 5%, {label}", column="min", value=frame["cov"].min()))
             td.rows.append(dict(table=td.name, row=f"coverage at 5%, {label}", column="max", value=frame["cov"].max()))
         td.rows.append(dict(table=td.name, row="excludes zero with the wrong sign at 5%", column="max", value=d5.wrong.max()))
+        td.rows.append(dict(table=td.name, row="excludes zero with the wrong sign at 5%: the largest is the uniform draw in GoEmotions",
+                            column="flag", value=float(d5.wrong.idxmax() == ("goemotions_half", "uniform_draw"))))
         big = dif[dif.budget >= 0.1 - 1e-9].groupby(["config", "procedure", "budget"]).coverage.mean() * 100
         rest = big.drop("goemotions_half", level=0)
         rest = rest[~((rest.index.get_level_values(1) == "guided_draw") & rest.index.get_level_values(0).str.startswith("coco"))]
@@ -647,7 +649,7 @@ def main():
             for col in ("deviation_before", "deviation_after", "after_low", "after_high", "abs_difference", "abs_difference_low", "abs_difference_high"):
                 ta.rows.append(dict(table=ta.name, row=f"independent models: {col}", column=config, value=float(dc.loc[config, col])))
         sc5 = rv[(rv.config == "goemotions_half") & (rv.part == "A") & (rv.detector == "self_confidence") & np.isclose(rv.budget, .05)]
-        uniform = 100 * np.sqrt((1 - .05) / .05 * sc5.label_errors) / sc5.n_pairs  # exact RMSE of a uniform draw of 5% of these pairs
+        uniform = 100 * np.sqrt((1 - .05) / .05 * sc5.label_errors) / sc5.n_pairs
         ta.rows += [dict(table=ta.name, row="language models: largest absolute deviation after 5% in a split", column="goemotions_half",
                          value=100 * float(sc5[["deviation_qwen", "deviation_llama"]].abs().max().max())),
                     dict(table=ta.name, row="uniform draw of 5% of these pairs: RMSE by split", column="min", value=float(uniform.min())),
@@ -683,7 +685,8 @@ def main():
             table.rows.append(dict(table=table.name, row=row, column="count", value=float(value)))
 
         tr = Table("tableD23_reanalyses")
-        for row, procedure in (("uniform draw, simple mean", "simple_mean"), ("uniform draw, regression", R),
+        for row, procedure in (("uniform draw, residuals averaged over the sample", "difference_sample_mean"),
+                               ("uniform draw, simple mean", "simple_mean"), ("uniform draw, regression", R),
                                ("uniform draw, regression with the posterior", "regression_posterior"), ("Neyman stratification", N),
                                ("guided draw", "guided_draw"), ("guided draw with the guard", G)):
             tr.add(f"RMSE, {row}", reanalysis(procedure))
@@ -699,7 +702,6 @@ def main():
             tk.add(f"coverage (%), {kept_label(b1, b2)}", 100 * mean_by_config(mc[mc.procedure == kept_name(b1, b2)], "coverage"))
         out.append(tk.write())
 
-        # numbers quoted in Section 5.2 and in the paragraph "Reanalyses of the audit" of Appendix D
         tq = Table("text_reanalyses")
         uniform = {b: reanalysis("uniform_draw", b) for b in budgets}
         simple = {b: reanalysis("simple_mean", b) for b in budgets}
@@ -747,9 +749,55 @@ def main():
         for b1, b2 in ((0.01, 0.01), (0.02, 0.03), (0.01, 0.04), (0.05, 0.05), (0.10, 0.10)):
             tq.add(f"corrections kept, {kept_label(b1, b2)}: below the uniform draw of the same budget",
                    (kept_risk[(b1, b2)] < uniform[round(b1 + b2, 2)]).astype(int))
+        for b1, b2 in kept_order:
+            count(tq, f"corrections kept, {kept_label(b1, b2)}: configurations below the uniform draw of the same budget",
+                  (kept_risk[(b1, b2)] < uniform[round(b1 + b2, 2)]).sum())
+
+        size = {b: reanalysis("difference_sample_mean", b) for b in budgets}
+        min_max(tq, "difference divided by the sample size: first-order error below the exact error of the one divided by nB (%)",
+                pd.concat([100 * (1 - size[b] / uniform[b]) for b in budgets]))
+        min_max(tq, "difference divided by the sample size: simulated RMSE below that of the one divided by nB (%)",
+                pd.concat([100 * (1 - simulated("difference_sample_mean", b) / simulated("uniform_draw", b)) for b in budgets]))
+        count(tq, "regression: combinations with first-order error below the two differences and the simple mean",
+              sum((regression[b] < np.minimum(np.minimum(uniform[b], size[b]), simple[b])).sum() for b in budgets))
+        four = ("uniform_draw", "difference_sample_mean", "simple_mean", R)
+        first_order = {(p, b): reanalysis(p, b) for p in four for b in budgets}
+        min_max(tq, "four estimators on the uniform draw: simulated RMSE / first-order error",
+                pd.concat([simulated(p, b) / first_order[(p, b)] for p in four for b in budgets]))
+        count(tq, "regression: combinations with simulated RMSE below the other three",
+              sum((simulated(R, b) < pd.concat([simulated(p, b) for p in four[:3]], axis=1).min(axis=1)).sum() for b in budgets))
+        paired_file = OUTPUTS / "reanalyses_paired_differences.csv"
+        if paired_file.exists():
+            pdiff = pd.read_csv(paired_file)
+            count(tq, "regression: combinations with each paired difference more than five standard errors from zero",
+                  (pdiff.groupby(["config", "budget"]).z.max() < -5).sum())
+        tq.rows.append(dict(table=tq.name, row="regression: smallest sample drawn (pairs)", column="min",
+                            value=float(info.filter(like="smallest_sample_").min().min())))
+        count(tq, "regression: samples with a constant auxiliary variable", info.constant_auxiliary_samples.sum())
+        guard_budget_file = OUTPUTS / "reanalyses_guard_budget.csv"
+        if guard_budget_file.exists():
+            gb = pd.read_csv(guard_budget_file)
+            tq.rows.append(dict(table=tq.name, row="guard: expected number of reviewed pairs equal to Bn in every split and budget",
+                                column="flag", value=float((gb.expected_reviews_over_Bn - 1).abs().max() < 1e-9)))
+            min_max(tq, "guard: without the recomputation, excess of the expected number of reviewed pairs (%)",
+                    100 * (gb.without_recomputation_over_Bn - 1))
         out.append(tq.write())
 
-        # paragraph of Table D7 (Section 4 quotes the same numbers)
+        if paired_file.exists():
+            td26 = Table("tableD26_uniform_draw_estimators")
+            names26 = (("difference, sum / nB", "uniform_draw"), ("difference, sum / |s|", "difference_sample_mean"),
+                       ("simple mean", "simple_mean"), ("regression", R))
+            for b in budgets:
+                for label, procedure in names26:
+                    td26.add(f"{b:.0%}: {label}, first order", first_order[(procedure, b)])
+                    td26.add(f"{b:.0%}: {label}, simulated", simulated(procedure, b))
+                smallest = pd.concat({p: simulated(p, b) for _, p in names26[:3]}, axis=1).idxmin(axis=1)
+                x = pdiff[np.isclose(pdiff.budget, b)].set_index(["config", "other"])
+                td26.add(f"{b:.0%}: regression minus the smallest of the other three",
+                         pd.Series({c: x.loc[(c, o), "difference_pp"] for c, o in smallest.items()}))
+                td26.add(f"{b:.0%}: standard error of the difference", pd.Series({c: x.loc[(c, o), "se_pp"] for c, o in smallest.items()}))
+            out.append(td26.write())
+
         regime_file, trivial_file = OUTPUTS / "regime.csv", OUTPUTS / "accuracy_vs_trivial.csv"
         tg = Table("appendixD_panel_regime")
         if regime_file.exists():
@@ -779,6 +827,20 @@ def main():
                 tv.add(f"{title}, {row}: interval, high", x.high)
         tv.rows.append(dict(table=tv.name, row="intervals that exclude zero, also in each split", column="count",
                             value=float((iv2.excludes_zero & iv2.excludes_zero_in_each_split).sum())))
+        if "low_mean_of_splits" in iv2.columns:
+            tv.rows.append(dict(table=tv.name, row="mean of the limits of the splits: width / width with independent splits", column="max",
+                                value=float(iv2.width_ratio_mean_of_splits.max())))
+            tv.rows.append(dict(table=tv.name, row="mean of the limits of the splits: intervals that exclude zero", column="count",
+                                value=float(((iv2.low_mean_of_splits > 0) | (iv2.high_mean_of_splits < 0)).sum())))
+            x = iv2[(iv2.rule == T05) & (iv2.row == "selective review")].set_index("config")
+            tv.add("threshold 0.5, selective review: mean of the limits of the splits, low", x.low_mean_of_splits)
+            tv.add("threshold 0.5, selective review: mean of the limits of the splits, high", x.high_mean_of_splits)
+        by_split_file = OUTPUTS / "table2_intervals_by_split.csv"
+        if by_split_file.exists():
+            bs = pd.read_csv(by_split_file)
+            tv.rows.append(dict(table=tv.name, row="intervals of each split that exclude zero", column="count",
+                                value=float(((bs.low > 0) | (bs.high < 0)).sum())))
+            tv.rows.append(dict(table=tv.name, row="intervals of each split", column="count", value=float(len(bs))))
         out.append(tv.write())
 
     pd.concat(out).to_csv(TABLES / "all_tables.csv", index=False)

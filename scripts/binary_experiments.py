@@ -1,8 +1,3 @@
-"""Appendix D, binary labels (Table D20): hate speech in MHS and personal attacks on Wikipedia Talk Labels.
-
-The six configurations of the paper repeated with one binary label per comment, with the same panel, detectors, budgets and audit
-procedures. Reads data/binary_test_sets and writes outputs/binary/.
-"""
 import sys
 from itertools import combinations
 from pathlib import Path
@@ -49,7 +44,6 @@ def run_all(out):
 
 
 def identity_check(sel):
-    """Largest difference between the deviation computed directly and from the two counts of Section 3."""
     worst = 0.0
     for name, splits in BINARY_CONFIGS:
         for split in splits:

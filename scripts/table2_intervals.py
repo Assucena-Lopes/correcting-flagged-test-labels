@@ -1,15 +1,3 @@
-"""Table D25: 95% intervals for the mean deviations of Table 2, by resampling of the test instances (analysis done after
-seeing the results).
-
-For each test instance, the mean over the models of sum_j (1[prediction = L] - 1[prediction = reference]) / labels, with
-L the observed label (no review) or the label after the selective review of the 5% of pairs with the highest
-self-confidence (the reviewed pairs stay fixed). 2000 resamples of the instances per split (multinomial weights, seed
-[5301, *seed_key]); for each configuration, the mean of the resamples of the splits and its 2.5 and 97.5 percentiles.
-The models, the detector and the reviewed pairs are fixed: the interval measures only the variation of the test
-instances.
-
-    python scripts/table2_intervals.py
-"""
 import sys
 from pathlib import Path
 
@@ -25,7 +13,6 @@ ROWS = ("no review", "selective review")
 
 
 def contributions(test, rule):
-    """Per test instance, its contribution to the mean deviation of the panel, without review and after the review."""
     yo, yr = test["observed"], test["reference"]
     n, n_labels = yo.shape
     predictions = hard_predictions(test, rule)
@@ -41,7 +28,7 @@ def contributions(test, rule):
 
 def main():
     OUTPUTS.mkdir(parents=True, exist_ok=True)
-    out = []
+    out, by_split = [], []
     for rule in ("threshold_0.5", "per_label"):
         for name, splits in CONFIGS:
             resampled, point, per_split = ({row: [] for row in ROWS} for _ in range(3))
@@ -55,13 +42,19 @@ def main():
                     resampled[row].append(r)
                     point[row].append(100 * v.mean())
                     per_split[row].append(np.percentile(r, [2.5, 97.5]))
+                    by_split.append(dict(rule=rule, config=name, row=row, split=split, instances=n, deviation_pp=100 * float(v.mean()),
+                                         low=float(per_split[row][-1][0]), high=float(per_split[row][-1][1])))
             for row in ROWS:
                 low, high = np.percentile(np.mean(resampled[row], 0), [2.5, 97.5])
+                low_mean, high_mean = np.mean(per_split[row], 0)
                 out.append(dict(rule=rule, config=name, row=row, deviation_pp=float(np.mean(point[row])), low=float(low), high=float(high),
                                 splits=len(splits), excludes_zero=bool(low > 0 or high < 0),
-                                excludes_zero_in_each_split=bool(all(a > 0 or b < 0 for a, b in per_split[row]))))
+                                excludes_zero_in_each_split=bool(all(a > 0 or b < 0 for a, b in per_split[row])),
+                                low_mean_of_splits=float(low_mean), high_mean_of_splits=float(high_mean),
+                                width_ratio_mean_of_splits=float((high_mean - low_mean) / (high - low))))
     frame = pd.DataFrame(out)
     frame.to_csv(OUTPUTS / "table2_intervals.csv", index=False)
+    pd.DataFrame(by_split).to_csv(OUTPUTS / "table2_intervals_by_split.csv", index=False)
     print(frame.to_string(index=False))
 
 

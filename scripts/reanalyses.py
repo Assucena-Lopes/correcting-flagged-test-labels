@@ -1,26 +1,3 @@
-"""Appendix D, "Reanalyses of the audit" (Tables 3, 4, D23 and D24, and the paragraph of Table D7): five analyses done
-after seeing the results, all in the main population with threshold 0.5 and the whole panel of each configuration.
-
-1. Regression estimator (Sarndal et al., 1992), with the correctness against the observed label (x) as the auxiliary
-   variable, known for all pairs: lambda_hat * mean(x) + mean over the sample of (h - lambda_hat * x), with lambda_hat the
-   least-squares coefficient of h on x in the sample, for each model. Error by the design (first-order approximation)
-   and Monte Carlo with coverage of the 95% normal interval; the same with the posterior of the calibrated detector.
-2. Estimator that keeps the corrections, for every division of the budget in exact_audit.KEPT: exact error by the design
-   and coverage.
-3. Neyman stratification of audit_designs.py: Monte Carlo and coverage.
-4. Guard on the guided draw: a label is guarded, in a split (in a fold of the LLM), when it has no reference positive
-   among the instances of the pilot (data/pilot_positives). Its pairs are drawn with probability B and use the observed
-   label as the prediction; the other pairs keep the guided design. Exact error and coverage; also the guard on the
-   labels with fewer than 5 reference positives.
-5. Accuracy against the reference with the two decision rules, against a classifier that never predicts a positive
-   (outputs/model_panel.csv); and, for Section 4 and the paragraph of Table D7, the fraction of the observed positives
-   that the reference denies and the best model of the panel (outputs/regime.csv).
-
-Coverage: 2000 repetitions per split. The uniform draw uses the same random numbers as audit_coverage.py
-([5002, *seed_key, r]); the Neyman stratification draws with [6403, *seed_key, r].
-
-    python scripts/reanalyses.py      # after selective_review.py, exact_audit.py and audit_coverage.py
-"""
 import json
 import sys
 import time
@@ -39,6 +16,7 @@ from exact_audit import KEPT
 PILOT_POSITIVES = DATA / "pilot_positives" / "pilot_positives.npz"
 REPS = 2000
 GUARD_THRESHOLDS = (1, 5)
+PAIRED = ("regression_observed", "uniform_draw", "difference_sample_mean", "simple_mean")
 
 
 def load_pilot_positives():
@@ -96,7 +74,6 @@ def run_split(name, split, positives):
             exact.append(dict(base, part=part, procedure=procedure, budget=budget, model=m,
                               rmse_pp=100 * float(np.sqrt(max(risk[t], 0))), **extra))
 
-    # 1. regression estimator: error by the design, first-order approximation, with the population coefficient
     for aux_name, x in (("observed", g), ("posterior", hq)):
         xc = x - x.mean(0)
         var = (xc ** 2).mean(0)
@@ -107,8 +84,8 @@ def run_split(name, split, positives):
     for b in BUDGETS:
         put_exact("regression", "uniform_draw", b, (1 - b) / b * ((h - g) ** 2).sum(0) / N ** 2)
         put_exact("regression", "simple_mean", b, (1 - b) / (b * N) * h.var(0))
+        put_exact("regression", "difference_sample_mean", b, (1 - b) / (b * N) * (h - g).var(0))
 
-    # 2. corrections kept: exact error by the design; selective review alone for the comparison
     kept, selective = kept_setup(test, c)
     for (b1, b2), s in kept.items():
         risk = (1 - s["pi"]) / s["pi"] * (s["d"][~s["reviewed"]] ** 2).sum(0) / N ** 2
@@ -117,7 +94,6 @@ def run_split(name, split, positives):
     for b, deviation in selective.items():
         put_exact("kept", "selective_review", b, deviation ** 2)
 
-    # 3. Neyman stratification (audit_designs.py)
     q = np.where(c["yo"] == 1, 1 - zz, zz).ravel()
     d3 = h - hq
     stratified = {}
@@ -128,8 +104,7 @@ def run_split(name, split, positives):
         stratified[b] = dict(members=[np.flatnonzero(stratum == k) for k in range(len(sizes))], alloc=alloc,
                              sizes=sizes.astype(int))
 
-    # 4. guard on the guided draw
-    guards = {}
+    guards, guard_budget = {}, []
     for threshold in GUARD_THRESHOLDS:
         G = guard_mask(test, positives, threshold)
         Gf = G.ravel()
@@ -139,6 +114,11 @@ def run_split(name, split, positives):
             if (~Gf).any():
                 pi[~Gf] = design(gw.ravel()[~Gf], b)
             guards[(threshold, b)] = dict(pi=pi, x=x)
+            if threshold == 1 and Gf.any():
+                p0 = design(gw, b).ravel()
+                guard_budget.append(dict(base, budget=b, guarded_labels=int(G.any(0).sum()), guarded_pairs=int(Gf.sum()), n_pairs=N,
+                                         expected_reviews_over_Bn=float(pi.sum() / (b * N)),
+                                         without_recomputation_over_Bn=float((p0[~Gf].sum() + b * Gf.sum()) / (b * N))))
             put_exact("guard", f"guided_draw_guard_lt{threshold}", b, (((1 - pi) / pi)[:, None] * (h - x) ** 2).sum(0) / N ** 2,
                       guarded_labels=int(G.any(0).sum()), guarded_pairs=int(G.sum()))
             put_exact("guard", f"uniform_draw_posterior_guard_lt{threshold}", b, (1 - b) / b * ((h - x) ** 2).sum(0) / N ** 2)
@@ -147,9 +127,8 @@ def run_split(name, split, positives):
         put_exact("guard", "guided_draw", b, (((1 - pi) / pi)[:, None] * d3 ** 2).sum(0) / N ** 2)
         put_exact("guard", "uniform_draw_posterior", b, (1 - b) / b * (d3 ** 2).sum(0) / N ** 2)
 
-    # Monte Carlo: RMSE and coverage of the 95% normal interval
     procedures = ["uniform_draw", "simple_mean", "regression_observed", "regression_posterior", "guided_draw_guard_lt1"]
-    procedures += [f"kept_{b1:g}+{b2:g}" for b1, b2 in KEPT] + ["stratified_neyman"]
+    procedures += [f"kept_{b1:g}+{b2:g}" for b1, b2 in KEPT] + ["stratified_neyman", "difference_sample_mean"]
     est = {(p, b): np.zeros((REPS, M)) for p in procedures for b in (BUDGETS if not p.startswith("kept") else (0,))}
     vh = {k: np.zeros((REPS, M)) for k in est}
     found = {k: np.zeros(REPS) for k in est}
@@ -164,18 +143,25 @@ def run_split(name, split, positives):
         e = lam * x.mean(0) + ym - lam * xm
         res = ys - lam * xs
         s2 = ((res - res.mean(0)) ** 2).sum(0) / max(ns - 2, 1)
-        return e, (1 - ns / N) * s2 / ns
+        return e, (1 - ns / N) * s2 / ns, int((sxx <= 0).sum())
 
     gbar, hqbar = g.mean(0), hq.mean(0)
+    smallest_sample = {b: N for b in BUDGETS}
+    constant_auxiliary = 0
     for r in range(REPS):
         u = np.random.default_rng([5002, *key, r]).random((n, test["observed"].shape[1]))[:, c["cols"]].ravel()
         for b in BUDGETS:
             idx = np.flatnonzero(u < b)
             ns = len(idx)
+            smallest_sample[b] = min(smallest_sample[b], ns)
             res = h[idx] - g[idx]
             k = ("uniform_draw", b)
             est[k][r] = gbar + res.sum(0) / b / N
             vh[k][r] = ((1 - b) / b ** 2 * res ** 2).sum(0) / N ** 2
+            found[k][r] = errors[idx].sum()
+            k = ("difference_sample_mean", b)
+            est[k][r] = gbar + res.mean(0)
+            vh[k][r] = np.nan
             found[k][r] = errors[idx].sum()
             ys = h[idx]
             k = ("simple_mean", b)
@@ -183,7 +169,9 @@ def run_split(name, split, positives):
             vh[k][r] = (1 - ns / N) * ys.var(0, ddof=1) / ns
             for aux_name, x in (("observed", g), ("posterior", hq)):
                 k = (f"regression_{aux_name}", b)
-                est[k][r], vh[k][r] = regression(idx, x)
+                est[k][r], vh[k][r], constant = regression(idx, x)
+                if aux_name == "observed":
+                    constant_auxiliary += constant
             gd = guards[(1, b)]
             idx = np.flatnonzero(u < gd["pi"])
             res = h[idx] - gd["x"][idx]
@@ -214,24 +202,43 @@ def run_split(name, split, positives):
                 v += (size / N) ** 2 * (1 - a / size) * dd.var(0, ddof=1) / a
             est[("stratified_neyman", b)][r], vh[("stratified_neyman", b)][r] = e, v
     for (p, b), e in est.items():
+        interval = p != "difference_sample_mean"
         sd = np.sqrt(np.maximum(vh[(p, b)], 0))
         cover = (truth >= e - Z95 * sd - 1e-15) & (truth <= e + Z95 * sd + 1e-15)
         for t, m in enumerate(names):
-            mc_rows.append(dict(base, procedure=p, budget=b, model=m, coverage=float(cover[:, t].mean()),
+            mc_rows.append(dict(base, procedure=p, budget=b, model=m, coverage=float(cover[:, t].mean()) if interval else np.nan,
                                 rmse_mc_pp=100 * float(np.sqrt(((e[:, t] - truth[t]) ** 2).mean())),
                                 bias_mc_pp=100 * float((e[:, t] - truth[t]).mean()),
-                                half_width_pp=100 * Z95 * float(sd[:, t].mean()),
-                                fraction_vhat_zero=float((vh[(p, b)][:, t] <= 0).mean()),
+                                half_width_pp=100 * Z95 * float(sd[:, t].mean()) if interval else np.nan,
+                                fraction_vhat_zero=float((vh[(p, b)][:, t] <= 0).mean()) if interval else np.nan,
                                 mean_errors_found=float(found[(p, b)].mean())))
+    squared = {(p, b): ((est[(p, b)] - truth) ** 2).mean(1) for p in PAIRED for b in BUDGETS}
     info.update(seconds=time.time() - t0, n_pairs=N, label_errors=int(errors.sum()),
                 guarded_labels_lt1=int(guard_mask(test, positives, 1).any(0).sum()),
-                guarded_labels_lt5=int(guard_mask(test, positives, 5).any(0).sum()))
+                guarded_labels_lt5=int(guard_mask(test, positives, 5).any(0).sum()),
+                **{f"smallest_sample_{b:g}": smallest_sample[b] for b in BUDGETS}, constant_auxiliary_samples=constant_auxiliary)
     print(f"{name} split {split}: {info['seconds']:.0f}s", flush=True)
-    return exact, mc_rows, info
+    return exact, mc_rows, info, guard_budget, squared
+
+
+def paired_differences(squared):
+    rows = []
+    for name, splits in CONFIGS:
+        for b in BUDGETS:
+            for other in PAIRED[1:]:
+                diff, var = [], []
+                for split in splits:
+                    a, c = squared[(name, split)][(PAIRED[0], b)], squared[(name, split)][(other, b)]
+                    ra, rc = np.sqrt(a.mean()), np.sqrt(c.mean())
+                    diff.append(100 * (ra - rc))
+                    linear = a / (2 * ra) - c / (2 * rc)
+                    var.append(100 ** 2 * linear.var(ddof=1) / len(linear))
+                d, se = float(np.mean(diff)), float(np.sqrt(np.sum(var)) / len(splits))
+                rows.append(dict(config=name, budget=b, procedure=PAIRED[0], other=other, difference_pp=d, se_pp=se, z=d / se))
+    return pd.DataFrame(rows)
 
 
 def accuracy_vs_trivial():
-    """5. Mean accuracy of the panel against the reference minus that of a classifier that never predicts a positive."""
     p = pd.read_csv(OUTPUTS / "model_panel.csv")
     p["trivial"] = 1 - p.prevalence_reference
     p["above"] = p.accuracy_reference > p.trivial
@@ -246,9 +253,6 @@ def accuracy_vs_trivial():
 
 
 def regime():
-    """Section 4 and the paragraph of Table D7: per configuration, the fraction of the observed positives that the
-    reference denies, the accuracy of a classifier that never predicts a positive, the mean accuracy of the panel and
-    the best model (mean over the splits), all with threshold 0.5 on all the test pairs."""
     rows = []
     for name, splits in CONFIGS:
         per_split = []
@@ -268,7 +272,6 @@ def regime():
 
 
 def identity_check(exact, mc):
-    """The parts shared with exact_audit.py and audit_coverage.py must give the same numbers."""
     checks = {}
     cov = pd.read_csv(OUTPUTS / "coverage.csv")
     a = mc[mc.procedure == "uniform_draw"].set_index(["config", "split", "budget", "model"]).coverage
@@ -296,12 +299,15 @@ def main():
     positives = load_pilot_positives()
     jobs = [(name, split) for name, splits in CONFIGS for split in splits]
     res = Parallel(n_jobs=4)(delayed(run_split)(name, split, positives[(name, split)]) for name, split in jobs)
-    exact = pd.DataFrame([r for e, _, _ in res for r in e])
-    mc = pd.DataFrame([r for _, m, _ in res for r in m])
-    info = pd.DataFrame([i for _, _, i in res])
+    exact = pd.DataFrame([r for e, *_ in res for r in e])
+    mc = pd.DataFrame([r for _, m, *_ in res for r in m])
+    info = pd.DataFrame([i for _, _, i, *_ in res])
     exact.to_csv(OUTPUTS / "reanalyses_exact.csv.gz", index=False)
     mc.to_csv(OUTPUTS / "reanalyses_monte_carlo.csv.gz", index=False)
     info.drop(columns="seconds").to_csv(OUTPUTS / "reanalyses_info.csv", index=False)
+    pd.DataFrame([r for *_, gb, _ in res for r in gb]).to_csv(OUTPUTS / "reanalyses_guard_budget.csv", index=False)
+    paired_differences({job: sq for job, (*_, sq) in zip(jobs, res)}).to_csv(
+        OUTPUTS / "reanalyses_paired_differences.csv", index=False)
     accuracy_vs_trivial().to_csv(OUTPUTS / "accuracy_vs_trivial.csv", index=False)
     regime().to_csv(OUTPUTS / "regime.csv", index=False)
     pd.DataFrame([dict(config=n, split=s, labels_without_pilot_positives=int((np.atleast_2d(v) == 0).any(0).sum()),

@@ -47,7 +47,7 @@ for k, digest in enumerate(PYX, 1):
         f"https://github.com/cleanlab/label-errors/raw/main/cross_validated_predicted_probabilities/imagenet_val_set_pyx.part{k}_of_4.npy", digest)
 REIMAGENET = {"class_update_config.json": "eba57cc4ef6fbe5cb24262605db962b7206d3ca67b7796c63c516193877f5720",
               "reannotation.jsonl": "e25897e79ce5bf0e47a1593e702b75cba70b8409861f93e94af6f47f7d7f91ea"}
-WIKI = {  # Wikipedia Talk Labels: Personal Attacks (Wulczyn, Thain and Dixon, 2017), Figshare 4054689
+WIKI = {
     "wiki_attacks/attack_annotated_comments.tsv": ("https://ndownloader.figshare.com/files/7554634",
                                                    "35348ef473842424f78bee54e83125064eddfbc250ebe49b4258a462a2509126"),
     "wiki_attacks/attack_annotations.tsv": ("https://ndownloader.figshare.com/files/7554637",

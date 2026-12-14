@@ -23,7 +23,6 @@ def split_binary(n, split, dataset):
 
 
 def mhs_groups(split):
-    """Hate speech item of MHS: "yes" as positive (three references) and, as a sensitivity, "yes" or "unsure" (half)."""
     d, _, texts = load_mhs()
     d = d.assign(hatespeech_yes=(d.hatespeech == 2).astype(int), hatespeech_unsure=(d.hatespeech >= 1).astype(int))
     observed, share = observed_and_others(d, ["hatespeech_yes"], texts.index, split, "comment_id")
@@ -43,7 +42,6 @@ def load_wiki():
 
 
 def wiki_groups(split):
-    """Personal attack label of Wikipedia Talk Labels (Wulczyn, Thain and Dixon, 2017), three references."""
     a, text = load_wiki()
     z = np.load(WIKI_EMBEDDINGS / "wiki_mpnet.npz", allow_pickle=False)
     assert list(z["ids"]) == [str(i) for i in text.index]

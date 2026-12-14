@@ -1,11 +1,3 @@
-"""Section 5.1 and Appendix D (Table D21): models and detectors independent of the panel.
-
-Part A evaluates, with selective review by self-confidence, models that do not share the representation of the detector: the
-labels of Qwen3-8B and Llama 3.1 8B (data/annotations) on the GoEmotions test texts that both annotated, and a zero-shot classifier
-on CLIP ViT-L/14 on COCO. Part B replaces the detector: per-class thresholds of confident learning, the self-confidence of a
-logistic regression on another representation, and the mean rank of the two self-confidences and of a nearest-neighbour score.
-Reads data/test_sets, data/independent_models and data/annotations; writes outputs/independent_models/.
-"""
 import json
 import sys
 from pathlib import Path
@@ -31,14 +23,12 @@ def order_of(score, key):
 
 
 def restrict(order, mask_flat):
-    """The order of the whole test set restricted to the pairs in the mask, as positions among those pairs."""
     sub = -np.ones(mask_flat.size, int)
     sub[mask_flat] = np.arange(mask_flat.sum())
     return sub[order[mask_flat[order]]]
 
 
 def prevalence_rule(scores, prevalence):
-    """In each category, the scores ranked first are positive, as many as the prevalence times the number of items."""
     n, n_labels = scores.shape
     y = np.zeros((n, n_labels), int)
     for j in range(n_labels):
@@ -137,7 +127,6 @@ def evaluate(c, models, detectors, part):
 
 
 def bootstrap(contributions, models, key):
-    """Paired bootstrap over test items of the mean over the splits of the mean deviation of the given models."""
     reps = []
     for c, weights in contributions.values():
         v = c[key][models].mean(0)
