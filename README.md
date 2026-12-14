@@ -1,6 +1,6 @@
 # Correcting only flagged test labels can overstate classifier accuracy
 
-Code and data to reproduce the experiments of the paper *Correcting only flagged test labels can overstate classifier accuracy* (Assucena Lopes, Humberto Brandão, Elaine R. Faria and Ricardo Cerri), submitted to *Data Mining and Knowledge Discovery* in the Journal Track of ECML PKDD 2027. The tag `v1.5-dami-submission` identifies the version that accompanies the submission; it supersedes the earlier tags `v1.0` to `v1.4`.
+Code and data to reproduce the experiments of the paper *Correcting only flagged test labels can overstate classifier accuracy* (Assucena Lopes, Humberto Brandão, Elaine R. Faria and Ricardo Cerri), submitted to *Data Mining and Knowledge Discovery* in the Journal Track of ECML PKDD 2027. The tag `v1.6-dami-submission` identifies the version that accompanies the submission; it supersedes the earlier tags `v1.0` to `v1.5`.
 
 The paper asks two questions. (Q1) How much does selective review of the flagged test labels change the measured accuracy of a fixed model, and its distance to the accuracy against the reference? (Q2) With the same review budget, how precisely does an audit by random draw estimate that accuracy, and when does it pay off to review a pilot sample of the training set to calibrate the detector that guides the draw?
 
@@ -19,7 +19,7 @@ python scripts/check_goemotions.py
 
 The last command prints the result that opens the paper: in GoEmotions, at the decision threshold 0.5 and with the same predictions, the mean deviation of the measured accuracy from the reference accuracy goes from -1.40 percentage points without review to +1.74 points after the 5% most suspicious pairs by self-confidence are reviewed.
 
-`./reproduce.sh` regenerates every table and figure of the main text and most appendix tables from the saved predictions, and compares them with the values printed in the manuscript. The comparison reports how many values it checked, how many were reproduced, how many are known differences and how many were not checked because their scripts were not part of the run (the raw-data analyses and the public test sets of Section 5.3 need the commands of the sections below); it exits with an error if any other difference appears. It took about 30 minutes on an 8-core laptop, most of it in the coverage simulation and in the analysis of the models independent of the panel (Section 5.1 and Table D21).
+`./reproduce.sh` regenerates every table and figure of the main text and most appendix tables from the saved predictions, and compares them with the values printed in the manuscript. The comparison reports how many values it checked, how many were reproduced, how many are known differences and how many were not checked because their scripts were not part of the run (the raw-data analyses and the public test sets of Section 5.3 need the commands of the sections below); it exits with an error if any other difference appears. It took about an hour on an 8-core laptop, most of it in the coverage simulation, in the reanalyses of the audit (Tables D23 and D24) and in the analysis of the models independent of the panel (Section 5.1 and Table D21).
 
 ## Three levels of reproduction
 
@@ -45,6 +45,7 @@ Level A uses the predictions that produced the reported results. Level B rebuild
 | `binary_test_sets` | Appendix D, binary labels: the same content as `test_sets` for the hate speech item of MHS and the personal attack label of Wikipedia Talk Labels | release asset of this repository |
 | `wiki_embeddings` | Appendix D, binary labels: frozen sentence embeddings of the 115864 Wikipedia comments (level B) | release asset of this repository |
 | `independent_models` | Section 5.1 and Table D21: per configuration and split, the inputs of the models and detectors independent of the panel that the test sets do not hold: the kDN score of the test pairs, the out-of-fold probabilities and observed labels of the training set (thresholds of confident learning), the probabilities of a logistic regression on `nomic-embed-text` embeddings (GoEmotions), the zero-shot CLIP ViT-L/14 scores of the test images (COCO) and the ids of the GoEmotions test texts | release asset of this repository |
+| `pilot_positives` | Tables 3 and D23 and Appendix D, guard of the guided draw: per configuration and split (per fold in the LLM), the number of reference positives of each label among the instances of the pilot, which the test sets do not hold; rebuilt from the raw labels by `scripts/build_pilot_positives.py` | release asset of this repository |
 | `raw` | GoEmotions, Measuring Hate Speech, COCO 2017 annotations, the COCO caption synonym list and DICES | official sources, checked by SHA-256 |
 | `raw_public` | Section 5.3: original labels, candidates and out-of-sample probabilities of Northcutt et al. (2021) for CIFAR-10 and ImageNet, CIFAR-10H counts, ReaL labels and ReaL rater answers | official sources, checked by SHA-256 |
 | `raw_wiki` | Appendix D, binary labels: comments and annotations of Wikipedia Talk Labels: Personal Attacks (Figshare 4054689) | official source, checked by SHA-256 |
@@ -100,6 +101,8 @@ All commands run from the repository root. Level A inputs are `data/test_sets` (
 | Table 3 (audit by random draw) | `python scripts/exact_audit.py` and `python scripts/audit_designs.py` | `outputs/exact_risk.csv.gz`, `outputs/design_risk.csv.gz` | `table3_audit` | TS |
 | Table 4 (budgets, keeping corrections) | as Tables 2 and 3 | as above | `table4_budget` | TS |
 | Sections 5.1 and 5.2, counts and ratios | as above | as above | `text_numbers`, `text_numbers_appendix` | TS |
+| Tables 3, 4, D23 and D24 (regression estimator, guard of the guided draw, Neyman stratification, corrections kept), Section 5.2 and Appendix D, reanalyses of the audit; Section 4 and the paragraph of Table D7 (the panel against a classifier that never predicts a positive) | `python scripts/reanalyses.py` | `outputs/reanalyses_exact.csv.gz`, `outputs/reanalyses_monte_carlo.csv.gz`, `outputs/reanalyses_info.csv`, `outputs/accuracy_vs_trivial.csv`, `outputs/regime.csv` | `table3_audit`, `table4_budget`, `tableD23_reanalyses`, `tableD24_kept`, `text_reanalyses`, `appendixD_panel_regime` | TS, `pilot_positives`, outputs of `selective_review.py`, `exact_audit.py` and `audit_coverage.py` |
+| Section 5.1 and Table D25 (intervals for the deviations of Table 2) | `python scripts/table2_intervals.py` | `outputs/table2_intervals.csv` | `tableD25_intervals` | TS |
 | Section 5.1, which models selective review favors, and Appendix D, what the detector reads | `python scripts/detector_reads.py` | `outputs/detector_reads/` | `section51_detector_reads` | `embeddings`, raw GoEmotions |
 | Section 5.2 and Appendix D, MHS all with rare labels | `python scripts/mhs_all_rare_labels.py` | `outputs/mhs_all_rare_labels.csv` | `text_numbers_appendix` | TS |
 | Section 5.2, pilot of 825 instances | `python scripts/pilot_size.py` | `outputs/pilot_size.csv.gz`, `outputs/pilot_size_degenerate_labels.csv` | `tableD14_pilot_size` | TS, PP |
@@ -121,7 +124,7 @@ All commands run from the repository root. Level A inputs are `data/test_sets` (
 | Section 5.3 and Appendix D, networks trained from scratch on CIFAR-10N | `python scripts/cifar10n_networks.py` | `outputs/cifar10n/` | `section53_cifar10n` | `public_test_sets` |
 | Section 5.3 and Appendix D, CIFAR-10 public test set | `python scripts/cifar10_public_test_set.py` | `outputs/public_test_sets/cifar10_*.csv` | `section53_cifar10` | `public_test_sets`, `raw_public` |
 | Section 5.1, which models selective review favors, Table D21 and Appendix D, models and detectors independent of the panel | `python scripts/independent_models.py` | `outputs/independent_models/` | `tableD21_independent`, `appendixD_independent` | TS, `independent_models`, `data/annotations` |
-| Table D20 and Appendix D, binary labels | `python scripts/binary_experiments.py` | `outputs/binary/` | `tableD20_binary`, `appendixD_binary` | `binary_test_sets` |
+| Tables D20 and D22 and Appendix D, binary labels | `python scripts/binary_experiments.py` | `outputs/binary/` | `tableD20_binary`, `tableD22_binary_budgets`, `appendixD_binary` | `binary_test_sets` |
 | Section 5.3, Table D16 and Table D17, ImageNet | `python scripts/imagenet_public_test_set.py` | `outputs/public_test_sets/imagenet_*.csv` | `section53_imagenet`, `tableD17_imagenet_procedures` | `public_test_sets`, `raw_public`, `reimagenet` |
 
 Table and figure numbers follow the submitted PDF. `python scripts/check_against_paper.py` compares every table file with the values printed in the manuscript (`paper_values.csv`, transcribed from the final manuscript) at the printed precision and writes `outputs/check_against_paper.csv`.
@@ -168,7 +171,7 @@ python scripts/fetch_data.py raw embeddings
 python scripts/build_test_sets.py
 ```
 
-`build_test_sets.py` writes `data/test_sets_rebuilt/` and `data/pilot_posteriors/`, and prints the largest difference between each rebuilt test set and the saved one. The self-confidence scores of the training pairs are rounded to float32 before the calibrated detector is fitted, as in the original run, where they were cached in that precision; the language-model configuration was not cached and stays in float64.
+`build_test_sets.py` writes `data/test_sets_rebuilt/` and `data/pilot_posteriors/`, and prints the largest difference between each rebuilt test set and the saved one. `python scripts/build_pilot_positives.py` counts the reference positives of each label in the pilot of each split from the raw labels, writes `data/pilot_positives_rebuilt/` and compares it with the released `pilot_positives`. The self-confidence scores of the training pairs are rounded to float32 before the calibrated detector is fitted, as in the original run, where they were cached in that precision; the language-model configuration was not cached and stays in float64.
 
 ### Recomputing embeddings and annotations (level C)
 
@@ -182,7 +185,7 @@ python scripts/annotate_with_llm.py --model qwen3:8b --output data/annotations/r
 
 ## Verification status
 
-The release was validated in a clean clone with the commands above. Of the 1187 values printed in the manuscript that the scripts cover, all 1187 are reproduced at the printed precision.
+The release was validated in a clean clone with the commands above. Of the 1572 values printed in the manuscript that the scripts cover, all 1572 are reproduced at the printed precision.
 
 | Item | Status |
 |---|---|
@@ -197,6 +200,7 @@ The release was validated in a clean clone with the commands above. Of the 1187 
 | Tables C4 and D10 | regenerated from the saved per-repetition posteriors and scores of the original run (level A); identical to the original outputs. Computing these inputs from the embeddings is not part of this release |
 | Third-party label files of Section 5.3 (Northcutt et al., CIFAR-10H, ReaL, ReImageNet) | downloaded from the official sources; byte-identical to those used |
 | Table D20 and the binary-label paragraph of Appendix D | regenerated from the saved predictions (level A); identical to the outputs of the original run. The 21 binary test sets rebuilt from the embeddings and labels (level B) are bit-identical to the saved ones |
+| Tables 3 and 4 (rows of the regression estimator, of the guard and of the corrections kept), Tables D22 to D25, the reanalyses of Section 5.2 and Appendix D, and the paragraphs of Section 4 and of Table D7 on the classifier that never predicts a positive | regenerated from the saved test sets and the `pilot_positives` counts (level A); identical to the outputs of the original analyses. The pilot counts rebuilt from the raw labels (level B) are identical to the released ones |
 | Section 5.1 and Table D21 (models and detectors independent of the panel) | regenerated from the saved test sets, the `independent_models` inputs and the released annotations (level A); identical to the outputs of the original run. The `independent_models` inputs are those of the original run; computing them from the embeddings (the `nomic-embed-text` encoder in Ollama, the CLIP text encoder and the kDN score) is not part of this release |
 | Language-model annotations | re-annotated the first 3 texts with Ollama 0.34.2 and `qwen3:8b` (digest `500a1f067a9f`, Q4_K_M): the labels of 2 texts were reproduced, and one label of the third changed; the logits differ. The released annotations are those used in the paper |
 

@@ -111,14 +111,22 @@ def main():
     t2.add("per-label threshold: RMSE, selective review", rms_then_mean(review("per_label"), "deviation"), 100)
     out.append(t2.write())
 
+    reanalyses_file = OUTPUTS / "reanalyses_exact.csv.gz"
+    rx = pd.read_csv(reanalyses_file) if reanalyses_file.exists() else None
+
+    def reanalysis(procedure, budget=0.05):
+        return rms_then_mean(rx[(rx.procedure == procedure) & np.isclose(rx.budget, budget)], "rmse_pp")
+
     t3 = Table("table3_audit")
     t3.add("selective review, self-confidence", rms_then_mean(review(), "deviation"), 100)
     t3.add("uniform draw", rms_then_mean(exact("uniform_draw"), "rmse_pp"))
-    t3.add("uniform draw, simple mean", rms_then_mean(exact("simple_mean_approximate"), "rmse_pp"))
+    if rx is not None:
+        t3.add("uniform draw, regression", reanalysis("regression_observed"))
     t3.add("instance sample", rms_then_mean(exact("instance_sample"), "rmse_pp"))
     t3.add("guided draw", rms_then_mean(exact("guided_draw"), "rmse_pp"))
+    if rx is not None:
+        t3.add("guided draw with the guard", reanalysis("guided_draw_guard_lt1"))
     ney = designs[(designs.procedure == "stratified_neyman") & (designs.population == ALL) & np.isclose(designs.budget, 0.05)]
-    t3.add("Neyman stratification", rms_then_mean(ney, "rmse_pp"))
     t3.add("uniform draw with the pilot and the 5% spent on the test set", rms_then_mean(exact("uniform_draw_same_cost"), "rmse_pp"))
     t3.add("same, LLM with the distinct texts of the pilot", rms_then_mean(exact("uniform_draw_same_cost_distinct"), "rmse_pp"))
     out.append(t3.write())
@@ -129,9 +137,9 @@ def main():
     for b in (0.01, 0.02, 0.05, 0.10, 0.20):
         t4.add(f"uniform draw, {b:.0%}", rms_then_mean(exact("uniform_draw", b), "rmse_pp"))
     kept = exact("kept_corrections", None)
-    for b in (0.02, 0.10, 0.20):
-        k = kept[np.isclose(kept.budget, b) & np.isclose(kept.first_stage, b / 2)]
-        t4.add(f"corrections kept, {b:.0%}", rms_then_mean(k, "rmse_pp"))
+    for label, b1, b2 in (("5% (2% and 3%)", 0.02, 0.03), ("10%", 0.05, 0.05), ("20%", 0.10, 0.10)):
+        k = kept[np.isclose(kept.first_stage, b1) & np.isclose(kept.second_stage, b2)]
+        t4.add(f"corrections kept, {label}", rms_then_mean(k, "rmse_pp"))
     out.append(t4.write())
 
     te = Table("tableD6_evaluation")
@@ -551,6 +559,14 @@ def main():
                          ("budgets in which the uniform draw has a smaller RMSE", "budgets_uniform_smaller")):
             tb.add(row, six[col])
         out.append(tb.write())
+        bc = pd.read_csv(OUTPUTS / "binary" / "budget_comparison.csv")
+        bc = bc[~bc.config.str.contains("unsure")]
+        tg = Table("tableD22_binary_budgets")
+        for b in (0.01, 0.02, 0.05, 0.10, 0.20):
+            x = bc[np.isclose(bc.budget, b)].set_index("config")
+            tg.add(f"{b:.0%}: selective review", x.selective)
+            tg.add(f"{b:.0%}: uniform draw", x.uniform)
+        out.append(tg.write())
         ta = Table("appendixD_binary")
         for row, col in (("comments", "comments"), ("training comments", "training_comments"), ("pilot comments", "pilot_comments"),
                          ("reviews with 5%", "reviews_5"),
@@ -630,8 +646,140 @@ def main():
                 ta.rows.append(dict(table=ta.name, row=f"label errors corrected with 5%, {detector}", column=config, value=float(x.errors_fixed.mean())))
             for col in ("deviation_before", "deviation_after", "after_low", "after_high", "abs_difference", "abs_difference_low", "abs_difference_high"):
                 ta.rows.append(dict(table=ta.name, row=f"independent models: {col}", column=config, value=float(dc.loc[config, col])))
+        sc5 = rv[(rv.config == "goemotions_half") & (rv.part == "A") & (rv.detector == "self_confidence") & np.isclose(rv.budget, .05)]
+        uniform = 100 * np.sqrt((1 - .05) / .05 * sc5.label_errors) / sc5.n_pairs  # exact RMSE of a uniform draw of 5% of these pairs
+        ta.rows += [dict(table=ta.name, row="language models: largest absolute deviation after 5% in a split", column="goemotions_half",
+                         value=100 * float(sc5[["deviation_qwen", "deviation_llama"]].abs().max().max())),
+                    dict(table=ta.name, row="uniform draw of 5% of these pairs: RMSE by split", column="min", value=float(uniform.min())),
+                    dict(table=ta.name, row="uniform draw of 5% of these pairs: RMSE by split", column="max", value=float(uniform.max()))]
         out.append(tt.write())
         out.append(ta.write())
+
+    if rx is not None:
+        mc = pd.read_csv(OUTPUTS / "reanalyses_monte_carlo.csv.gz")
+        info = pd.read_csv(OUTPUTS / "reanalyses_info.csv")
+        budgets = (0.01, 0.02, 0.05, 0.10, 0.20)
+        R, G, N = "regression_observed", "guided_draw_guard_lt1", "stratified_neyman"
+
+        def simulated(procedure, budget=0.05):
+            return rms_then_mean(mc[(mc.procedure == procedure) & np.isclose(mc.budget, budget)], "rmse_mc_pp")
+
+        def coverage(procedure, budget=0.05):
+            return 100 * mean_by_config(mc[(mc.procedure == procedure) & np.isclose(mc.budget, budget)], "coverage")
+
+        def kept_name(b1, b2):
+            return f"kept_{b1:g}+{b2:g}"
+
+        def kept_label(b1, b2):
+            return f"{100 * (b1 + b2):g}% ({100 * b1:g}% and {100 * b2:g}%)"
+
+        def over(fn, procedure, chosen=budgets):
+            return pd.concat([fn(procedure, b) for b in chosen])
+
+        def min_max(table, row, values):
+            table.rows += [dict(table=table.name, row=row, column=k, value=float(v)) for k, v in (("min", values.min()), ("max", values.max()))]
+
+        def count(table, row, value):
+            table.rows.append(dict(table=table.name, row=row, column="count", value=float(value)))
+
+        tr = Table("tableD23_reanalyses")
+        for row, procedure in (("uniform draw, simple mean", "simple_mean"), ("uniform draw, regression", R),
+                               ("uniform draw, regression with the posterior", "regression_posterior"), ("Neyman stratification", N),
+                               ("guided draw", "guided_draw"), ("guided draw with the guard", G)):
+            tr.add(f"RMSE, {row}", reanalysis(procedure))
+        for row, procedure in (("uniform draw, regression", R), ("Neyman stratification", N), ("guided draw with the guard", G)):
+            tr.add(f"coverage (%), {row}", coverage(procedure))
+        out.append(tr.write())
+
+        kept_order = ((0.01, 0.01), (0.02, 0.03), (0.01, 0.04), (0.05, 0.05), (0.02, 0.08), (0.10, 0.10), (0.05, 0.15))
+        tk = Table("tableD24_kept")
+        for b1, b2 in kept_order:
+            tk.add(f"RMSE, {kept_label(b1, b2)}", rms_then_mean(rx[rx.procedure == kept_name(b1, b2)], "rmse_pp"))
+        for b1, b2 in kept_order:
+            tk.add(f"coverage (%), {kept_label(b1, b2)}", 100 * mean_by_config(mc[mc.procedure == kept_name(b1, b2)], "coverage"))
+        out.append(tk.write())
+
+        # numbers quoted in Section 5.2 and in the paragraph "Reanalyses of the audit" of Appendix D
+        tq = Table("text_reanalyses")
+        uniform = {b: reanalysis("uniform_draw", b) for b in budgets}
+        simple = {b: reanalysis("simple_mean", b) for b in budgets}
+        regression = {b: reanalysis(R, b) for b in budgets}
+        count(tq, "regression: combinations with design error not above the uniform draw and the simple mean",
+              sum((regression[b] <= np.minimum(uniform[b], simple[b]) + 1e-12).sum() for b in budgets))
+        count(tq, "regression: combinations with simulated RMSE below the uniform draw and the simple mean",
+              sum((simulated(R, b) < np.minimum(simulated("uniform_draw", b), simulated("simple_mean", b))).sum() for b in budgets))
+        min_max(tq, "regression: simulated RMSE / design error, five budgets", pd.concat([simulated(R, b) / regression[b] for b in budgets]))
+        tq.add("5%: uniform draw / regression", uniform[0.05] / regression[0.05])
+        tq.add("5%: simple mean / regression", simple[0.05] / regression[0.05])
+        tq.add("5%: selective review / regression", reanalysis("selective_review") / regression[0.05])
+        min_max(tq, "regression: coverage (%), 5% or more", over(coverage, R, (0.05, 0.10, 0.20)))
+        for b in (0.01, 0.02):
+            tq.add(f"regression: coverage (%), {b:.0%}", coverage(R, b))
+        count(tq, "regression with the posterior: configurations with a smaller error than with the observed label",
+              (reanalysis("regression_posterior") < regression[0.05]).sum())
+        guarded = info.groupby("config").guarded_labels_lt1
+        tq.add("guard: labels guarded, total over the splits", guarded.sum())
+        tq.add("guard: splits with a guarded label", info.assign(g=info.guarded_labels_lt1 > 0).groupby("config").g.sum())
+        for split in (1, 2, 3):
+            s = info[info.split == split].set_index("config").guarded_labels_lt1
+            tq.add(f"guard: labels guarded, split {split}", s)
+        guided, guard = {b: reanalysis("guided_draw", b) for b in budgets}, {b: reanalysis(G, b) for b in budgets}
+        tq.add("guard, 5%: uniform draw / guided draw with the guard", uniform[0.05] / guard[0.05])
+        min_max(tq, "guard: uniform draw / guided draw with the guard, five budgets", pd.concat([uniform[b] / guard[b] for b in budgets]))
+        min_max(tq, "guard: coverage (%), 5% or more", over(coverage, G, (0.05, 0.10, 0.20)))
+        min_max(tq, "guard: coverage (%), five budgets", over(coverage, G))
+        tq.add("guard, 5%: change of the error of the guided draw (%)", 100 * (guard[0.05] / guided[0.05] - 1))
+        lt5 = reanalysis("guided_draw_guard_lt5")
+        tq.add("guard on fewer than 5 positives, 5%: RMSE", lt5)
+        count(tq, "guard on fewer than 5 positives, 5%: configurations below the uniform draw", (lt5 < uniform[0.05]).sum())
+        tq.add("Neyman, 5%: simulated RMSE / exact error", simulated(N) / reanalysis(N))
+        min_max(tq, "Neyman: coverage (%), 5% or more", over(coverage, N, (0.05, 0.10, 0.20)))
+        tq.add("Neyman: coverage (%), 1%", coverage(N, 0.01))
+        kept_risk = {(b1, b2): rms_then_mean(rx[rx.procedure == kept_name(b1, b2)], "rmse_pp") for b1, b2 in kept_order}
+        kept_coverage = {(b1, b2): 100 * mean_by_config(mc[mc.procedure == kept_name(b1, b2)], "coverage") for b1, b2 in kept_order}
+        min_max(tq, "corrections kept: coverage (%), all divisions", pd.concat(kept_coverage.values()))
+        count(tq, "corrections kept: combinations of configuration and division", sum(len(v) for v in kept_coverage.values()))
+        tq.add("corrections kept, 5% (2% and 3%) / selective review, 5%", kept_risk[(0.02, 0.03)] / reanalysis("selective_review"))
+        tq.add("corrections kept, 5% (2% and 3%) / uniform draw, 5%", kept_risk[(0.02, 0.03)] / uniform[0.05])
+        for (b1, b2), b in (((0.02, 0.03), 0.05), ((0.05, 0.05), 0.10)):
+            count(tq, f"corrections kept, {kept_label(b1, b2)}: configurations below selective review alone",
+                  (kept_risk[(b1, b2)] < reanalysis("selective_review", b)).sum())
+        for b1, b2 in ((0.01, 0.01), (0.02, 0.03), (0.01, 0.04), (0.05, 0.05), (0.10, 0.10)):
+            tq.add(f"corrections kept, {kept_label(b1, b2)}: below the uniform draw of the same budget",
+                   (kept_risk[(b1, b2)] < uniform[round(b1 + b2, 2)]).astype(int))
+        out.append(tq.write())
+
+        # paragraph of Table D7 (Section 4 quotes the same numbers)
+        regime_file, trivial_file = OUTPUTS / "regime.csv", OUTPUTS / "accuracy_vs_trivial.csv"
+        tg = Table("appendixD_panel_regime")
+        if regime_file.exists():
+            rg = pd.read_csv(regime_file).set_index("config")
+            for row, col, scale in (("observed positives denied by the reference (%)", "denied_fraction", 100),
+                                    ("accuracy of the classifier that never predicts a positive (%)", "never_positive_accuracy", 100),
+                                    ("best model minus the classifier that never predicts a positive (points)", "best_minus_never_positive", 100),
+                                    ("mean accuracy of the panel (%)", "panel_accuracy_mean", 100),
+                                    ("best model is the one trained on the reference", "best_is_reference_model", 1)):
+                tg.add(row, rg[col], scale)
+        if trivial_file.exists():
+            av = pd.read_csv(trivial_file)
+            tg.add("per-label threshold: mean accuracy of the panel minus the classifier that never predicts a positive (points)",
+                   av[av.rule == "per_label"].set_index("config").difference_pp)
+        if tg.rows:
+            out.append(tg.write())
+
+    intervals_file = OUTPUTS / "table2_intervals.csv"
+    if intervals_file.exists():
+        iv2 = pd.read_csv(intervals_file)
+        tv = Table("tableD25_intervals")
+        for rule, title in ((T05, "threshold 0.5"), ("per_label", "per-label threshold")):
+            for row in ("no review", "selective review"):
+                x = iv2[(iv2.rule == rule) & (iv2.row == row)].set_index("config")
+                tv.add(f"{title}, {row}: deviation", x.deviation_pp)
+                tv.add(f"{title}, {row}: interval, low", x.low)
+                tv.add(f"{title}, {row}: interval, high", x.high)
+        tv.rows.append(dict(table=tv.name, row="intervals that exclude zero, also in each split", column="count",
+                            value=float((iv2.excludes_zero & iv2.excludes_zero_in_each_split).sum())))
+        out.append(tv.write())
 
     pd.concat(out).to_csv(TABLES / "all_tables.csv", index=False)
 

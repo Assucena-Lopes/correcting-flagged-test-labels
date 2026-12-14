@@ -10,7 +10,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from flagged_review.core import DATA
 
-RELEASE = "https://github.com/Assucena-Lopes/correcting-flagged-test-labels/releases/download/v1.5-dami-submission"
+RELEASE = "https://github.com/Assucena-Lopes/correcting-flagged-test-labels/releases/download/v1.6-dami-submission"
 ASSETS = {
     "test_sets.tar.gz": "21eebb0fc227d3df8ad772cee6c03f258518a93725eff7b1cd69619f49d272f2",
     "pilot_posteriors.tar.gz": "bf2ebef6a9e778ecda0cf6bcd137d1809ac8b09050ec17089d228eb8fa307c7d",
@@ -20,6 +20,7 @@ ASSETS = {
     "binary_test_sets.tar.gz": "caaec9e713f4da9e89dc3d2fdcb8028e27470e281db8039edd579412fabb52b3",
     "wiki_embeddings.tar.gz": "88ce5a7465053b50477bf41bb85dee7609df4bf8778d014db65e0cd2562e78db",
     "independent_models.tar.gz": "16fce6a54d8f9ad11c36ab0ea33882933c748418b4dd05d0249079ecc6d711b8",
+    "pilot_positives.tar.gz": "3e39fe061b6c0a1bcf782bd0030fa2bd4deb998becc75bd3475b438d6102de21",
 }
 LABEL_ERRORS = "https://raw.githubusercontent.com/cleanlab/label-errors/main"
 REAL = "https://raw.githubusercontent.com/google-research/reassessed-imagenet/master"
@@ -89,7 +90,7 @@ def download(url, path, digest):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("what", nargs="+", choices=["test_sets", "pilot_posteriors", "embeddings", "public_test_sets", "reversal_zone",
-                                                    "binary_test_sets", "wiki_embeddings", "independent_models", "raw", "raw_public", "raw_wiki",
+                                                    "binary_test_sets", "wiki_embeddings", "independent_models", "pilot_positives", "raw", "raw_public", "raw_wiki",
                                                     "reimagenet"])
     args = parser.parse_args()
     for name in args.what:

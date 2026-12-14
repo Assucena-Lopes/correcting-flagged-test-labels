@@ -107,12 +107,6 @@ table3_audit,uniform draw,mhs_all,0.527
 table3_audit,uniform draw,coco_captions,0.077
 table3_audit,uniform draw,coco_instances,0.113
 table3_audit,uniform draw,llm_half,0.483
-table3_audit,"uniform draw, simple mean",goemotions_half,0.221
-table3_audit,"uniform draw, simple mean",mhs_any,0.674
-table3_audit,"uniform draw, simple mean",mhs_all,0.449
-table3_audit,"uniform draw, simple mean",coco_captions,0.093
-table3_audit,"uniform draw, simple mean",coco_instances,0.123
-table3_audit,"uniform draw, simple mean",llm_half,0.353
 table3_audit,instance sample,goemotions_half,0.165
 table3_audit,instance sample,mhs_any,1.004
 table3_audit,instance sample,mhs_all,0.481
@@ -125,12 +119,6 @@ table3_audit,guided draw,mhs_all,1.146
 table3_audit,guided draw,coco_captions,0.033
 table3_audit,guided draw,coco_instances,0.052
 table3_audit,guided draw,llm_half,0.181
-table3_audit,Neyman stratification,goemotions_half,0.146
-table3_audit,Neyman stratification,mhs_any,0.431
-table3_audit,Neyman stratification,mhs_all,0.279
-table3_audit,Neyman stratification,coco_captions,0.037
-table3_audit,Neyman stratification,coco_instances,0.056
-table3_audit,Neyman stratification,llm_half,0.183
 table3_audit,uniform draw with the pilot and the 5% spent on the test set,goemotions_half,0.062
 table3_audit,uniform draw with the pilot and the 5% spent on the test set,mhs_any,0.084
 table3_audit,uniform draw with the pilot and the 5% spent on the test set,mhs_all,0.070
@@ -198,12 +186,6 @@ table4_budget,"uniform draw, 20%",mhs_all,0.242
 table4_budget,"uniform draw, 20%",coco_captions,0.035
 table4_budget,"uniform draw, 20%",coco_instances,0.052
 table4_budget,"uniform draw, 20%",llm_half,0.221
-table4_budget,"corrections kept, 2%",goemotions_half,0.642
-table4_budget,"corrections kept, 2%",mhs_any,1.382
-table4_budget,"corrections kept, 2%",mhs_all,1.082
-table4_budget,"corrections kept, 2%",coco_captions,0.149
-table4_budget,"corrections kept, 2%",coco_instances,0.241
-table4_budget,"corrections kept, 2%",llm_half,1.049
 table4_budget,"corrections kept, 10%",goemotions_half,0.171
 table4_budget,"corrections kept, 10%",mhs_any,0.526
 table4_budget,"corrections kept, 10%",mhs_all,0.299
@@ -1186,3 +1168,406 @@ appendixD_independent,"llama: F1 micro deviation, no review",goemotions_half,-2.
 appendixD_independent,"llama: F1 micro deviation, 5%",goemotions_half,-11.01
 appendixD_independent,independent models: after_low,goemotions_half,0.02
 appendixD_independent,independent models: after_high,goemotions_half,0.22
+table3_audit,"uniform draw, regression",goemotions_half,0.216
+table3_audit,"uniform draw, regression",mhs_any,0.584
+table3_audit,"uniform draw, regression",mhs_all,0.392
+table3_audit,"uniform draw, regression",coco_captions,0.074
+table3_audit,"uniform draw, regression",coco_instances,0.109
+table3_audit,"uniform draw, regression",llm_half,0.343
+table3_audit,guided draw with the guard,goemotions_half,0.141
+table3_audit,guided draw with the guard,mhs_any,0.426
+table3_audit,guided draw with the guard,mhs_all,0.185
+table3_audit,guided draw with the guard,coco_captions,0.033
+table3_audit,guided draw with the guard,coco_instances,0.052
+table3_audit,guided draw with the guard,llm_half,0.186
+table4_budget,"corrections kept, 5% (2% and 3%)",goemotions_half,0.327
+table4_budget,"corrections kept, 5% (2% and 3%)",mhs_any,0.761
+table4_budget,"corrections kept, 5% (2% and 3%)",mhs_all,0.552
+table4_budget,"corrections kept, 5% (2% and 3%)",coco_captions,0.068
+table4_budget,"corrections kept, 5% (2% and 3%)",coco_instances,0.125
+table4_budget,"corrections kept, 5% (2% and 3%)",llm_half,0.568
+tableD23_reanalyses,"RMSE, uniform draw, simple mean",goemotions_half,0.221
+tableD23_reanalyses,"RMSE, uniform draw, simple mean",mhs_any,0.674
+tableD23_reanalyses,"RMSE, uniform draw, simple mean",mhs_all,0.449
+tableD23_reanalyses,"RMSE, uniform draw, simple mean",coco_captions,0.093
+tableD23_reanalyses,"RMSE, uniform draw, simple mean",coco_instances,0.123
+tableD23_reanalyses,"RMSE, uniform draw, simple mean",llm_half,0.353
+tableD23_reanalyses,"RMSE, uniform draw, regression",goemotions_half,0.216
+tableD23_reanalyses,"RMSE, uniform draw, regression",mhs_any,0.584
+tableD23_reanalyses,"RMSE, uniform draw, regression",mhs_all,0.392
+tableD23_reanalyses,"RMSE, uniform draw, regression",coco_captions,0.074
+tableD23_reanalyses,"RMSE, uniform draw, regression",coco_instances,0.109
+tableD23_reanalyses,"RMSE, uniform draw, regression",llm_half,0.343
+tableD23_reanalyses,"RMSE, uniform draw, regression with the posterior",goemotions_half,0.201
+tableD23_reanalyses,"RMSE, uniform draw, regression with the posterior",mhs_any,0.522
+tableD23_reanalyses,"RMSE, uniform draw, regression with the posterior",mhs_all,0.419
+tableD23_reanalyses,"RMSE, uniform draw, regression with the posterior",coco_captions,0.063
+tableD23_reanalyses,"RMSE, uniform draw, regression with the posterior",coco_instances,0.090
+tableD23_reanalyses,"RMSE, uniform draw, regression with the posterior",llm_half,0.236
+tableD23_reanalyses,"RMSE, Neyman stratification",goemotions_half,0.146
+tableD23_reanalyses,"RMSE, Neyman stratification",mhs_any,0.431
+tableD23_reanalyses,"RMSE, Neyman stratification",mhs_all,0.279
+tableD23_reanalyses,"RMSE, Neyman stratification",coco_captions,0.037
+tableD23_reanalyses,"RMSE, Neyman stratification",coco_instances,0.056
+tableD23_reanalyses,"RMSE, Neyman stratification",llm_half,0.183
+tableD23_reanalyses,"RMSE, guided draw",goemotions_half,0.141
+tableD23_reanalyses,"RMSE, guided draw",mhs_any,0.426
+tableD23_reanalyses,"RMSE, guided draw",mhs_all,1.146
+tableD23_reanalyses,"RMSE, guided draw",coco_captions,0.033
+tableD23_reanalyses,"RMSE, guided draw",coco_instances,0.052
+tableD23_reanalyses,"RMSE, guided draw",llm_half,0.181
+tableD23_reanalyses,"RMSE, guided draw with the guard",goemotions_half,0.141
+tableD23_reanalyses,"RMSE, guided draw with the guard",mhs_any,0.426
+tableD23_reanalyses,"RMSE, guided draw with the guard",mhs_all,0.185
+tableD23_reanalyses,"RMSE, guided draw with the guard",coco_captions,0.033
+tableD23_reanalyses,"RMSE, guided draw with the guard",coco_instances,0.052
+tableD23_reanalyses,"RMSE, guided draw with the guard",llm_half,0.186
+tableD23_reanalyses,"coverage (%), uniform draw, regression",goemotions_half,94.9
+tableD23_reanalyses,"coverage (%), uniform draw, regression",mhs_any,95.1
+tableD23_reanalyses,"coverage (%), uniform draw, regression",mhs_all,94.4
+tableD23_reanalyses,"coverage (%), uniform draw, regression",coco_captions,94.5
+tableD23_reanalyses,"coverage (%), uniform draw, regression",coco_instances,95.2
+tableD23_reanalyses,"coverage (%), uniform draw, regression",llm_half,94.5
+tableD23_reanalyses,"coverage (%), Neyman stratification",goemotions_half,94.7
+tableD23_reanalyses,"coverage (%), Neyman stratification",mhs_any,94.3
+tableD23_reanalyses,"coverage (%), Neyman stratification",mhs_all,95.1
+tableD23_reanalyses,"coverage (%), Neyman stratification",coco_captions,94.8
+tableD23_reanalyses,"coverage (%), Neyman stratification",coco_instances,95.2
+tableD23_reanalyses,"coverage (%), Neyman stratification",llm_half,94.9
+tableD23_reanalyses,"coverage (%), guided draw with the guard",goemotions_half,94.6
+tableD23_reanalyses,"coverage (%), guided draw with the guard",mhs_any,95.0
+tableD23_reanalyses,"coverage (%), guided draw with the guard",mhs_all,95.0
+tableD23_reanalyses,"coverage (%), guided draw with the guard",coco_captions,94.7
+tableD23_reanalyses,"coverage (%), guided draw with the guard",coco_instances,95.2
+tableD23_reanalyses,"coverage (%), guided draw with the guard",llm_half,94.4
+tableD24_kept,"RMSE, 2% (1% and 1%)",goemotions_half,0.642
+tableD24_kept,"RMSE, 2% (1% and 1%)",mhs_any,1.382
+tableD24_kept,"RMSE, 2% (1% and 1%)",mhs_all,1.082
+tableD24_kept,"RMSE, 2% (1% and 1%)",coco_captions,0.149
+tableD24_kept,"RMSE, 2% (1% and 1%)",coco_instances,0.241
+tableD24_kept,"RMSE, 2% (1% and 1%)",llm_half,1.049
+tableD24_kept,"RMSE, 5% (2% and 3%)",goemotions_half,0.327
+tableD24_kept,"RMSE, 5% (2% and 3%)",mhs_any,0.761
+tableD24_kept,"RMSE, 5% (2% and 3%)",mhs_all,0.552
+tableD24_kept,"RMSE, 5% (2% and 3%)",coco_captions,0.068
+tableD24_kept,"RMSE, 5% (2% and 3%)",coco_instances,0.125
+tableD24_kept,"RMSE, 5% (2% and 3%)",llm_half,0.568
+tableD24_kept,"RMSE, 5% (1% and 4%)",goemotions_half,0.316
+tableD24_kept,"RMSE, 5% (1% and 4%)",mhs_any,0.680
+tableD24_kept,"RMSE, 5% (1% and 4%)",mhs_all,0.533
+tableD24_kept,"RMSE, 5% (1% and 4%)",coco_captions,0.074
+tableD24_kept,"RMSE, 5% (1% and 4%)",coco_instances,0.119
+tableD24_kept,"RMSE, 5% (1% and 4%)",llm_half,0.517
+tableD24_kept,"RMSE, 10% (5% and 5%)",goemotions_half,0.171
+tableD24_kept,"RMSE, 10% (5% and 5%)",mhs_any,0.526
+tableD24_kept,"RMSE, 10% (5% and 5%)",mhs_all,0.299
+tableD24_kept,"RMSE, 10% (5% and 5%)",coco_captions,0.034
+tableD24_kept,"RMSE, 10% (5% and 5%)",coco_instances,0.079
+tableD24_kept,"RMSE, 10% (5% and 5%)",llm_half,0.366
+tableD24_kept,"RMSE, 10% (2% and 8%)",goemotions_half,0.195
+tableD24_kept,"RMSE, 10% (2% and 8%)",mhs_any,0.453
+tableD24_kept,"RMSE, 10% (2% and 8%)",mhs_all,0.329
+tableD24_kept,"RMSE, 10% (2% and 8%)",coco_captions,0.041
+tableD24_kept,"RMSE, 10% (2% and 8%)",coco_instances,0.075
+tableD24_kept,"RMSE, 10% (2% and 8%)",llm_half,0.339
+tableD24_kept,"RMSE, 20% (10% and 10%)",goemotions_half,0.085
+tableD24_kept,"RMSE, 20% (10% and 10%)",mhs_any,0.300
+tableD24_kept,"RMSE, 20% (10% and 10%)",mhs_all,0.115
+tableD24_kept,"RMSE, 20% (10% and 10%)",coco_captions,0.016
+tableD24_kept,"RMSE, 20% (10% and 10%)",coco_instances,0.045
+tableD24_kept,"RMSE, 20% (10% and 10%)",llm_half,0.187
+tableD24_kept,"RMSE, 20% (5% and 15%)",goemotions_half,0.093
+tableD24_kept,"RMSE, 20% (5% and 15%)",mhs_any,0.286
+tableD24_kept,"RMSE, 20% (5% and 15%)",mhs_all,0.163
+tableD24_kept,"RMSE, 20% (5% and 15%)",coco_captions,0.019
+tableD24_kept,"RMSE, 20% (5% and 15%)",coco_instances,0.043
+tableD24_kept,"RMSE, 20% (5% and 15%)",llm_half,0.199
+tableD24_kept,"coverage (%), 2% (1% and 1%)",goemotions_half,95.1
+tableD24_kept,"coverage (%), 2% (1% and 1%)",mhs_any,94.5
+tableD24_kept,"coverage (%), 2% (1% and 1%)",mhs_all,94.8
+tableD24_kept,"coverage (%), 2% (1% and 1%)",coco_captions,94.4
+tableD24_kept,"coverage (%), 2% (1% and 1%)",coco_instances,94.9
+tableD24_kept,"coverage (%), 2% (1% and 1%)",llm_half,95.0
+tableD24_kept,"coverage (%), 5% (2% and 3%)",goemotions_half,95.3
+tableD24_kept,"coverage (%), 5% (2% and 3%)",mhs_any,95.0
+tableD24_kept,"coverage (%), 5% (2% and 3%)",mhs_all,95.1
+tableD24_kept,"coverage (%), 5% (2% and 3%)",coco_captions,94.2
+tableD24_kept,"coverage (%), 5% (2% and 3%)",coco_instances,95.5
+tableD24_kept,"coverage (%), 5% (2% and 3%)",llm_half,94.7
+tableD24_kept,"coverage (%), 5% (1% and 4%)",goemotions_half,95.0
+tableD24_kept,"coverage (%), 5% (1% and 4%)",mhs_any,95.1
+tableD24_kept,"coverage (%), 5% (1% and 4%)",mhs_all,94.7
+tableD24_kept,"coverage (%), 5% (1% and 4%)",coco_captions,94.4
+tableD24_kept,"coverage (%), 5% (1% and 4%)",coco_instances,95.2
+tableD24_kept,"coverage (%), 5% (1% and 4%)",llm_half,95.1
+tableD24_kept,"coverage (%), 10% (5% and 5%)",goemotions_half,94.8
+tableD24_kept,"coverage (%), 10% (5% and 5%)",mhs_any,94.9
+tableD24_kept,"coverage (%), 10% (5% and 5%)",mhs_all,94.4
+tableD24_kept,"coverage (%), 10% (5% and 5%)",coco_captions,93.8
+tableD24_kept,"coverage (%), 10% (5% and 5%)",coco_instances,94.9
+tableD24_kept,"coverage (%), 10% (5% and 5%)",llm_half,95.2
+tableD24_kept,"coverage (%), 10% (2% and 8%)",goemotions_half,94.7
+tableD24_kept,"coverage (%), 10% (2% and 8%)",mhs_any,95.1
+tableD24_kept,"coverage (%), 10% (2% and 8%)",mhs_all,95.0
+tableD24_kept,"coverage (%), 10% (2% and 8%)",coco_captions,94.8
+tableD24_kept,"coverage (%), 10% (2% and 8%)",coco_instances,95.0
+tableD24_kept,"coverage (%), 10% (2% and 8%)",llm_half,95.3
+tableD24_kept,"coverage (%), 20% (10% and 10%)",goemotions_half,94.3
+tableD24_kept,"coverage (%), 20% (10% and 10%)",mhs_any,95.0
+tableD24_kept,"coverage (%), 20% (10% and 10%)",mhs_all,93.8
+tableD24_kept,"coverage (%), 20% (10% and 10%)",coco_captions,94.6
+tableD24_kept,"coverage (%), 20% (10% and 10%)",coco_instances,95.1
+tableD24_kept,"coverage (%), 20% (10% and 10%)",llm_half,95.2
+tableD24_kept,"coverage (%), 20% (5% and 15%)",goemotions_half,94.6
+tableD24_kept,"coverage (%), 20% (5% and 15%)",mhs_any,94.9
+tableD24_kept,"coverage (%), 20% (5% and 15%)",mhs_all,94.6
+tableD24_kept,"coverage (%), 20% (5% and 15%)",coco_captions,94.8
+tableD24_kept,"coverage (%), 20% (5% and 15%)",coco_instances,95.0
+tableD24_kept,"coverage (%), 20% (5% and 15%)",llm_half,94.8
+tableD25_intervals,"threshold 0.5, no review: deviation",goemotions_half,-1.398
+tableD25_intervals,"threshold 0.5, no review: interval, low",goemotions_half,-1.445
+tableD25_intervals,"threshold 0.5, no review: interval, high",goemotions_half,-1.349
+tableD25_intervals,"threshold 0.5, selective review: deviation",goemotions_half,1.739
+tableD25_intervals,"threshold 0.5, selective review: interval, low",goemotions_half,1.700
+tableD25_intervals,"threshold 0.5, selective review: interval, high",goemotions_half,1.777
+tableD25_intervals,"threshold 0.5, no review: deviation",mhs_any,2.989
+tableD25_intervals,"threshold 0.5, no review: interval, low",mhs_any,2.739
+tableD25_intervals,"threshold 0.5, no review: interval, high",mhs_any,3.223
+tableD25_intervals,"threshold 0.5, selective review: deviation",mhs_any,4.543
+tableD25_intervals,"threshold 0.5, selective review: interval, low",mhs_any,4.339
+tableD25_intervals,"threshold 0.5, selective review: interval, high",mhs_any,4.742
+tableD25_intervals,"threshold 0.5, no review: deviation",mhs_all,-2.313
+tableD25_intervals,"threshold 0.5, no review: interval, low",mhs_all,-2.500
+tableD25_intervals,"threshold 0.5, no review: interval, high",mhs_all,-2.144
+tableD25_intervals,"threshold 0.5, selective review: deviation",mhs_all,0.605
+tableD25_intervals,"threshold 0.5, selective review: interval, low",mhs_all,0.551
+tableD25_intervals,"threshold 0.5, selective review: interval, high",mhs_all,0.659
+tableD25_intervals,"threshold 0.5, no review: deviation",coco_captions,0.511
+tableD25_intervals,"threshold 0.5, no review: interval, low",coco_captions,0.493
+tableD25_intervals,"threshold 0.5, no review: interval, high",coco_captions,0.531
+tableD25_intervals,"threshold 0.5, selective review: deviation",coco_captions,0.210
+tableD25_intervals,"threshold 0.5, selective review: interval, low",coco_captions,0.200
+tableD25_intervals,"threshold 0.5, selective review: interval, high",coco_captions,0.220
+tableD25_intervals,"threshold 0.5, no review: deviation",coco_instances,1.583
+tableD25_intervals,"threshold 0.5, no review: interval, low",coco_instances,1.545
+tableD25_intervals,"threshold 0.5, no review: interval, high",coco_instances,1.620
+tableD25_intervals,"threshold 0.5, selective review: deviation",coco_instances,1.082
+tableD25_intervals,"threshold 0.5, selective review: interval, low",coco_instances,1.054
+tableD25_intervals,"threshold 0.5, selective review: interval, high",coco_instances,1.110
+tableD25_intervals,"threshold 0.5, no review: deviation",llm_half,-2.343
+tableD25_intervals,"threshold 0.5, no review: interval, low",llm_half,-2.538
+tableD25_intervals,"threshold 0.5, no review: interval, high",llm_half,-2.143
+tableD25_intervals,"threshold 0.5, selective review: deviation",llm_half,1.603
+tableD25_intervals,"threshold 0.5, selective review: interval, low",llm_half,1.485
+tableD25_intervals,"threshold 0.5, selective review: interval, high",llm_half,1.712
+tableD25_intervals,"per-label threshold, no review: deviation",goemotions_half,-1.361
+tableD25_intervals,"per-label threshold, no review: interval, low",goemotions_half,-1.420
+tableD25_intervals,"per-label threshold, no review: interval, high",goemotions_half,-1.302
+tableD25_intervals,"per-label threshold, selective review: deviation",goemotions_half,1.020
+tableD25_intervals,"per-label threshold, selective review: interval, low",goemotions_half,0.985
+tableD25_intervals,"per-label threshold, selective review: interval, high",goemotions_half,1.056
+tableD25_intervals,"per-label threshold, no review: deviation",mhs_any,1.617
+tableD25_intervals,"per-label threshold, no review: interval, low",mhs_any,1.374
+tableD25_intervals,"per-label threshold, no review: interval, high",mhs_any,1.845
+tableD25_intervals,"per-label threshold, selective review: deviation",mhs_any,3.323
+tableD25_intervals,"per-label threshold, selective review: interval, low",mhs_any,3.125
+tableD25_intervals,"per-label threshold, selective review: interval, high",mhs_any,3.516
+tableD25_intervals,"per-label threshold, no review: deviation",mhs_all,-0.724
+tableD25_intervals,"per-label threshold, no review: interval, low",mhs_all,-0.903
+tableD25_intervals,"per-label threshold, no review: interval, high",mhs_all,-0.558
+tableD25_intervals,"per-label threshold, selective review: deviation",mhs_all,1.271
+tableD25_intervals,"per-label threshold, selective review: interval, low",mhs_all,1.187
+tableD25_intervals,"per-label threshold, selective review: interval, high",mhs_all,1.357
+tableD25_intervals,"per-label threshold, no review: deviation",coco_captions,0.263
+tableD25_intervals,"per-label threshold, no review: interval, low",coco_captions,0.245
+tableD25_intervals,"per-label threshold, no review: interval, high",coco_captions,0.281
+tableD25_intervals,"per-label threshold, selective review: deviation",coco_captions,0.205
+tableD25_intervals,"per-label threshold, selective review: interval, low",coco_captions,0.195
+tableD25_intervals,"per-label threshold, selective review: interval, high",coco_captions,0.215
+tableD25_intervals,"per-label threshold, no review: deviation",coco_instances,1.361
+tableD25_intervals,"per-label threshold, no review: interval, low",coco_instances,1.325
+tableD25_intervals,"per-label threshold, no review: interval, high",coco_instances,1.398
+tableD25_intervals,"per-label threshold, selective review: deviation",coco_instances,1.105
+tableD25_intervals,"per-label threshold, selective review: interval, low",coco_instances,1.076
+tableD25_intervals,"per-label threshold, selective review: interval, high",coco_instances,1.133
+tableD25_intervals,"per-label threshold, no review: deviation",llm_half,1.532
+tableD25_intervals,"per-label threshold, no review: interval, low",llm_half,1.332
+tableD25_intervals,"per-label threshold, no review: interval, high",llm_half,1.728
+tableD25_intervals,"per-label threshold, selective review: deviation",llm_half,4.171
+tableD25_intervals,"per-label threshold, selective review: interval, low",llm_half,4.045
+tableD25_intervals,"per-label threshold, selective review: interval, high",llm_half,4.294
+tableD22_binary_budgets,1%: selective review,mhs_hatespeech_half,2.28
+tableD22_binary_budgets,1%: uniform draw,mhs_hatespeech_half,12.38
+tableD22_binary_budgets,2%: selective review,mhs_hatespeech_half,1.57
+tableD22_binary_budgets,2%: uniform draw,mhs_hatespeech_half,8.71
+tableD22_binary_budgets,5%: selective review,mhs_hatespeech_half,0.94
+tableD22_binary_budgets,5%: uniform draw,mhs_hatespeech_half,5.42
+tableD22_binary_budgets,10%: selective review,mhs_hatespeech_half,3.14
+tableD22_binary_budgets,10%: uniform draw,mhs_hatespeech_half,3.73
+tableD22_binary_budgets,20%: selective review,mhs_hatespeech_half,5.72
+tableD22_binary_budgets,20%: uniform draw,mhs_hatespeech_half,2.49
+tableD22_binary_budgets,1%: selective review,mhs_hatespeech_any,9.58
+tableD22_binary_budgets,1%: uniform draw,mhs_hatespeech_any,14.36
+tableD22_binary_budgets,2%: selective review,mhs_hatespeech_any,10.01
+tableD22_binary_budgets,2%: uniform draw,mhs_hatespeech_any,10.10
+tableD22_binary_budgets,5%: selective review,mhs_hatespeech_any,10.78
+tableD22_binary_budgets,5%: uniform draw,mhs_hatespeech_any,6.29
+tableD22_binary_budgets,10%: selective review,mhs_hatespeech_any,12.20
+tableD22_binary_budgets,10%: uniform draw,mhs_hatespeech_any,4.33
+tableD22_binary_budgets,20%: selective review,mhs_hatespeech_any,13.71
+tableD22_binary_budgets,20%: uniform draw,mhs_hatespeech_any,2.89
+tableD22_binary_budgets,1%: selective review,mhs_hatespeech_all,8.12
+tableD22_binary_budgets,1%: uniform draw,mhs_hatespeech_all,13.08
+tableD22_binary_budgets,2%: selective review,mhs_hatespeech_all,7.51
+tableD22_binary_budgets,2%: uniform draw,mhs_hatespeech_all,9.20
+tableD22_binary_budgets,5%: selective review,mhs_hatespeech_all,6.03
+tableD22_binary_budgets,5%: uniform draw,mhs_hatespeech_all,5.73
+tableD22_binary_budgets,10%: selective review,mhs_hatespeech_all,5.10
+tableD22_binary_budgets,10%: uniform draw,mhs_hatespeech_all,3.94
+tableD22_binary_budgets,20%: selective review,mhs_hatespeech_all,5.51
+tableD22_binary_budgets,20%: uniform draw,mhs_hatespeech_all,2.63
+tableD22_binary_budgets,1%: selective review,wiki_attack_half,4.48
+tableD22_binary_budgets,1%: uniform draw,wiki_attack_half,2.20
+tableD22_binary_budgets,2%: selective review,wiki_attack_half,3.53
+tableD22_binary_budgets,2%: uniform draw,wiki_attack_half,1.55
+tableD22_binary_budgets,5%: selective review,wiki_attack_half,1.00
+tableD22_binary_budgets,5%: uniform draw,wiki_attack_half,0.96
+tableD22_binary_budgets,10%: selective review,wiki_attack_half,1.94
+tableD22_binary_budgets,10%: uniform draw,wiki_attack_half,0.66
+tableD22_binary_budgets,20%: selective review,wiki_attack_half,1.16
+tableD22_binary_budgets,20%: uniform draw,wiki_attack_half,0.44
+tableD22_binary_budgets,1%: selective review,wiki_attack_any,26.21
+tableD22_binary_budgets,1%: uniform draw,wiki_attack_any,3.89
+tableD22_binary_budgets,2%: selective review,wiki_attack_any,26.60
+tableD22_binary_budgets,2%: uniform draw,wiki_attack_any,2.73
+tableD22_binary_budgets,5%: selective review,wiki_attack_any,27.39
+tableD22_binary_budgets,5%: uniform draw,wiki_attack_any,1.70
+tableD22_binary_budgets,10%: selective review,wiki_attack_any,28.36
+tableD22_binary_budgets,10%: uniform draw,wiki_attack_any,1.17
+tableD22_binary_budgets,20%: selective review,wiki_attack_any,24.73
+tableD22_binary_budgets,20%: uniform draw,wiki_attack_any,0.78
+tableD22_binary_budgets,1%: selective review,wiki_attack_all,5.78
+tableD22_binary_budgets,1%: uniform draw,wiki_attack_all,2.49
+tableD22_binary_budgets,2%: selective review,wiki_attack_all,4.98
+tableD22_binary_budgets,2%: uniform draw,wiki_attack_all,1.75
+tableD22_binary_budgets,5%: selective review,wiki_attack_all,3.21
+tableD22_binary_budgets,5%: uniform draw,wiki_attack_all,1.09
+tableD22_binary_budgets,10%: selective review,wiki_attack_all,3.59
+tableD22_binary_budgets,10%: uniform draw,wiki_attack_all,0.75
+tableD22_binary_budgets,20%: selective review,wiki_attack_all,2.41
+tableD22_binary_budgets,20%: uniform draw,wiki_attack_all,0.50
+text_reanalyses,regression: combinations with simulated RMSE below the uniform draw and the simple mean,count,30
+text_reanalyses,regression: combinations with design error not above the uniform draw and the simple mean,count,30
+text_reanalyses,"regression: simulated RMSE / design error, five budgets",min,0.98
+text_reanalyses,"regression: simulated RMSE / design error, five budgets",max,1.02
+text_reanalyses,5%: uniform draw / regression,min:all,1.03
+text_reanalyses,5%: uniform draw / regression,max:all,1.44
+text_reanalyses,5%: simple mean / regression,min:all,1.02
+text_reanalyses,5%: simple mean / regression,max:all,1.26
+text_reanalyses,5%: selective review / regression,min:all,2.6
+text_reanalyses,5%: selective review / regression,max:all,9.9
+text_reanalyses,"regression: coverage (%), 5% or more",min,94.4
+text_reanalyses,"regression: coverage (%), 5% or more",max,95.2
+text_reanalyses,"regression: coverage (%), 1%",mhs_all,92.5
+text_reanalyses,"regression: coverage (%), 2%",mhs_all,93.5
+text_reanalyses,regression with the posterior: configurations with a smaller error than with the observed label,count,5
+text_reanalyses,"guard: labels guarded, split 1",mhs_all,1
+text_reanalyses,"guard: labels guarded, split 2",mhs_all,1
+text_reanalyses,"guard: labels guarded, split 3",mhs_all,2
+text_reanalyses,"guard: labels guarded, total over the splits",coco_captions,1
+text_reanalyses,guard: splits with a guarded label,coco_captions,1
+text_reanalyses,"guard: labels guarded, total over the splits",llm_half,5
+text_reanalyses,"guard: labels guarded, total over the splits",goemotions_half,0
+text_reanalyses,"guard: labels guarded, total over the splits",mhs_any,0
+text_reanalyses,"guard: labels guarded, total over the splits",coco_instances,0
+text_reanalyses,"guard, 5%: uniform draw / guided draw with the guard",min:all,1.5
+text_reanalyses,"guard, 5%: uniform draw / guided draw with the guard",max:all,2.8
+text_reanalyses,"guard: uniform draw / guided draw with the guard, five budgets",min,1.5
+text_reanalyses,"guard: uniform draw / guided draw with the guard, five budgets",max,3.8
+text_reanalyses,"guard: coverage (%), 5% or more",min,94.4
+text_reanalyses,"guard: coverage (%), 5% or more",max,95.2
+text_reanalyses,"guard: coverage (%), five budgets",min,93.8
+text_reanalyses,"guard: coverage (%), five budgets",max,95.2
+text_reanalyses,"guard, 5%: change of the error of the guided draw (%)",llm_half,2.8
+text_reanalyses,"guard, 5%: change of the error of the guided draw (%)",coco_captions,0.2
+text_reanalyses,"guard on fewer than 5 positives, 5%: RMSE",mhs_all,0.243
+text_reanalyses,"guard on fewer than 5 positives, 5%: RMSE",llm_half,0.215
+text_reanalyses,"guard on fewer than 5 positives, 5%: configurations below the uniform draw",count,6
+text_reanalyses,"Neyman, 5%: simulated RMSE / exact error",min:all,0.98
+text_reanalyses,"Neyman, 5%: simulated RMSE / exact error",max:all,1.01
+text_reanalyses,"Neyman: coverage (%), 5% or more",min,94.3
+text_reanalyses,"Neyman: coverage (%), 5% or more",max,95.3
+text_reanalyses,"Neyman: coverage (%), 1%",coco_captions,92.5
+text_reanalyses,"Neyman: coverage (%), 1%",min:all,92.5
+text_reanalyses,"Neyman: coverage (%), 1%",max:all,95.0
+text_reanalyses,"corrections kept: coverage (%), all divisions",min,93.8
+text_reanalyses,"corrections kept: coverage (%), all divisions",max,95.5
+text_reanalyses,corrections kept: combinations of configuration and division,count,42
+text_reanalyses,"corrections kept, 5% (2% and 3%): configurations below selective review alone",count,6
+text_reanalyses,"corrections kept, 10% (5% and 5%): configurations below selective review alone",count,6
+text_reanalyses,"corrections kept, 5% (2% and 3%) / selective review, 5%",min:all,0.12
+text_reanalyses,"corrections kept, 5% (2% and 3%) / selective review, 5%",max:all,0.54
+text_reanalyses,"corrections kept, 5% (2% and 3%) / uniform draw, 5%","min:goemotions_half,mhs_any,mhs_all,coco_instances,llm_half",1.05
+text_reanalyses,"corrections kept, 5% (2% and 3%) / uniform draw, 5%","max:goemotions_half,mhs_any,mhs_all,coco_instances,llm_half",1.20
+text_reanalyses,"corrections kept, 20% (10% and 10%): below the uniform draw of the same budget",goemotions_half,1
+text_reanalyses,"corrections kept, 20% (10% and 10%): below the uniform draw of the same budget",mhs_any,0
+text_reanalyses,"corrections kept, 20% (10% and 10%): below the uniform draw of the same budget",mhs_all,1
+text_reanalyses,"corrections kept, 20% (10% and 10%): below the uniform draw of the same budget",coco_captions,1
+text_reanalyses,"corrections kept, 20% (10% and 10%): below the uniform draw of the same budget",coco_instances,1
+text_reanalyses,"corrections kept, 20% (10% and 10%): below the uniform draw of the same budget",llm_half,1
+text_reanalyses,"corrections kept, 10% (5% and 5%): below the uniform draw of the same budget",goemotions_half,1
+text_reanalyses,"corrections kept, 10% (5% and 5%): below the uniform draw of the same budget",mhs_any,0
+text_reanalyses,"corrections kept, 10% (5% and 5%): below the uniform draw of the same budget",mhs_all,1
+text_reanalyses,"corrections kept, 10% (5% and 5%): below the uniform draw of the same budget",coco_captions,1
+text_reanalyses,"corrections kept, 10% (5% and 5%): below the uniform draw of the same budget",coco_instances,0
+text_reanalyses,"corrections kept, 10% (5% and 5%): below the uniform draw of the same budget",llm_half,0
+text_reanalyses,"corrections kept, 5% (2% and 3%): below the uniform draw of the same budget",goemotions_half,0
+text_reanalyses,"corrections kept, 5% (2% and 3%): below the uniform draw of the same budget",mhs_any,0
+text_reanalyses,"corrections kept, 5% (2% and 3%): below the uniform draw of the same budget",mhs_all,0
+text_reanalyses,"corrections kept, 5% (2% and 3%): below the uniform draw of the same budget",coco_captions,1
+text_reanalyses,"corrections kept, 5% (2% and 3%): below the uniform draw of the same budget",coco_instances,0
+text_reanalyses,"corrections kept, 5% (2% and 3%): below the uniform draw of the same budget",llm_half,0
+text_reanalyses,"corrections kept, 2% (1% and 1%): below the uniform draw of the same budget",goemotions_half,0
+text_reanalyses,"corrections kept, 2% (1% and 1%): below the uniform draw of the same budget",mhs_any,0
+text_reanalyses,"corrections kept, 2% (1% and 1%): below the uniform draw of the same budget",mhs_all,0
+text_reanalyses,"corrections kept, 2% (1% and 1%): below the uniform draw of the same budget",coco_captions,0
+text_reanalyses,"corrections kept, 2% (1% and 1%): below the uniform draw of the same budget",coco_instances,0
+text_reanalyses,"corrections kept, 2% (1% and 1%): below the uniform draw of the same budget",llm_half,0
+appendixD_panel_regime,observed positives denied by the reference (%),goemotions_half,81.7
+appendixD_panel_regime,observed positives denied by the reference (%),mhs_any,14.7
+appendixD_panel_regime,observed positives denied by the reference (%),mhs_all,47.5
+appendixD_panel_regime,observed positives denied by the reference (%),coco_captions,6.5
+appendixD_panel_regime,observed positives denied by the reference (%),coco_instances,6.9
+appendixD_panel_regime,observed positives denied by the reference (%),llm_half,85.1
+appendixD_panel_regime,accuracy of the classifier that never predicts a positive (%),goemotions_half,97.2
+appendixD_panel_regime,accuracy of the classifier that never predicts a positive (%),mhs_any,86.2
+appendixD_panel_regime,accuracy of the classifier that never predicts a positive (%),mhs_all,94.5
+appendixD_panel_regime,accuracy of the classifier that never predicts a positive (%),coco_captions,97.5
+appendixD_panel_regime,accuracy of the classifier that never predicts a positive (%),coco_instances,96.3
+appendixD_panel_regime,accuracy of the classifier that never predicts a positive (%),llm_half,97.2
+appendixD_panel_regime,best model minus the classifier that never predicts a positive (points),goemotions_half,0.05
+appendixD_panel_regime,best model is the one trained on the reference,goemotions_half,1
+appendixD_panel_regime,best model minus the classifier that never predicts a positive (points),mhs_any,6.63
+appendixD_panel_regime,best model is the one trained on the reference,mhs_any,1
+appendixD_panel_regime,best model minus the classifier that never predicts a positive (points),mhs_all,2.44
+appendixD_panel_regime,best model is the one trained on the reference,mhs_all,1
+appendixD_panel_regime,best model minus the classifier that never predicts a positive (points),coco_captions,1.40
+appendixD_panel_regime,best model is the one trained on the reference,coco_captions,1
+appendixD_panel_regime,best model minus the classifier that never predicts a positive (points),coco_instances,1.79
+appendixD_panel_regime,best model is the one trained on the reference,coco_instances,1
+appendixD_panel_regime,best model minus the classifier that never predicts a positive (points),llm_half,0.02
+appendixD_panel_regime,best model is the one trained on the reference,llm_half,1
+appendixD_panel_regime,mean accuracy of the panel (%),goemotions_half,97.15
+appendixD_panel_regime,mean accuracy of the panel (%),llm_half,94.14
+appendixD_panel_regime,per-label threshold: mean accuracy of the panel minus the classifier that never predicts a positive (points),mhs_any,6.01
+appendixD_panel_regime,per-label threshold: mean accuracy of the panel minus the classifier that never predicts a positive (points),coco_captions,1.29
+appendixD_panel_regime,per-label threshold: mean accuracy of the panel minus the classifier that never predicts a positive (points),coco_instances,1.33
+appendixD_panel_regime,per-label threshold: mean accuracy of the panel minus the classifier that never predicts a positive (points),mhs_all,0.00
+appendixD_panel_regime,per-label threshold: mean accuracy of the panel minus the classifier that never predicts a positive (points),goemotions_half,-2.25
+appendixD_panel_regime,per-label threshold: mean accuracy of the panel minus the classifier that never predicts a positive (points),llm_half,-7.73
+appendixD_panel_regime,best model minus the classifier that never predicts a positive (points),"min:mhs_any,mhs_all,coco_captions,coco_instances",1.4
+appendixD_panel_regime,best model minus the classifier that never predicts a positive (points),"max:mhs_any,mhs_all,coco_captions,coco_instances",6.6
+appendixD_independent,language models: largest absolute deviation after 5% in a split,goemotions_half,0.37
+appendixD_independent,uniform draw of 5% of these pairs: RMSE by split,min,0.77
+appendixD_independent,uniform draw of 5% of these pairs: RMSE by split,max,0.79
+tableD25_intervals,"intervals that exclude zero, also in each split",count,24
