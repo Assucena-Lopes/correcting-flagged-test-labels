@@ -10,6 +10,7 @@ python scripts/pilot_size.py
 python scripts/audit_coverage.py --repetitions 2000
 python scripts/reanalyses.py
 python scripts/table2_intervals.py
+python scripts/deviation_terms.py
 python scripts/cifar10n_networks.py
 python scripts/binary_experiments.py
 python scripts/independent_models.py

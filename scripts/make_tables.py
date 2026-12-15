@@ -843,6 +843,65 @@ def main():
             tv.rows.append(dict(table=tv.name, row="intervals of each split", column="count", value=float(len(bs))))
         out.append(tv.write())
 
+    terms_file = OUTPUTS / "deviation_terms.csv.gz"
+    if terms_file.exists():
+        dt = pd.read_csv(terms_file)
+        ctl = pd.read_csv(OUTPUTS / "observed_label_control.csv.gz")
+        subs = pd.read_csv(OUTPUTS / "panel_subsets.csv")
+
+        def split_mean(frame, value):
+            return frame.groupby(["config", "split"])[value].mean().groupby("config").mean()
+
+        def terms(rule, budget):
+            return dt[(dt.rule == rule) & np.isclose(dt.budget, budget)]
+
+        def control(rule, budget=0.05):
+            return ctl[(ctl.rule == rule) & np.isclose(ctl.budget, budget)]
+
+        rules = ((T05, "threshold 0.5"), ("per_label", "per-label threshold"))
+        t27 = Table("tableD27_deviation_terms")
+        t27.add("never positive, no review", split_mean(terms(T05, 0.0), "never_positive_pp"))
+        t27.add("never positive, 5%", split_mean(terms(T05, 0.05), "never_positive_pp"))
+        for rule, title in rules:
+            t27.add(f"models, {title}, no review", split_mean(terms(rule, 0.0), "models_pp"))
+            t27.add(f"models, {title}, 5%", split_mean(terms(rule, 0.05), "models_pp"))
+        out.append(t27.write())
+
+        c5 = control(T05)
+        t28 = Table("tableD28_observed_label_control")
+        t28.add("observed positives (%)", split_mean(c5, "observed_positives") / split_mean(c5, "n_pairs"), 100)
+        for rule, title in rules:
+            c = control(rule)
+            t28.add(f"deviation, {title}, observed label", split_mean(c, "deviation_control_pp"))
+            t28.add(f"deviation, {title}, self-confidence", split_mean(c, "deviation_self_confidence_pp"))
+        t28.add("errors corrected, observed label (%)", split_mean(c5, "corrected_control"), 100)
+        t28.add("errors corrected, self-confidence (%)", split_mean(c5, "corrected_self_confidence"), 100)
+        out.append(t28.write())
+
+        two = ["mhs_all", "llm_half"]
+        never5 = split_mean(terms(T05, 0.05), "never_positive_pp")
+        models5 = split_mean(terms(T05, 0.05), "models_pp")
+        s5 = subs[(subs.rule == T05) & np.isclose(subs.budget, 0.05)].set_index("config")
+        sp = subs[(subs.rule == "per_label") & np.isclose(subs.budget, 0.05)].set_index("config")
+        tt = Table("text_deviation_terms")
+        tt.add("Section 5.1: classifier that never predicts a positive, after the review of 5%", never5)
+        tt.add("Appendix D: classifier that never predicts a positive, after the review of 5%", never5[two])
+        tt.add("Appendix D: term of the decisions of the models, threshold 0.5, after the review of 5%", models5[two])
+        tt.add("Appendix D: review by the observed label, threshold 0.5, 5%", split_mean(c5, "deviation_control_pp")[two])
+        tt.add("Appendix D: review in self-confidence order, threshold 0.5, 5%", split_mean(c5, "deviation_self_confidence_pp")[two])
+        tt.add("Appendix D, threshold 0.5, 5%: without M3", s5.without_M3)
+        tt.add("Appendix D, threshold 0.5, 5%: without M1 to M4", s5.without_M1_to_M4)
+        tt.add("Appendix D, threshold 0.5, 5%: equal weight per family", s5.equal_weight_per_family)
+        tt.add("Appendix D, threshold 0.5, 5%: only M7", s5.only_M7[two])
+        larger = (split_mean(terms("per_label", 0.05), "models_pp").abs() > models5.abs()).sum()
+        fewer = (split_mean(c5, "corrected_control") < split_mean(c5, "corrected_self_confidence")).sum()
+        positive = min(int((sp[c] > 0).sum()) for c in ("without_M3", "without_M1_to_M4", "equal_weight_per_family", "only_M7"))
+        for row, value in (("per-label threshold, after the review of 5%: configurations with a larger term of the models than with the threshold 0.5", larger),
+                           ("review by the observed label, 5%: configurations where it corrects fewer label errors than self-confidence", fewer),
+                           ("per-label threshold, 5%: configurations with a positive mean deviation, smallest over the three cases and M7", positive)):
+            tt.rows.append(dict(table=tt.name, row=row, column="count", value=float(value)))
+        out.append(tt.write())
+
     pd.concat(out).to_csv(TABLES / "all_tables.csv", index=False)
 
 
