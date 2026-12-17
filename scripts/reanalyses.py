@@ -238,6 +238,23 @@ def paired_differences(squared):
     return pd.DataFrame(rows)
 
 
+def design_ceiling(positives):
+    rows = []
+    for name, splits in CONFIGS:
+        for split in splits:
+            test = load_test_set(name, split)
+            zz = correctness(test, "all")["zz"]
+            gw = np.sqrt(zz * (1 - zz)).ravel()
+            Gf = guard_mask(test, positives[(name, split)], 1).ravel()
+            for b in BUDGETS:
+                guarded = np.full(gw.size, float(b))
+                if (~Gf).any():
+                    guarded[~Gf] = design(gw[~Gf], b)
+                rows.append(dict(config=name, split=split, budget=b, n_pairs=gw.size,
+                                 pairs_at_one=int((design(gw, b) >= 1).sum()), pairs_at_one_guard=int((guarded >= 1).sum())))
+    return pd.DataFrame(rows)
+
+
 def accuracy_vs_trivial():
     p = pd.read_csv(OUTPUTS / "model_panel.csv")
     p["trivial"] = 1 - p.prevalence_reference
@@ -313,6 +330,7 @@ def main():
     pd.DataFrame([dict(config=n, split=s, labels_without_pilot_positives=int((np.atleast_2d(v) == 0).any(0).sum()),
                        labels_below_5=int((np.atleast_2d(v) < 5).any(0).sum())) for (n, s), v in positives.items()]
                  ).to_csv(OUTPUTS / "pilot_positives.csv", index=False)
+    design_ceiling(positives).to_csv(OUTPUTS / "design_ceiling.csv", index=False)
     identity_check(exact, mc)
     print(f"total {time.time() - t0:.0f}s")
 

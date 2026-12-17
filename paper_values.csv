@@ -2028,3 +2028,74 @@ text_deviation_terms,"Appendix D, threshold 0.5, 5%: only M7",llm_half,-3.94
 text_deviation_terms,"per-label threshold, after the review of 5%: configurations with a larger term of the models than with the threshold 0.5",count,5
 text_deviation_terms,"review by the observed label, 5%: configurations where it corrects fewer label errors than self-confidence",count,5
 text_deviation_terms,"per-label threshold, 5%: configurations with a positive mean deviation, smallest over the three cases and M7",count,6
+tableD14_pilot_size,"pilot 200: simple mean of pairs, same total cost",goemotions_half,0.150
+tableD14_pilot_size,"pilot 200: regression on pairs, same total cost",goemotions_half,0.147
+tableD14_pilot_size,"pilot 200: instance sample, same total cost",goemotions_half,0.112
+tableD14_pilot_size,"pilot 500: simple mean of pairs, same total cost",goemotions_half,0.108
+tableD14_pilot_size,"pilot 500: regression on pairs, same total cost",goemotions_half,0.106
+tableD14_pilot_size,"pilot 500: instance sample, same total cost",goemotions_half,0.081
+tableD14_pilot_size,"pilot 1000: simple mean of pairs, same total cost",goemotions_half,0.076
+tableD14_pilot_size,"pilot 1000: regression on pairs, same total cost",goemotions_half,0.074
+tableD14_pilot_size,"pilot 1000: instance sample, same total cost",goemotions_half,0.057
+tableD14_pilot_size,"pilot 2000: simple mean of pairs, same total cost",goemotions_half,0.044
+tableD14_pilot_size,"pilot 2000: regression on pairs, same total cost",goemotions_half,0.043
+tableD14_pilot_size,"pilot 2000: instance sample, same total cost",goemotions_half,0.033
+tableD14_pilot_size,"pilot 200: simple mean of pairs, same total cost",mhs_any,0.292
+tableD14_pilot_size,"pilot 200: regression on pairs, same total cost",mhs_any,0.253
+tableD14_pilot_size,"pilot 200: instance sample, same total cost",mhs_any,0.434
+tableD14_pilot_size,"pilot 500: simple mean of pairs, same total cost",mhs_any,0.164
+tableD14_pilot_size,"pilot 500: regression on pairs, same total cost",mhs_any,0.142
+tableD14_pilot_size,"pilot 500: instance sample, same total cost",mhs_any,0.243
+tableD14_pilot_size,"pilot 829: simple mean of pairs, same total cost",mhs_any,0.089
+tableD14_pilot_size,"pilot 829: regression on pairs, same total cost",mhs_any,0.077
+tableD14_pilot_size,"pilot 829: instance sample, same total cost",mhs_any,0.133
+tableD14_pilot_size,"pilot 200: simple mean of pairs, same total cost",mhs_all,0.194
+tableD14_pilot_size,"pilot 200: regression on pairs, same total cost",mhs_all,0.170
+tableD14_pilot_size,"pilot 200: instance sample, same total cost",mhs_all,0.208
+tableD14_pilot_size,"pilot 500: simple mean of pairs, same total cost",mhs_all,0.109
+tableD14_pilot_size,"pilot 500: regression on pairs, same total cost",mhs_all,0.095
+tableD14_pilot_size,"pilot 500: instance sample, same total cost",mhs_all,0.116
+tableD14_pilot_size,"pilot 829: simple mean of pairs, same total cost",mhs_all,0.059
+tableD14_pilot_size,"pilot 829: regression on pairs, same total cost",mhs_all,0.052
+tableD14_pilot_size,"pilot 829: instance sample, same total cost",mhs_all,0.064
+tableD14_pilot_size,"pilot 200: simple mean of pairs, same total cost",coco_captions,0.064
+tableD14_pilot_size,"pilot 200: regression on pairs, same total cost",coco_captions,0.051
+tableD14_pilot_size,"pilot 200: instance sample, same total cost",coco_captions,0.059
+tableD14_pilot_size,"pilot 500: simple mean of pairs, same total cost",coco_captions,0.046
+tableD14_pilot_size,"pilot 500: regression on pairs, same total cost",coco_captions,0.037
+tableD14_pilot_size,"pilot 500: instance sample, same total cost",coco_captions,0.043
+tableD14_pilot_size,"pilot 1000: simple mean of pairs, same total cost",coco_captions,0.032
+tableD14_pilot_size,"pilot 1000: regression on pairs, same total cost",coco_captions,0.026
+tableD14_pilot_size,"pilot 1000: instance sample, same total cost",coco_captions,0.030
+tableD14_pilot_size,"pilot 2000: simple mean of pairs, same total cost",coco_captions,0.019
+tableD14_pilot_size,"pilot 2000: regression on pairs, same total cost",coco_captions,0.015
+tableD14_pilot_size,"pilot 2000: instance sample, same total cost",coco_captions,0.018
+tableD14_pilot_size,"pilot 200: simple mean of pairs, same total cost",coco_instances,0.084
+tableD14_pilot_size,"pilot 200: regression on pairs, same total cost",coco_instances,0.075
+tableD14_pilot_size,"pilot 200: instance sample, same total cost",coco_instances,0.111
+tableD14_pilot_size,"pilot 500: simple mean of pairs, same total cost",coco_instances,0.061
+tableD14_pilot_size,"pilot 500: regression on pairs, same total cost",coco_instances,0.055
+tableD14_pilot_size,"pilot 500: instance sample, same total cost",coco_instances,0.080
+tableD14_pilot_size,"pilot 1000: simple mean of pairs, same total cost",coco_instances,0.043
+tableD14_pilot_size,"pilot 1000: regression on pairs, same total cost",coco_instances,0.038
+tableD14_pilot_size,"pilot 1000: instance sample, same total cost",coco_instances,0.056
+tableD14_pilot_size,"pilot 2000: simple mean of pairs, same total cost",coco_instances,0.025
+tableD14_pilot_size,"pilot 2000: regression on pairs, same total cost",coco_instances,0.023
+tableD14_pilot_size,"pilot 2000: instance sample, same total cost",coco_instances,0.033
+tableD14_pilot_size,"pilot 1000: simple mean of pairs, same total cost",llm_half,0.103
+tableD14_pilot_size,"pilot 1000: regression on pairs, same total cost",llm_half,0.100
+tableD14_pilot_size,"pilot 1000: instance sample, same total cost",llm_half,0.086
+tableD14_pilot_size,"pilot 2500: simple mean of pairs, same total cost",llm_half,0.029
+tableD14_pilot_size,"pilot 2500: regression on pairs, same total cost",llm_half,0.029
+tableD14_pilot_size,"pilot 2500: instance sample, same total cost",llm_half,0.025
+text_pilot_alternatives,"5%, pilot of 200 instances (200 per fold in the LLM): guided draw below the uniform draw with the same total cost",count,4
+text_pilot_alternatives,"5%, pilot of 200 instances (200 per fold in the LLM): guided draw below every procedure without a detector with the same total cost",count,2
+text_pilot_alternatives,"5%, pilot of 200 instances (200 per fold in the LLM): configurations",count,6
+text_pilot_alternatives,"20%, pilot of 1000 instances: guided draw below the uniform draw with the same total cost",count,4
+text_pilot_alternatives,"20%, pilot of 1000 instances: guided draw below every procedure without a detector with the same total cost",count,2
+text_reanalyses,regression: combinations with first-order error below selective review,count,28
+text_reanalyses,uniform draw: combinations with exact error below selective review,count,27
+text_reanalyses,combinations of configuration and budget,count,30
+text_reanalyses,"guided draw, 1% to 10%: pairs with probability one, with or without the guard",count,0
+text_reanalyses,"guided draw, 20%: largest share of the pairs with probability one, with or without the guard (%)",max,4
+text_reanalyses,"guided draw, 20%: configurations with a pair with probability one",count,3

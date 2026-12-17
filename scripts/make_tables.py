@@ -350,10 +350,43 @@ def main():
         for (config, pilot), g in ps.groupby(["config", "pilot"]):
             budget_pairs = 0.05 * float(sizes_all[sizes_all.config == config].n_pairs.mean())
             tq.rows.append(dict(table=tq.name, row=f"pilot {pilot}: pilot / budget", column=config, value=g.pilot_pairs.iloc[0] / budget_pairs))
-            for proc, label in (("guided_draw", "guided draw"), ("uniform_draw_same_cost", "uniform draw, same total cost"), ("uniform_draw", "uniform draw")):
+            for proc, label in (("guided_draw", "guided draw"), ("uniform_draw_same_cost", "uniform draw, same total cost"), ("uniform_draw", "uniform draw"),
+                                ("simple_mean_same_cost", "simple mean of pairs, same total cost"),
+                                ("regression_same_cost", "regression on pairs, same total cost"),
+                                ("instance_sample_same_cost", "instance sample, same total cost")):
+                if not (g.procedure == proc).any():
+                    continue
                 tq.rows.append(dict(table=tq.name, row=f"pilot {pilot}: {label}", column=config,
                                     value=rms_then_mean(g[g.procedure == proc], "rmse_pp").iloc[0]))
         out.append(tq.write())
+        without_detector = ["uniform_draw_same_cost", "simple_mean_same_cost", "regression_same_cost", "instance_sample_same_cost"]
+        if set(without_detector) <= set(pd.read_csv(pilot_file).procedure.unique()):
+            allp = pd.read_csv(pilot_file)
+            ta = Table("text_pilot_alternatives")
+            for budget, pilots in ((0.05, {"llm_half": 1000}), (0.20, {})):
+                x = allp[np.isclose(allp.budget, budget)]
+                agg = pd.DataFrame({p: x[x.procedure == p].groupby(["config", "pilot", "split"]).rmse_pp
+                                    .apply(lambda v: float(np.sqrt(np.mean(np.square(v))))).groupby(["config", "pilot"]).mean()
+                                    for p in ["guided_draw"] + without_detector})
+                for pilot in (200, 1000):
+                    chosen = agg[[pilots.get(cf, pilot) == pl if pilot == 200 else pl == pilot for cf, pl in agg.index]]
+                    tag = f"{budget:.0%}, pilot of {pilot} instances" + (" (200 per fold in the LLM)" if pilot == 200 and budget == 0.05 else "")
+                    for row, below in ((f"{tag}: guided draw below the uniform draw with the same total cost",
+                                        chosen.guided_draw < chosen.uniform_draw_same_cost),
+                                       (f"{tag}: guided draw below every procedure without a detector with the same total cost",
+                                        chosen.guided_draw < chosen[without_detector].min(axis=1))):
+                        ta.rows.append(dict(table=ta.name, row=row, column="count", value=float(below.sum())))
+                        ta.rows += [dict(table=ta.name, row=row, column=cf, value=float(v)) for (cf, _), v in below.items()]
+                    ta.rows.append(dict(table=ta.name, row=f"{tag}: configurations", column="count", value=float(len(chosen))))
+            sim_file = OUTPUTS / "pilot_size_simulated.csv.gz"
+            if sim_file.exists():
+                sim = pd.read_csv(sim_file)
+                for proc in ("simple_mean_same_cost", "regression_same_cost", "instance_sample_same_cost"):
+                    y = sim[sim.procedure == proc]
+                    ratio = rms_then_mean(y, "rmse_pp_simulated") / rms_then_mean(y, "rmse_pp_formula")
+                    ta.rows.append(dict(table=ta.name, row=f"{proc}: largest difference between the simulated RMSE and the formula (%)",
+                                        column="max", value=float(100 * (ratio - 1).abs().max())))
+            out.append(ta.write())
 
     c10n = OUTPUTS / "cifar10n" / "summary_by_model.csv"
     if c10n.exists():
@@ -781,6 +814,24 @@ def main():
                                 column="flag", value=float((gb.expected_reviews_over_Bn - 1).abs().max() < 1e-9)))
             min_max(tq, "guard: without the recomputation, excess of the expected number of reviewed pairs (%)",
                     100 * (gb.without_recomputation_over_Bn - 1))
+        selective_by_budget = {b: 100 * rms_then_mean(review(budget=b), "deviation") for b in budgets}
+        count(tq, "regression: combinations with first-order error below selective review", sum(
+            (regression[b] < selective_by_budget[b]).sum() for b in budgets))
+        count(tq, "uniform draw: combinations with exact error below selective review", sum(
+            (rms_then_mean(exact("uniform_draw", b), "rmse_pp") < selective_by_budget[b]).sum() for b in budgets))
+        count(tq, "combinations of configuration and budget", sum(len(selective_by_budget[b]) for b in budgets))
+        ceiling_file = OUTPUTS / "design_ceiling.csv"
+        if ceiling_file.exists():
+            dc = pd.read_csv(ceiling_file)
+            dc["share"] = 100 * dc[["pairs_at_one", "pairs_at_one_guard"]].max(axis=1) / dc.n_pairs
+            low, high = dc[dc.budget < 0.15], dc[np.isclose(dc.budget, 0.20)]
+            count(tq, "guided draw, 1% to 10%: pairs with probability one, with or without the guard",
+                  low[["pairs_at_one", "pairs_at_one_guard"]].to_numpy().sum())
+            tq.add("guided draw, 20%: largest share of the pairs with probability one, with or without the guard (%)",
+                   high.groupby("config").share.max())
+            tq.rows.append(dict(table=tq.name, row="guided draw, 20%: largest share of the pairs with probability one, with or without the guard (%)",
+                                column="max", value=float(high.share.max())))
+            count(tq, "guided draw, 20%: configurations with a pair with probability one", (high.groupby("config").share.max() > 0).sum())
         out.append(tq.write())
 
         if paired_file.exists():
@@ -841,6 +892,22 @@ def main():
             tv.rows.append(dict(table=tv.name, row="intervals of each split that exclude zero", column="count",
                                 value=float(((bs.low > 0) | (bs.high < 0)).sum())))
             tv.rows.append(dict(table=tv.name, row="intervals of each split", column="count", value=float(len(bs))))
+        if "low_joint" in iv2.columns:
+            for rule, title in ((T05, "threshold 0.5"), ("per_label", "per-label threshold")):
+                for row in ("no review", "selective review"):
+                    x = iv2[(iv2.rule == rule) & (iv2.row == row)].set_index("config")
+                    tv.add(f"{title}, {row}: joint interval, low", x.low_joint)
+                    tv.add(f"{title}, {row}: joint interval, high", x.high_joint)
+            several = iv2[iv2.splits > 1]
+            for k, v in (("min", several.width_ratio_joint.min()), ("max", several.width_ratio_joint.max())):
+                tv.rows.append(dict(table=tv.name, row="joint resampling: width / width with independent splits", column=k, value=float(v)))
+            tv.rows.append(dict(table=tv.name, row="joint resampling: intervals that exclude zero", column="count",
+                                value=float(iv2.excludes_zero_joint.sum())))
+        overlap_file = OUTPUTS / "split_overlap.csv"
+        if overlap_file.exists():
+            ov = pd.read_csv(overlap_file)
+            for k, v in (("min", ov.shared_fraction.min()), ("max", ov.shared_fraction.max())):
+                tv.rows.append(dict(table=tv.name, row="test instances shared by two splits of a corpus (%)", column=k, value=float(100 * v)))
         out.append(tv.write())
 
     terms_file = OUTPUTS / "deviation_terms.csv.gz"
