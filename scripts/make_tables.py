@@ -315,6 +315,38 @@ def main():
         tx.rows.append(dict(table=tx.name, row=f"Kendall tau without review, {rule}", column="llm_half", value=taus.loc["llm_half"]))
     out.append(tx.write())
 
+    keys = ["config", "split", "model"]
+    by_model = review()[keys + ["deviation"]].merge(exact("uniform_draw")[keys + ["rmse_pp"]], on=keys, validate="one_to_one")
+    by_model = pd.DataFrame(dict(config=by_model.config, split=by_model.split, model=by_model.model,
+                                 deviation_selective_pp=100 * by_model.deviation, rmse_uniform_pp=by_model.rmse_pp))
+    by_model["uniform_below"] = by_model.rmse_uniform_pp < by_model.deviation_selective_pp.abs()
+    by_model["selective_below"] = by_model.deviation_selective_pp.abs() < by_model.rmse_uniform_pp
+    by_model = by_model.sort_values(keys, key=lambda c: c.map(CONFIG_NAMES.index) if c.name == "config" else c)
+    by_model.to_csv(OUTPUTS / "uniform_draw_by_model.csv", index=False)
+    tu = Table("text_uniform_draw_by_model")
+    g = by_model.groupby("config")
+    counts = {"cases, by model and split": g.size(),
+              "uniform draw with 5%: exact RMSE below the absolute deviation after selective review": g.uniform_below.sum(),
+              "selective review: absolute deviation below the exact RMSE of the uniform draw with 5%": g.selective_below.sum(),
+              "ties": g.size() - g.uniform_below.sum() - g.selective_below.sum()}
+    for row, v in counts.items():
+        tu.add(row, v)
+        tu.rows.append(dict(table=tu.name, row=row, column="total", value=float(v.sum())))
+    every = g.uniform_below.all().astype(int)
+    tu.add("uniform draw below in every case", every)
+    tu.rows.append(dict(table=tu.name, row="configurations in which the uniform draw is below in every case", column="count", value=float(every.sum())))
+    exceptions = by_model[by_model.selective_below]
+    linear = ["M1", "M2", "M3", "M4"]
+    lr = exceptions[exceptions.model.isin(linear)]
+    zero = pd.Series(0, index=list(g.groups))
+    tu.add("exceptions: splits with the model trained on the reference (M7)", exceptions[exceptions.model == "M7"].groupby("config").size().reindex(zero.index, fill_value=0))
+    tu.add("exceptions: logistic regressions trained on the observed labels (M1 to M4)", lr.groupby("config").model.nunique().reindex(zero.index, fill_value=0))
+    tu.add("exceptions: largest number of splits of one logistic regression trained on the observed labels",
+           lr.groupby(["config", "model"]).size().groupby("config").max().reindex(zero.index, fill_value=0))
+    tu.rows.append(dict(table=tu.name, row="exceptions: cases of the other models", column="total",
+                        value=float((~exceptions.model.isin(linear + ["M7"])).sum())))
+    out.append(tu.write())
+
     co_file = OUTPUTS / "cooccurrence_ratio.csv"
     if co_file.exists():
         co = pd.read_csv(co_file).set_index("dataset")

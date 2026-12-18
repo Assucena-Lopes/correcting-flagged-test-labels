@@ -2099,3 +2099,20 @@ text_reanalyses,combinations of configuration and budget,count,30
 text_reanalyses,"guided draw, 1% to 10%: pairs with probability one, with or without the guard",count,0
 text_reanalyses,"guided draw, 20%: largest share of the pairs with probability one, with or without the guard (%)",max,4
 text_reanalyses,"guided draw, 20%: configurations with a pair with probability one",count,3
+text_uniform_draw_by_model,"cases, by model and split",total,134
+text_uniform_draw_by_model,"cases, by model and split",mhs_all,24
+text_uniform_draw_by_model,"cases, by model and split",llm_half,8
+text_uniform_draw_by_model,uniform draw with 5%: exact RMSE below the absolute deviation after selective review,total,127
+text_uniform_draw_by_model,uniform draw with 5%: exact RMSE below the absolute deviation after selective review,mhs_all,18
+text_uniform_draw_by_model,uniform draw with 5%: exact RMSE below the absolute deviation after selective review,llm_half,7
+text_uniform_draw_by_model,selective review: absolute deviation below the exact RMSE of the uniform draw with 5%,total,7
+text_uniform_draw_by_model,configurations in which the uniform draw is below in every case,count,4
+text_uniform_draw_by_model,uniform draw below in every case,goemotions_half,1
+text_uniform_draw_by_model,uniform draw below in every case,mhs_any,1
+text_uniform_draw_by_model,uniform draw below in every case,coco_captions,1
+text_uniform_draw_by_model,uniform draw below in every case,coco_instances,1
+text_uniform_draw_by_model,exceptions: splits with the model trained on the reference (M7),mhs_all,3
+text_uniform_draw_by_model,exceptions: logistic regressions trained on the observed labels (M1 to M4),mhs_all,1
+text_uniform_draw_by_model,exceptions: logistic regressions trained on the observed labels (M1 to M4),llm_half,1
+text_uniform_draw_by_model,exceptions: largest number of splits of one logistic regression trained on the observed labels,mhs_all,3
+text_uniform_draw_by_model,exceptions: cases of the other models,total,0
