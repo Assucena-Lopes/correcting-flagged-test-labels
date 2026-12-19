@@ -233,15 +233,25 @@ def clean_posterior(x, y, train, test):
     return np.column_stack(Parallel(n_jobs=JOBS)(delayed(one)(j) for j in range(y.shape[1])))
 
 
-def spline_blocks(t, observed, fit_rows):
-    n, blocks = len(t), []
+def spline_knots(values, min_spacing=0.0):
+    knots = np.unique(np.quantile(values, SPLINE_QUANTILES))
+    kept = [knots[0]]
+    for z in knots[1:]:
+        if z - kept[-1] >= min_spacing:
+            kept.append(z)
+    return np.array(kept), len(knots) - len(kept)
+
+
+def spline_blocks(t, observed, fit_rows, min_spacing=0.0):
+    n, blocks, removed = len(t), [], 0
     for c in (0, 1):
         idx = np.flatnonzero(observed == c)
-        knots = np.unique(np.quantile(t[idx[fit_rows[idx]]], SPLINE_QUANTILES))
+        knots, dropped = spline_knots(t[idx[fit_rows[idx]]], min_spacing)
+        removed += dropped
         st = SplineTransformer(knots=knots[:, None], degree=3, extrapolation="linear", sparse_output=True).fit(t[idx[fit_rows[idx]], None])
         b = st.transform(t[idx, None]).tocoo()
         blocks.append(sp.csr_matrix((b.data, (idx[b.row], b.col)), shape=(n, b.shape[1])))
-    return blocks
+    return blocks, removed
 
 
 def one_hot(cell, n_cells, value=None):
@@ -249,7 +259,8 @@ def one_hot(cell, n_cells, value=None):
     return sp.csr_matrix((np.ones(n) if value is None else value, (np.arange(n), cell)), shape=(n, n_cells))
 
 
-def calibrated_detector(x_train, y_train_observed, y_train_reference, pilot, u_train, x_test, y_test_observed, u_test, seed):
+def calibrated_detector(x_train, y_train_observed, y_train_reference, pilot, u_train, x_test, y_test_observed, u_test, seed,
+                        min_spacing=0.0, with_knots_removed=False):
     n, n_labels = y_train_observed.shape
     m = len(x_test)
     n_train_pairs = n * n_labels
@@ -270,14 +281,16 @@ def calibrated_detector(x_train, y_train_observed, y_train_reference, pilot, u_t
     cell = np.tile(np.arange(n_labels), n + m) * 2 + yn
     fit_rows = np.r_[np.repeat(pilot, n_labels), np.zeros(m * n_labels, bool)]
     f = np.r_[(y_train_observed != y_train_reference).astype(int).ravel(), np.zeros(m * n_labels, int)]
-    design = sp.hstack([*spline_blocks(v, yn, fit_rows), one_hot(cell, 2 * n_labels), one_hot(cell, 2 * n_labels, vz),
-                        *spline_blocks(w, yn, fit_rows), one_hot(cell, 2 * n_labels, wz), one_hot(yn, 2, vz * wz)]).tocsr()
+    blocks_v, removed_v = spline_blocks(v, yn, fit_rows, min_spacing)
+    blocks_w, removed_w = spline_blocks(w, yn, fit_rows, min_spacing)
+    design = sp.hstack([*blocks_v, one_hot(cell, 2 * n_labels), one_hot(cell, 2 * n_labels, vz),
+                        *blocks_w, one_hot(cell, 2 * n_labels, wz), one_hot(yn, 2, vz * wz)]).tocsr()
     test_rows = np.r_[np.zeros(n_train_pairs, bool), np.ones(m * n_labels, bool)]
     if f[fit_rows].min() == f[fit_rows].max():
         q = np.full(int(test_rows.sum()), f[fit_rows].mean())
     else:
         q = LogisticRegression(C=1.0, max_iter=2000).fit(design[fit_rows], f[fit_rows]).predict_proba(design[test_rows])[:, 1]
-    return q.reshape(m, n_labels)
+    return (q.reshape(m, n_labels), removed_v + removed_w) if with_knots_removed else q.reshape(m, n_labels)
 
 
 def mask_labels(observed, reference, minimum=5):

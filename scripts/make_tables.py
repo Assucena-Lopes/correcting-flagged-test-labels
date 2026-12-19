@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from flagged_review.core import CONFIG_NAMES, DISPLAY, OUTPUTS, pilot_instances, pilot_instances_distinct
+from flagged_review.core import CONFIG_NAMES, DISPLAY, OUTPUTS, llm_folds, pilot_instances, pilot_instances_distinct
 
 TABLES = OUTPUTS / "tables"
 T05, ALL = "threshold_0.5", "all"
@@ -98,6 +98,8 @@ def main():
     t2.add("deviation, selective review", mean_by_config(review(), "deviation"), 100)
     t2.add("RMSE, no review", rms_then_mean(review(budget=0.0), "deviation"), 100)
     t2.add("RMSE, selective review", rms_then_mean(review(), "deviation"), 100)
+    t2.add("remaining errors in favor, selective review", mean_by_config(review(), "errors_in_favor"))
+    t2.add("remaining errors against, selective review", mean_by_config(review(), "errors_against"))
     p05 = panel[panel.rule == T05]
     inv0, inv5 = inverted_pairs(dev, p05, sizes_all, 0.0), inverted_pairs(dev, p05, sizes_all, 0.05)
     t2.add("inverted pairs, no review", {c: v[0] for c, v in inv0.items()})
@@ -180,6 +182,8 @@ def main():
     tm.add("inverted pairs, no review", {c: v[0] for c, v in inv0.items()})
     tm.add("inverted pairs, after review", {c: v[0] for c, v in inv5.items()})
     tm.add("pairs compared", {c: v[1] for c, v in inv0.items()})
+    for row in ("cases", "measured accuracy rose", "more distant from the reference", "above the reference"):
+        tm.rows.append(dict(table=tm.name, row=row, column="total", value=float(sum(r["value"] for r in tm.rows if r["row"] == row))))
     tm.rows.append(dict(table=tm.name, row="inverted pairs, no review", column="total", value=float(sum(v[0] for v in inv0.values()))))
     tm.rows.append(dict(table=tm.name, row="inverted pairs, after review", column="total", value=float(sum(v[0] for v in inv5.values()))))
     tm.rows.append(dict(table=tm.name, row="pairs compared", column="total", value=float(sum(v[1] for v in inv0.values()))))
@@ -225,6 +229,13 @@ def main():
     tc.add("(pilot + guided draw) / test set, distinct", (distinct + touched) / inst)
     llm_fold_ratio = (pilot_instances("llm_half") / 5 + touched["llm_half"] / 5) / (inst["llm_half"] / 5)
     tc.rows.append(dict(table=tc.name, row="LLM, one fold: (pilot + guided draw) / test set", column="llm_half", value=llm_fold_ratio))
+    tc.add("instances read, pilot, distinct", distinct)
+    tc.add("reviewed pairs, pilot, distinct", distinct * labels)
+    folds = llm_folds()
+    pilots = [set(f["train"][f["pilot"]]) for f in folds]
+    in_other = sum(sum(t in set().union(*(p for j, p in enumerate(pilots) if j != k)) for t in f["test"]) for k, f in enumerate(folds))
+    tc.rows.append(dict(table=tc.name, row="LLM: pooled test texts in the pilot of another fold (%)", column="llm_half",
+                        value=100 * in_other / sum(len(f["test"]) for f in folds)))
     out.append(tc.write())
 
     tn = Table("text_numbers")
@@ -257,6 +268,12 @@ def main():
     h4 = rms_then_mean(exact("guided_draw"), "rmse_pp")
     sc = rms_then_mean(review(), "deviation") * 100
     tn.add("selective review / uniform draw", sc / h1)
+    ratios = pd.concat([100 * rms_then_mean(review(budget=b), "deviation") / rms_then_mean(exact("uniform_draw", b), "rmse_pp")
+                        for b in (0.01, 0.02, 0.05, 0.10, 0.20)])
+    read = 100 * (1 - 0.95 ** labels)
+    for row, values in (("selective review / uniform draw, five budgets", ratios),
+                        ("instances read by the uniform draw of pairs at 5% (%)", read)):
+        tn.rows += [dict(table=tn.name, row=row, column=k, value=float(v)) for k, v in (("min", values.min()), ("max", values.max()))]
     tn.add("selective review / instance sample", sc / rms_then_mean(exact("instance_sample"), "rmse_pp"))
     tn.add("uniform draw / guided draw", h1 / h4)
     tn.add("selective review / guided draw", sc / h4)
@@ -301,6 +318,9 @@ def main():
     below = a5[(a5.config == "mhs_all") & (a5.model.isin(["M1", "M2", "M3", "M4"])) & (a5.deviation < 0)]
     tx.rows.append(dict(table=tx.name, row="MHS all, linear models below the reference after review: cases", column="mhs_all", value=len(below)))
     tx.rows.append(dict(table=tx.name, row="MHS all, linear models below the reference after review: models", column="mhs_all", value=below.model.nunique()))
+    pv = risk[(risk.population == ALL) & np.isclose(risk.budget, 0.05) & (risk.config == "mhs_all")].pivot_table(index=["split", "model"], columns="procedure", values="rmse_pp")
+    tx.rows.append(dict(table=tx.name, row="MHS all: model and split combinations in which the guided draw has a larger exact RMSE than the uniform draw at 5%",
+                        column="mhs_all", value=float((pv.guided_draw > pv.uniform_draw).sum())))
     sm = sizes[sizes.population == "mask"]
     tx.add("mask, predicted variance factor", mean_by_config(sm, "predicted_variance_factor"))
     tx.add("mask, observed variance factor", mean_by_config(sm, "observed_variance_factor"))
@@ -346,6 +366,76 @@ def main():
     tu.rows.append(dict(table=tu.name, row="exceptions: cases of the other models", column="total",
                         value=float((~exceptions.model.isin(linear + ["M7"])).sum())))
     out.append(tu.write())
+
+    grid_dir = OUTPUTS / "budget_grid"
+    if (grid_dir / "early.csv").exists():
+        early = pd.read_csv(grid_dir / "early.csv")
+        peaks = pd.read_csv(grid_dir / "grid_peaks.csv").set_index("config")
+        integer = pd.read_csv(grid_dir / "integer_peaks.csv")
+        tb = Table("budget_grid")
+        tb.add("corrected in the first 1%: against", mean_by_config(early, "first_against"))
+        tb.add("corrected in the first 1%: in favor", mean_by_config(early, "first_favor"))
+        tb.add("disagreements of the detector (%)", mean_by_config(early, "disagree"))
+        tb.add("grid budget with the largest mean deviation (%)", peaks.budget)
+        tb.add("largest mean deviation on the grid", peaks.deviation)
+        tb.rows.append(dict(table=tb.name, row="configurations whose grid budget with the largest mean deviation is within one point of 5%",
+                            column="count", value=float(((peaks.budget - 5).abs() <= 1).sum())))
+        tb.add("first integer cut with the largest mean deviation (%)", mean_by_config(integer, "first_max"))
+        tb.add("mean deviation at the cut of the disagreements", mean_by_config(integer, "at_cut"))
+        tb.add("largest mean deviation over the integer cuts", mean_by_config(integer, "peak"))
+        out.append(tb.write())
+    clip_file = OUTPUTS / "posterior_clipping.csv"
+    if clip_file.exists():
+        cl = pd.read_csv(clip_file)
+        c5 = cl[np.isclose(cl.budget, 5)]
+        tk = Table("posterior_clipping")
+        for eps in sorted(c5.epsilon.unique()):
+            tk.add(f"guided draw with 5%, posterior clipped at {eps:g}", mean_by_config(c5[c5.epsilon == eps], "guided"))
+        out.append(tk.write())
+    validation_file = OUTPUTS / "validation_models" / "tuned.csv"
+    if validation_file.exists():
+        tuned = pd.read_csv(validation_file)
+        tv = Table("validation_models")
+        measures = (("sensitivity", "sensitivity"), ("above_negative", "accuracy minus that of a classifier that never predicts a positive"),
+                    ("d0", "deviation, no review"), ("d5", "deviation, selective review"), ("uniform", "RMSE of the uniform draw"))
+        for (family, objective), part in tuned.groupby(["family", "objective"]):
+            for col, measure in measures:
+                tv.add(f"{family}, {objective}: {measure}", mean_by_config(part, col))
+        tv.rows.append(dict(table=tv.name, row="fits", column="total", value=float(len(tuned))))
+        tv.rows.append(dict(table=tv.name, row="fits with a positive deviation after review", column="total", value=float((tuned.d5 > 0).sum())))
+        lr = tuned[(tuned.config == "goemotions_half") & (tuned.family == "LR") & (tuned.objective == "F1")]
+        for _, r in lr.iterrows():
+            tv.rows.append(dict(table=tv.name, row=f"LR, F1: deviation, selective review, split {int(r.split)}", column="goemotions_half", value=float(r.d5)))
+        tv.rows.append(dict(table=tv.name, row="LR, F1: splits in which the absolute deviation is below the RMSE of the uniform draw",
+                            column="goemotions_half", value=float((lr.abs5 < lr.uniform).sum())))
+        f1 = tuned[tuned.objective == "F1"].groupby(["config", "family"])[["d0", "d5"]].mean()
+        tv.add("F1: families whose mean deviation is closer to zero after review", (f1.d5.abs() < f1.d0.abs()).groupby("config").sum())
+        out.append(tv.write())
+    rater_file = OUTPUTS / "single_rater.csv"
+    if rater_file.exists():
+        sr = pd.read_csv(rater_file).groupby(["config", "split"])[["perfect", "single"]].mean().reset_index()
+        ts = Table("single_rater")
+        ts.add("deviation, perfect review", mean_by_config(sr, "perfect"))
+        ts.add("deviation, one other rater", mean_by_config(sr, "single"))
+        for _, r in sr.iterrows():
+            ts.rows.append(dict(table=ts.name, row=f"deviation, one other rater, split {int(r.split)}", column=r.config, value=float(r.single)))
+        out.append(ts.write())
+    knot_file = OUTPUTS / "knot_spacing.csv"
+    if knot_file.exists():
+        ks = pd.read_csv(knot_file)
+        tn2 = Table("knot_spacing")
+        for _, r in ks.iterrows():
+            tn2.rows.append(dict(table=tn2.name, row=f"{r.method}: RMSE of the guided draw with 5%, split {int(r.split)}", column=r.config, value=float(r.rmse)))
+            tn2.rows.append(dict(table=tn2.name, row=f"{r.method}: knots removed, split {int(r.split)}", column=r.config, value=float(r.knots_removed)))
+        spaced = ks[ks.method == "spaced"]
+        tn2.add("spaced: RMSE of the guided draw with 5%", mean_by_config(spaced, "rmse"))
+        others = spaced[spaced.config != "mhs_all"]
+        tn2.rows.append(dict(table=tn2.name, row="other configurations: knots removed", column="total", value=float(others.knots_removed.sum())))
+        original = rms_then_mean(exact("guided_draw"), "rmse_pp")
+        refit = mean_by_config(others, "rmse")
+        tn2.rows.append(dict(table=tn2.name, row="other configurations: RMSE different from the original at the third decimal", column="total",
+                             value=float((refit.round(3) != original.reindex(refit.index).round(3)).sum())))
+        out.append(tn2.write())
 
     co_file = OUTPUTS / "cooccurrence_ratio.csv"
     if co_file.exists():
@@ -476,6 +566,8 @@ def main():
         grp = pd.read_csv(OUTPUTS / "public_test_sets" / "imagenet_missed_errors_by_real.csv").set_index("group")
         for col in grp.columns:
             ti.add(f"missed ReImageNet errors: {col}", grp[col])
+        ti.rows.append(dict(table=ti.name, row="images with a single class in both references on which the references disagree", column="images",
+                            value=float(isu.loc["single class in both, ReImageNet", "images"] - isu.loc["agreement images", "images"])))
         ti.rows.append(dict(table=ti.name, row="images rated by ReaL", column="ReaL",
                             value=float(pd.read_csv(OUTPUTS / "public_test_sets" / "imagenet_real_raters.csv").images_rated_by_real.iloc[0])))
         out.append(ti.write())
@@ -719,6 +811,10 @@ def main():
                          value=100 * float(sc5[["deviation_qwen", "deviation_llama"]].abs().max().max())),
                     dict(table=ta.name, row="uniform draw of 5% of these pairs: RMSE by split", column="min", value=float(uniform.min())),
                     dict(table=ta.name, row="uniform draw of 5% of these pairs: RMSE by split", column="max", value=float(uniform.max()))]
+        for split, s, u in zip(sc5.split, sc5.itertuples(), uniform):
+            ta.rows += [dict(table=ta.name, row=f"qwen: deviation with 5%, split {split}", column="goemotions_half", value=100 * float(s.deviation_qwen)),
+                        dict(table=ta.name, row=f"llama: deviation with 5%, split {split}", column="goemotions_half", value=100 * float(s.deviation_llama)),
+                        dict(table=ta.name, row=f"uniform draw of 5% of these pairs: RMSE, split {split}", column="goemotions_half", value=float(u))]
         out.append(tt.write())
         out.append(ta.write())
 

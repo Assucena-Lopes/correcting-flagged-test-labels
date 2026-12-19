@@ -14,6 +14,9 @@ python scripts/deviation_terms.py
 python scripts/cifar10n_networks.py
 python scripts/binary_experiments.py
 python scripts/independent_models.py
+python scripts/budget_grid.py
+python scripts/posterior_clipping.py
+python scripts/rank_inversions.py
 python scripts/make_tables.py
 python scripts/make_figures.py
 python scripts/check_against_paper.py
